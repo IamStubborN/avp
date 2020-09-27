@@ -1,0 +1,157 @@
+package internal
+
+import (
+	"bytes"
+	"encoding/binary"
+
+	"github.com/pkg/errors"
+	"github.com/wailsapp/wails/lib/logger"
+)
+
+const (
+	mmh2o unit = iota
+	mmhg  unit = iota
+	mbar  unit = iota
+	bar   unit = iota
+	psi   unit = iota
+	pa    unit = iota
+	mpa   unit = iota
+	kpa   unit = iota
+	inhg  unit = iota + 2
+	inh2o unit = iota + 2
+	kgcm2 unit = iota + 2
+)
+
+type (
+	unit uint8
+
+	commander struct {
+		log *logger.CustomLogger
+	}
+
+	confirmResponse struct {
+		Prefix  [2]byte
+		Address uint8
+		Len     uint8
+	}
+
+	pressureResponse struct {
+		Prefix      [2]byte
+		Address     uint8
+		Len         uint8
+		Command     [2]uint8
+		TypeCommand uint8
+		Pressure    float32
+		Unit        uint8
+	}
+
+	PressureResult struct {
+		Pressure float32 `json:"pressure"`
+		Unit     string  `json:"unit"`
+	}
+)
+
+func (pr PressureResult) Map() map[string]interface{} {
+	return map[string]interface{}{
+		"pressure": pr.Pressure,
+		"unit":     pr.Unit,
+	}
+}
+
+func (u unit) String() string {
+	switch u {
+	case mmh2o:
+		return "mmH₂O"
+	case mmhg:
+		return "mmHg"
+	case mbar:
+		return "mbar"
+	case bar:
+		return "bar"
+	case psi:
+		return "psi"
+	case pa:
+		return "pa"
+	case mpa:
+		return "MPa"
+	case kpa:
+		return "KPa"
+	case inhg:
+		return "inHg"
+	case inh2o:
+		return "inH₂O"
+	case kgcm2:
+		return "kg/cm²"
+	}
+
+	return ""
+}
+
+func NewCommander() *commander {
+	return &commander{log: logger.NewCustomLogger("Commander")}
+}
+
+var (
+	confirmCommand  = []byte{0x10, 0x01}
+	pressureCommand = []byte{0x30, 0x60}
+)
+
+func (c commander) confirmRequest() []byte {
+	return c.createRequest(0x01, 0x03, confirmCommand, 0x01)
+}
+
+func (c commander) pressureRequest() []byte {
+	return c.createRequest(0x01, 0x03, pressureCommand, 0x01)
+}
+
+func (c commander) confirmResponse(data []byte) error {
+	var resp confirmResponse
+	if err := binary.Read(bytes.NewBuffer(data), binary.BigEndian, &resp); err != nil {
+		return errors.WithMessage(err, "can't binary read to struct")
+	}
+
+	if resp.Len == 0 || resp.Address == 0 {
+		return errors.Errorf("validation error: resp.Len = %v, resp.Address = %v", resp.Len, resp.Address)
+	}
+
+	c.log.Debugf("confirm response: %+v", resp)
+
+	return nil
+}
+
+func (c commander) pressureResponse(data []byte) (PressureResult, error) {
+	var resp pressureResponse
+	if err := binary.Read(bytes.NewBuffer(data), binary.BigEndian, &resp); err != nil {
+		return PressureResult{}, errors.WithMessage(err, "can't binary read to struct")
+	}
+
+	if resp.Len == 0 || resp.Address == 0 {
+		return PressureResult{}, errors.Errorf("validation error: resp.Len = %v, resp.Address = %v", resp.Len, resp.Address)
+	}
+
+	c.log.Debugf("pressure response: %+v", resp)
+
+	return PressureResult{
+		Pressure: resp.Pressure,
+		Unit:     unit(resp.Unit).String(),
+	}, nil
+}
+
+func (c commander) createRequest(address, length byte, command []byte, typ byte) []byte {
+	result := []byte{0x55, 0x55}
+
+	args := []byte{address, length}
+	args = append(args, command...)
+	args = append(args, typ)
+
+	var xor uint8
+
+	for _, b := range args {
+		xor ^= b
+	}
+
+	result = append(result, args...)
+	result = append(result, xor, 0xaa, 0xaa)
+
+	return result
+}

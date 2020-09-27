@@ -1,0 +1,28 @@
+{
+    "env": {
+        "browser": true,
+        "es2021": true
+    },
+    "extends": [
+        "plugin:vue/essential",
+        "plugin:prettier/recommended",
+        "airbnb-base"
+    ],
+    "parserOptions": {
+        "ecmaVersion": 2020,
+        "sourceType": "module"
+    },
+    "plugins": [
+        "prettier",
+        "vue"
+    ],
+    "rules": {
+        "prettier/prettier": "error",
+        "arrow-parens": ["error", "as-needed"],
+        "quotes": ["error", "double"],
+        "semi": ["error", "never"],
+        "import/no-unresolved": "off",
+        "no-param-reassign": ["error", { "props": false }],
+        "no-console": "off"
+    }
+}
