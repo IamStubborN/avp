@@ -1,77 +1,140 @@
+import axios from "axios"
+
+const BASE_URL = "http://localhost:3000/api/v1"
+
 export default {
   actions: {
-    async setupAvailablePorts({ commit }) {
-      commit(
-        "setupAvailablePorts",
-        await window.backend.SPMKConnection.GetAvailablePorts(),
-      )
+    setupAvailablePorts({ commit }) {
+      return axios
+        .get(`${BASE_URL}/spmk/ports`)
+        .then(response => {
+          commit("setupAvailablePorts", response.data.ports)
+        })
+        .catch(err => {
+          commit("addAlert", {
+            type: "error",
+            message: err.response.data.message,
+          })
+        })
+    },
+
+    setSPMKISConnected({ commit }, isConnected) {
+      commit("setSPMKISConnected", isConnected)
+    },
+
+    async CHECK_SPMK_SETTINGS_SILENT({ commit, state }) {
+      await axios
+        .get(`${BASE_URL}/settings/spmk/load`)
+        .then(r => {
+          if (r.status === 200) {
+            commit("loadSettings", r.data)
+          }
+        })
+        .catch(() => false)
+
+      axios
+        .post(`${BASE_URL}/spmk/check`, {
+          baud_rate: state.baudRate.value,
+          com_port: state.comPort.value,
+          address: state.address.value,
+        })
+        .then(() => {
+          axios
+            .post(`${BASE_URL}/settings/spmk/save`, {
+              baud_rate: state.baudRate.value,
+              com_port: state.comPort.value,
+              address: state.address.value,
+            })
+            .then(() => {
+              commit("setSPMKISConnected", true)
+              return true
+            })
+            .catch(() => {
+              commit("setSPMKISConnected", false)
+              return false
+            })
+        })
+        .catch(() => {
+          commit("setSPMKISConnected", false)
+          return false
+        })
+    },
+
+    async CHECK_SPMK_SETTINGS({ commit, state }) {
+      commit("setCheckSettingsLoading", true)
+      axios
+        .post(`${BASE_URL}/spmk/check`, {
+          baud_rate: state.baudRate.value,
+          com_port: state.comPort.value,
+          address: state.address.value,
+        })
+        .then(() => {
+          axios
+            .post(`${BASE_URL}/settings/spmk/save`, {
+              baud_rate: state.baudRate.value,
+              com_port: state.comPort.value,
+              address: state.address.value,
+            })
+            .then(() => {
+              commit("setSPMKISConnected", true)
+              commit("setCheckSettingsLoading", false)
+              commit("addAlert", {
+                type: "success",
+                message: "Соединение успешно установлено",
+              })
+            })
+            .catch(err => {
+              commit("setSPMKISConnected", false)
+              commit("addAlert", {
+                type: "error",
+                message: err.response.data.message,
+              })
+              commit("setCheckSettingsLoading", false)
+            })
+        })
+        .catch(err => {
+          commit("setSPMKISConnected", false)
+          commit("addAlert", {
+            type: "error",
+            message: err.response.data.message,
+          })
+          commit("setCheckSettingsLoading", false)
+        })
     },
 
     setCheckSettingsLoading({ commit }, loading) {
       commit("setCheckSettingsLoading", loading)
     },
 
-    async checkSettings({ commit, state }) {
-      return window.backend.SPMKConnection.CheckConnection({
-        baudRate: state.baudRate.value,
-        comPort: state.comPort.value,
-        address: state.address.value,
-      }).then(() => {
-        commit("setCheckSettingsLoading", false)
-      })
-    },
-
-    setupBaudRate({ commit }, baudRate) {
-      commit("setupBaudRate", baudRate)
-    },
-
-    setupComPort({ commit }, comPort) {
-      commit("setupComPort", comPort)
-    },
-
-    setupAddress({ commit }, address) {
-      commit("setupAddress", address)
-    },
-
-    async loadSettings({ commit }) {
-      window.backend.SettingsRepo.RestoreSPMKSettings()
-        .then(settings => {
-          commit("loadSettings", settings)
+    loadSettings({ commit }) {
+      axios
+        .get(`${BASE_URL}/settings/spmk/load`)
+        .then(r => {
+          if (r.status === 200) {
+            commit("loadSettings", r.data)
+          }
         })
-        .catch(console.log)
-    },
-
-    async saveSettings({ state }) {
-      const payload = {
-        baudRate: state.baudRate.value,
-        comPort: state.comPort.value,
-        address: state.address.value,
-      }
-
-      return window.backend.SettingsRepo.SaveSPMKSettings(payload)
+        .catch(err => {
+          commit("addAlert", {
+            type: "error",
+            message: err.response.data.message,
+          })
+        })
     },
   },
   mutations: {
-    setupBaudRate(state, baudRate) {
-      state.baudRate.value = baudRate
-    },
-
     setCheckSettingsLoading(state, loading) {
       state.loading = loading
     },
 
+    setSPMKISConnected(state, isConnected) {
+      state.isConnected = isConnected
+    },
+
     loadSettings(state, settings) {
-      state.baudRate.value = settings.baudRate
-      state.comPort.value = settings.comPort
+      state.baudRate.value = settings.baud_rate
+      state.comPort.value = settings.com_port
       state.address.value = settings.address
-    },
-
-    setupComPort(state, comPort) {
-      state.comPort.value = comPort
-    },
-
-    setupAddress(state, address) {
-      state.address.value = address
     },
 
     setupAvailablePorts(state, list) {
@@ -80,22 +143,24 @@ export default {
   },
   state: {
     loading: false,
+    isConnected: true,
     baudRate: {
       label: "Скорость соединения",
-      list: ["1200", "2400", "4800", "9600"],
+      list: [1200, 2400, 4800, 9600],
       placeholder: "9600",
-      value: "",
+      value: null,
     },
     comPort: {
       label: "COM-Порт",
       list: [],
       placeholder: "COM3",
-      value: "",
+      value: null,
     },
     address: {
       label: "Адрес устройства",
-      list: ["1"],
-      value: "1",
+      list: [1],
+      placeholder: "1",
+      value: null,
     },
   },
   getters: {
@@ -106,6 +171,19 @@ export default {
         address,
       }
     },
+
+    IS_SPMK_CONNECTED(state) {
+      return state.isConnected
+    },
+
+    IS_SPMK_SETUP(state) {
+      return !(
+        state.baudRate.value &&
+        state.comPort.value &&
+        state.address.value
+      )
+    },
+
     getCheckSettingsLoading(state) {
       return state.loading
     },

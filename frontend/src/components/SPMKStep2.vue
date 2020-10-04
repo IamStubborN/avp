@@ -4,8 +4,12 @@
       <SPMKStep2Indicator />
       <v-col cols="12">
         <v-row class="justify-center">
-          <v-col v-for="index in 8" :key="index" cols="6">
-            <SPMKStep2Table />
+          <v-col
+            v-for="(device, index) in GET_DEVICE_LIST"
+            :key="index"
+            :class="GET_DEVICE_COUNT === 1 ? 'col-12' : 'col-xl-6 col-12'"
+          >
+            <SPMKStep2Table :device="device" />
           </v-col>
         </v-row>
       </v-col>
@@ -17,7 +21,7 @@
         x-large
         class="col-12 col-sm-3 col-md-2 mt-3"
         color="green"
-        @click="setStep(2)"
+        @click="save"
       >
         Сохранить
       </v-btn>
@@ -33,32 +37,40 @@ import DeviceConnectionChecker from "@/components/DeviceConnectionChecker"
 
 export default {
   components: { SPMKStep2Indicator, SPMKStep2Table, DeviceConnectionChecker },
-  data() {
-    return {
-      isValid: false,
-    }
-  },
   methods: {
     ...mapActions([
-      "saveSettings",
       "setCheckSettingsLoading",
-      "checkSettings",
+      "addAlert",
       "setStep",
+      "CALCULATE_CALIBRATION_DEVICES",
     ]),
-    checkNSave() {
-      this.setCheckSettingsLoading(true)
-      this.checkSettings()
-        .then(() => {
-          this.saveSettings().catch(err => console.log(`saveSettings: ${err}`))
+    async save() {
+      let result = true
+      await this.GET_DEVICE_LIST.forEach(item => {
+        Object.values(item.calibration).forEach(value => {
+          Object.values(value).forEach(res => {
+            if (res === null) {
+              result = false
+            }
+          })
         })
-        .catch(err => {
-          console.log(`check settings: ${err}`)
-          this.setCheckSettingsLoading(false)
+      })
+
+      if (!result) {
+        this.addAlert({
+          type: "warning",
+          message: "Невозможно сохранить: поверка не завершена",
         })
+      }
     },
   },
   computed: {
-    ...mapGetters(["getCheckSettingsLoading", "getStep"]),
+    ...mapGetters([
+      "getCheckSettingsLoading",
+      "getStep",
+      "GET_DEVICE_LIST",
+      "GET_DEVICE_COUNT",
+    ]),
   },
 }
 </script>

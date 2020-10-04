@@ -1,0 +1,18 @@
+GET http://localhost:3000/api/v1/spmk/ports
+Accept: application/json
+
+###
+POST http://localhost:3000/api/v1/spmk/check
+Content-Type: application/json
+
+{
+  "port": "com1",
+  "baud_rate": 9600,
+  "address": 1
+}
+
+###
+GET http://localhost:3000/api/v1/status
+Accept: application/json
+
+###

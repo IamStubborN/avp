@@ -8,12 +8,13 @@
           <SettingsList></SettingsList>
         </v-card>
         <v-btn
-          @click="checkNSave"
+          @click="CHECK_SPMK_SETTINGS"
+          :disabled="IS_SPMK_SETUP"
           :loading="getCheckSettingsLoading"
           large
           class="mt-8 col-8 offset-2"
           color="primary"
-          >ПРИМЕНИТЬ</v-btn
+          >Применить</v-btn
         >
       </v-col>
     </v-row>
@@ -29,23 +30,13 @@ export default {
   components: {
     SettingsList,
   },
+
   methods: {
-    ...mapActions(["saveSettings", "setCheckSettingsLoading", "checkSettings"]),
-    checkNSave() {
-      this.setCheckSettingsLoading(true)
-      this.checkSettings()
-        .then(() => {
-          this.saveSettings().catch(err => console.log(`saveSettings: ${err}`))
-        })
-        .catch(err => {
-          console.log(`check settings: ${err}`)
-          this.setCheckSettingsLoading(false)
-        })
-    },
+    ...mapActions(["CHECK_SPMK_SETTINGS"]),
   },
 
   computed: {
-    ...mapGetters(["getCheckSettingsLoading"]),
+    ...mapGetters(["getCheckSettingsLoading", "IS_SPMK_SETUP"]),
   },
 }
 </script>

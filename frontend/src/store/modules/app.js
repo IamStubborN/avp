@@ -3,20 +3,14 @@ export default {
     hideAlert({ commit }) {
       commit("hideAlert", false)
     },
-    subscribeAlerts() {
-      // Wails.Events.On("alert", result => {
-      //     console.log(result)
-      //     commit("addAlert", {
-      //         type: result.type,
-      //         message: result.message
-      //     })
-      // })
+    addAlert({ commit }, result) {
+      commit("addAlert", result)
     },
   },
   mutations: {
-    addAlert(state, alert) {
-      state.type = alert.type
-      state.message = alert.message
+    addAlert(state, result) {
+      state.type = result.type
+      state.message = result.message
       state.snackbar = true
     },
     hideAlert(state, snackbar) {

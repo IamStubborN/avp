@@ -1,5 +1,7 @@
 import Vue from "vue"
 import VueRouter from "vue-router"
+import SPMK from "@/views/SPMK"
+import Settings from "@/views/Settings"
 import Home from "../views/Home.vue"
 
 Vue.use(VueRouter)
@@ -10,21 +12,21 @@ const routes = [
     name: "Home",
     component: Home,
   },
+
   {
     path: "/spmk",
     name: "SPMK",
-    component: () => import("../views/SPMK.vue"),
+    component: SPMK,
   },
 
   {
     path: "/settings",
     name: "Settings",
-    component: () => import("../views/Settings.vue"),
+    component: Settings,
   },
 ]
 
 const router = new VueRouter({
-  mode: "history",
   base: process.env.BASE_URL,
   routes,
 })

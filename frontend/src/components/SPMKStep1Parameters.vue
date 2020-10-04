@@ -3,34 +3,75 @@
     <v-text-field
       label="Дата"
       class="pa-2 col-md-12 col-lg-12"
+      v-model="getCurrentDateString"
+      disabled
       outlined
     ></v-text-field>
-    <v-text-field
-      class="pa-2 col-md-12 col-lg-12"
-      label="Температура"
-      suffix="°C"
-      outlined
-    ></v-text-field>
-    <v-text-field
-      class="pa-2 col-md-12 col-lg-12"
-      label="Давление"
-      suffix="mm Hg"
-      outlined
-    ></v-text-field>
-    <v-text-field
-      class="pa-2 col-md-12 col-lg-12"
-      label="Влажность"
-      suffix="%"
-      outlined
+    <validation-provider
+      name="Температура"
+      rules="required|between:10,50"
+      v-slot="{ errors }"
     >
-    </v-text-field>
+      <v-text-field
+        v-model="parameters.temperature"
+        class="pa-2 col-md-12 col-lg-12"
+        label="Температура"
+        suffix="°C"
+        autocomplete="off"
+        :error-messages="errors"
+        validate-on-blur
+        required
+        v-mask="'##.#'"
+        outlined
+      ></v-text-field>
+    </validation-provider>
+    <validation-provider
+      name="Давление"
+      rules="required|between:700,800"
+      v-slot="{ errors }"
+    >
+      <v-text-field
+        v-model="parameters.pressure"
+        class="pa-2 col-md-12 col-lg-12"
+        label="Давление"
+        autocomplete="off"
+        :error-messages="errors"
+        suffix="mm Hg"
+        v-mask="'###.#'"
+        outlined
+      ></v-text-field>
+    </validation-provider>
+    <validation-provider
+      name="Влажность"
+      rules="required|between:10,90"
+      v-slot="{ errors }"
+    >
+      <v-text-field
+        v-model="parameters.humidity"
+        autocomplete="off"
+        class="pa-2 col-md-12 col-lg-12"
+        label="Влажность"
+        :error-messages="errors"
+        v-mask="'##'"
+        suffix="%"
+        outlined
+      >
+      </v-text-field>
+    </validation-provider>
     <v-divider class="d-lg-none"></v-divider>
   </v-col>
 </template>
 
 <script>
+import { mapGetters } from "vuex"
+
 export default {
-  name: "SPMKStep1Header",
+  props: {
+    parameters: Object,
+  },
+  computed: {
+    ...mapGetters(["getCurrentDateString"]),
+  },
 }
 </script>
 

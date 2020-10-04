@@ -35,7 +35,7 @@ export default {
 }
 </script>
 
-<style>
+<style scoped>
 .fix-header.vue-fixed-header--isFixed {
   position: fixed;
   left: 0;
@@ -43,6 +43,6 @@ export default {
   z-index: 5;
 }
 .measurement {
-  font-size: 2rem;
+  font-size: 2.5rem;
 }
 </style>

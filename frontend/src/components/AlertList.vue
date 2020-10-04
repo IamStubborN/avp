@@ -18,14 +18,11 @@
 import { mapGetters, mapActions } from "vuex"
 
 export default {
-  mounted() {
-    this.subscribeAlerts()
-  },
   computed: {
     ...mapGetters(["getAlert"]),
   },
   methods: {
-    ...mapActions(["subscribeAlerts", "hideAlert"]),
+    ...mapActions(["hideAlert"]),
   },
 }
 </script>

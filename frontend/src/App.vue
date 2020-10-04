@@ -4,9 +4,7 @@
     <v-main>
       <AlertList />
       <transition name="scroll-x-transition" mode="out-in" appear>
-        <keep-alive>
-          <router-view />
-        </keep-alive>
+        <router-view />
       </transition>
     </v-main>
   </v-app>
@@ -15,15 +13,11 @@
 <script>
 import AppBar from "@/components/AppBar"
 import AlertList from "@/components/AlertList"
-import { mapActions } from "vuex"
 
 export default {
   components: {
     AlertList,
     AppBar,
-  },
-  methods: {
-    ...mapActions(["subscribeAlerts"]),
   },
 }
 </script>

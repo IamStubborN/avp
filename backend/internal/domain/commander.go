@@ -1,11 +1,11 @@
-package internal
+package domain
 
 import (
 	"bytes"
 	"encoding/binary"
 
 	"github.com/pkg/errors"
-	"github.com/wailsapp/wails/lib/logger"
+	"github.com/sirupsen/logrus"
 )
 
 const (
@@ -25,8 +25,9 @@ const (
 type (
 	unit uint8
 
-	commander struct {
-		log *logger.CustomLogger
+	Commander struct {
+		address byte
+		log     *logrus.Entry
 	}
 
 	confirmResponse struct {
@@ -87,8 +88,8 @@ func (u unit) String() string {
 	return ""
 }
 
-func NewCommander() *commander {
-	return &commander{log: logger.NewCustomLogger("Commander")}
+func NewCommander(logger *logrus.Logger) *Commander {
+	return &Commander{log: logger.WithFields(logrus.Fields{"component": "commander"})}
 }
 
 var (
@@ -96,15 +97,15 @@ var (
 	pressureCommand = []byte{0x30, 0x60}
 )
 
-func (c commander) confirmRequest() []byte {
-	return c.createRequest(0x01, 0x03, confirmCommand, 0x01)
+func (c Commander) ConfirmRequest() []byte {
+	return c.CreateRequest(c.address, 0x03, confirmCommand, 0x01)
 }
 
-func (c commander) pressureRequest() []byte {
-	return c.createRequest(0x01, 0x03, pressureCommand, 0x01)
+func (c Commander) PressureRequest() []byte {
+	return c.CreateRequest(c.address, 0x03, pressureCommand, 0x01)
 }
 
-func (c commander) confirmResponse(data []byte) error {
+func (c Commander) ConfirmResponse(data []byte) error {
 	var resp confirmResponse
 	if err := binary.Read(bytes.NewBuffer(data), binary.BigEndian, &resp); err != nil {
 		return errors.WithMessage(err, "can't binary read to struct")
@@ -119,7 +120,7 @@ func (c commander) confirmResponse(data []byte) error {
 	return nil
 }
 
-func (c commander) pressureResponse(data []byte) (PressureResult, error) {
+func (c Commander) PressureResponse(data []byte) (PressureResult, error) {
 	var resp pressureResponse
 	if err := binary.Read(bytes.NewBuffer(data), binary.BigEndian, &resp); err != nil {
 		return PressureResult{}, errors.WithMessage(err, "can't binary read to struct")
@@ -137,7 +138,7 @@ func (c commander) pressureResponse(data []byte) (PressureResult, error) {
 	}, nil
 }
 
-func (c commander) createRequest(address, length byte, command []byte, typ byte) []byte {
+func (c Commander) CreateRequest(address, length byte, command []byte, typ byte) []byte {
 	result := []byte{0x55, 0x55}
 
 	args := []byte{address, length}
@@ -154,4 +155,8 @@ func (c commander) createRequest(address, length byte, command []byte, typ byte)
 	result = append(result, xor, 0xaa, 0xaa)
 
 	return result
+}
+
+func (c *Commander) SetAddress(address byte) {
+	c.address = address
 }

@@ -1,16 +1,16 @@
 // +build !windows
 
-package internal
+package repository
 
 import (
 	ser "github.com/mikepb/go-serial"
+	"github.com/pkg/errors"
 )
 
-func (s SPMKConnection) GetAvailablePorts() []string {
+func (s SPMK) GetAvailablePorts() ([]string, error) {
 	info, err := ser.ListPorts()
 	if err != nil {
-		s.log.Errorf("SPMKConnection.GetAvailablePorts: %v", err)
-		return nil
+		return nil, errors.Errorf("SPMK.GetAvailablePorts: %v", err)
 	}
 
 	ports := make([]string, 0, len(info))
@@ -18,5 +18,5 @@ func (s SPMKConnection) GetAvailablePorts() []string {
 		ports = append(ports, p.Name())
 	}
 
-	return ports
+	return ports, nil
 }

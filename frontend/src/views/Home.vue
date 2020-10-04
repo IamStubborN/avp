@@ -7,10 +7,10 @@
         <h2>У <b>100</b> приборов закончится поверка в этом месяце.</h2>
         <v-col class="justify-space-around mt-md-15 align-end">
           <v-btn bottom class="green col-xs-12 ma-3" x-large to="/spmk"
-            >СТАРТ С SPMK-700</v-btn
+            >Старт с SPMK-700</v-btn
           >
           <v-btn bottom class="primary col-xs-12 ml-3" x-large to="/settings"
-            >НАСТРОЙКИ</v-btn
+            >Настройки</v-btn
           >
         </v-col>
       </v-col>
@@ -25,7 +25,6 @@ export default {}
 <style scoped>
 h1,
 h2 {
-  font-family: "Roboto", sans-serif;
   font-weight: lighter;
 }
 h1 {

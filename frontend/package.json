@@ -1,5 +1,5 @@
 {
-  "name": "frontend",
+  "name": "AVP-01",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -15,10 +15,14 @@
     "eslint-import-resolver-alias": "^1.1.2",
     "eslint-import-resolver-webpack": "^0.12.2",
     "typeface-roboto": "^0.0.75",
+    "v-mask": "^2.2.3",
+    "vee-validate": "^3.4.0",
     "vue": "^2.6.11",
+    "vue-axios": "^2.1.5",
     "vue-fixed-header": "^3.2.15",
     "vue-fragment": "^1.5.1",
     "vue-router": "^3.2.0",
+    "vuelidate": "^0.7.5",
     "vuetify": "^2.3.10",
     "vuex": "^3.4.0"
   },

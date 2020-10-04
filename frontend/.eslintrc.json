@@ -23,6 +23,9 @@
         "semi": ["error", "never"],
         "import/no-unresolved": "off",
         "no-param-reassign": ["error", { "props": false }],
-        "no-console": "off"
+        "no-console": "off",
+        "operator-linebreak": ["error", "after"],
+        "no-unused-expressions": ["error", { "allowShortCircuit": true, "allowTernary": true }],
+        "implicit-arrow-linebreak": "off"
     }
 }

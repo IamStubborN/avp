@@ -5,6 +5,8 @@ import appBar from "./modules/app-bar"
 import settings from "./modules/settings"
 import app from "./modules/app"
 import spmk from "./modules/spmk"
+import parameters from "./modules/parameters"
+import indicator from "./modules/indicator"
 
 Vue.use(Vuex)
 
@@ -14,5 +16,7 @@ export default new Vuex.Store({
     settings,
     app,
     spmk,
+    parameters,
+    indicator,
   },
 })

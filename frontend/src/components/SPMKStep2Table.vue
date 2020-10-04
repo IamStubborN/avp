@@ -1,6 +1,8 @@
 <template>
   <v-card class="pa-2 ma-2" elevation="5">
-    <v-card-title class="justify-center">MTP-160: № 02315</v-card-title>
+    <v-card-title class="headline justify-center">{{
+      device.name + ": " + device.number
+    }}</v-card-title>
     <v-divider></v-divider>
     <v-data-table
       hide-default-footer
@@ -10,11 +12,13 @@
           sortable: false,
           value: 'dot',
         },
+
         {
-          text: 'Давление kg/cm',
+          text: device.unit,
           sortable: false,
           value: 'pressure',
         },
+
         {
           text: 'Прямой ход',
           sortable: false,
@@ -35,12 +39,17 @@
         {
           text: 'Вариация',
           sortable: false,
-          value: 'upperError',
+          value: 'variationError',
         },
         {
           text: 'Погрешность',
           sortable: false,
-          value: 'downError',
+          value: 'resultError',
+        },
+        {
+          text: 'Допуск',
+          sortable: false,
+          value: 'allowableError',
         },
         {
           text: 'Результат',
@@ -48,71 +57,35 @@
           value: 'result',
         },
       ]"
-      :items="[
-        {
-          dot: 1,
-          pressure: 25,
-          upper: 25.14,
-          upperError: 0.14,
-          down: 24.94,
-          downError: 0.06,
-        },
-        {
-          dot: 1,
-          pressure: 25,
-          upper: 25.14,
-          upperError: 0.14,
-          down: 24.94,
-          downError: 0.06,
-        },
-        {
-          dot: 1,
-          pressure: 25,
-          upper: 25.14,
-          upperError: 0.14,
-          down: 24.94,
-          downError: 0.06,
-        },
-        {
-          dot: 1,
-          pressure: 25,
-          upper: 25.14,
-          upperError: 0.14,
-          down: 24.94,
-          downError: 0.06,
-        },
-        {
-          dot: 1,
-          pressure: 25,
-          upper: 25.14,
-          upperError: 0.14,
-          down: 24.94,
-          downError: 0.06,
-        },
-        {
-          dot: 1,
-          pressure: 25,
-          upper: 25.14,
-          upperError: 0.14,
-          down: 24.94,
-          downError: 0.06,
-        },
-      ]"
+      :items="device.calibration"
       class="elevation-1"
     >
-      <template v-slot:item.result>
-        <v-icon color="green">
+      <template v-slot:item.result="props">
+        <v-icon v-if="props.item.result" color="green">
           mdi-check
+        </v-icon>
+        <v-icon v-else color="red">
+          mdi-close
         </v-icon>
       </template>
 
-      <template v-slot:item.btn>
-        <v-btn @click="hi" icon class="mt-1" color="primary">
+      <template v-slot:item.btn="props">
+        <v-btn
+          @click="fill(props.item, GET_CURRENT_PRESSURE, 'upper')"
+          icon
+          class="mt-1"
+          color="primary"
+        >
           <v-icon>
             mdi-arrow-left
           </v-icon>
         </v-btn>
-        <v-btn @click="hi" icon class="mt-1" color="primary">
+        <v-btn
+          @click="fill(props.item, GET_CURRENT_PRESSURE, 'down')"
+          icon
+          class="mt-1"
+          color="primary"
+        >
           <v-icon>
             mdi-arrow-right
           </v-icon>
@@ -130,6 +103,7 @@
           <template v-slot:input>
             <v-text-field
               v-model="props.item.upper"
+              @change="fill(props.item, $event, 'upper')"
               label="Введите значение"
               single-line
               autofocus
@@ -137,6 +111,7 @@
           </template>
         </v-edit-dialog>
       </template>
+
       <template v-slot:item.down="props">
         <v-edit-dialog
           :return-value.sync="props.item.down"
@@ -149,6 +124,7 @@
           <template v-slot:input>
             <v-text-field
               v-model="props.item.down"
+              @change="fill(props.item, $event, 'down')"
               label="Введите значение"
               single-line
               autofocus
@@ -161,12 +137,33 @@
 </template>
 
 <script>
+import { mapGetters, mapActions } from "vuex"
+
 export default {
-  name: "SPMKStep2Table",
+  props: {
+    device: Object,
+  },
   methods: {
-    hi() {
-      console.log(1)
+    ...mapActions(["SET_PRESSURE_FOR_DEVICE"]),
+    fill(item, value, direction) {
+      item[direction] = parseFloat(value).toFixed(4)
+
+      if (item.upper && item.down) {
+        const variation = Math.abs(item.upper - item.down).toFixed(4)
+        const resultError = Math.abs(item.pressure - item[direction]).toFixed(4)
+
+        item.variationError = variation
+        if (resultError <= variation) {
+          item.resultError = variation
+        } else {
+          item.resultError = resultError
+        }
+        item.result = item.allowableError >= item.resultError
+      }
     },
+  },
+  computed: {
+    ...mapGetters(["GET_CURRENT_PRESSURE"]),
   },
 }
 </script>
@@ -174,6 +171,6 @@ export default {
 <style>
 .v-data-table > .v-data-table__wrapper > table > tbody > tr > td {
   align-content: center;
-  font-size: 18px;
+  font-size: 1.2rem !important;
 }
 </style>

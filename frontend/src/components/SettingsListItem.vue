@@ -2,16 +2,14 @@
   <v-select
     :label="item.label"
     :placeholder="item.placeholder"
-    :value="item.value"
+    v-model="item.value"
     :items="item.list"
-    @change="setup(item, $event)"
+    :rules="[v => !!v || `${item.label} обязательное поле`]"
     outlined
   ></v-select>
 </template>
 
 <script>
-import { mapActions } from "vuex"
-
 export default {
   props: {
     item: {
@@ -19,24 +17,6 @@ export default {
       placeholder: String,
       list: Array,
       label: String,
-    },
-  },
-
-  methods: {
-    ...mapActions(["setupBaudRate", "setupComPort", "setupAddress"]),
-
-    setup({ label }, e) {
-      console.log(label, e)
-      switch (label) {
-        case "Скорость соединения":
-          this.setupBaudRate(e)
-          break
-        case "COM-Порт":
-          this.setupComPort(e)
-          break
-        default:
-          this.setupAddress(e)
-      }
     },
   },
 }

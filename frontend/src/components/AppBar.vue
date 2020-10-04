@@ -14,7 +14,9 @@
     <v-app-bar short dark color="primary" app fixed clipped-left>
       <v-app-bar-nav-icon @click.stop="revertDrawer(!getDrawerState)" />
       <v-toolbar-title @click.stop="revertDrawer(false)">
-        <router-link to="/" class="toolbar-title"> AVP </router-link>
+        <router-link to="/" class="headline toolbar-title">
+          AVP-01
+        </router-link>
       </v-toolbar-title>
     </v-app-bar>
   </div>

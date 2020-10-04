@@ -1,16 +1,25 @@
 run-project:
-	./build/avp
+	./avp
 
-build-project:
-	wails build -d -p
+embed:
+	cd ./backend && rice embed-go
 
-build-windows:
-	wails build -d -p -x windows/amd64
+f-build:
+	cd ./frontend && yarn build
 
-w-serve:
-	wails serve
+build-project: f-build embed
+	go build -o avp ./backend
+
+build-windows: f-build embed
+	GOOS=windows GOARCH=amd64 go build -o avp.exe -ldflags -H=windowsgui ./backend
+
+serve: f-build embed
+	go run ./backend
+
+b-serve:
+	go run ./backend
 
 f-serve:
-	cd frontend && yarn serve
+	cd ./frontend && yarn serve
 
 all: build-project run-project
