@@ -137,14 +137,13 @@
 </template>
 
 <script>
-import { mapGetters, mapActions } from "vuex"
+import { mapGetters } from "vuex"
 
 export default {
   props: {
     device: Object,
   },
   methods: {
-    ...mapActions(["SET_PRESSURE_FOR_DEVICE"]),
     fill(item, value, direction) {
       item[direction] = parseFloat(value).toFixed(4)
 

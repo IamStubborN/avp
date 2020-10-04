@@ -15,14 +15,6 @@
         <SPMKStep2 />
       </v-stepper-items>
     </v-stepper>
-    <Dialog
-      :data="{
-        show: IS_SPMK_CONNECTED,
-        title: 'Невозможно подключиться к SPMK-700',
-        text: 'Перейти в настройки для изменения параметров соединения?',
-        link: '/settings',
-      }"
-    />
   </v-container>
 </template>
 
@@ -30,7 +22,6 @@
 import { mapActions, mapGetters } from "vuex"
 import SPMKStep1 from "@/components/SPMKStep1"
 import SPMKStep2 from "@/components/SPMKStep2"
-import Dialog from "@/components/Dialog"
 
 export default {
   data() {
@@ -55,6 +46,7 @@ export default {
       "setStep",
       "CHECK_SPMK_SETTINGS_SILENT",
       "UPDATE_CURRENT_DATE",
+      "UPDATE_CURRENT_PRESSURE",
     ]),
     pollData() {
       this.polling = setInterval(() => {
@@ -66,7 +58,6 @@ export default {
   components: {
     SPMKStep1,
     SPMKStep2,
-    Dialog,
   },
 }
 </script>

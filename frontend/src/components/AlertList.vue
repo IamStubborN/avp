@@ -1,7 +1,7 @@
 <template>
   <div class="alert text-center ma-2">
     <v-snackbar
-      right
+      top
       multi-line
       v-model="getAlert.snackbar"
       :color="getAlert.type"

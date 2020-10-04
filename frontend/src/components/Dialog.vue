@@ -1,6 +1,6 @@
 <template>
   <div class="text-center">
-    <v-dialog v-model="data.show" width="50rem">
+    <v-dialog persistent v-model="dialog" width="50rem">
       <v-card>
         <v-card-title class="headline light-green lighten-2">
           {{ data.title }}
@@ -14,16 +14,11 @@
 
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn
-            color="primary"
-            :to="data.link"
-            text
-            @click="data.show = false"
-          >
+          <v-btn color="primary" :to="data.link" text @click="dialog = false">
             Перейти
           </v-btn>
 
-          <v-btn text>
+          <v-btn text @click="dialog = false">
             Продолжить
           </v-btn>
         </v-card-actions>
@@ -34,6 +29,11 @@
 
 <script>
 export default {
+  data() {
+    return {
+      dialog: true,
+    }
+  },
   props: {
     data: Object,
   },

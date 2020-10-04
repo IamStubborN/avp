@@ -95,6 +95,7 @@ func NewCommander(logger *logrus.Logger) *Commander {
 var (
 	confirmCommand  = []byte{0x10, 0x01}
 	pressureCommand = []byte{0x30, 0x60}
+	setZeroCommand  = []byte{0x20, 0x0C}
 )
 
 func (c Commander) ConfirmRequest() []byte {
@@ -103,6 +104,10 @@ func (c Commander) ConfirmRequest() []byte {
 
 func (c Commander) PressureRequest() []byte {
 	return c.CreateRequest(c.address, 0x03, pressureCommand, 0x01)
+}
+
+func (c Commander) SetZeroRequest() []byte {
+	return c.CreateRequest(c.address, 0x03, setZeroCommand, 0x00)
 }
 
 func (c Commander) ConfirmResponse(data []byte) error {
@@ -120,19 +125,34 @@ func (c Commander) ConfirmResponse(data []byte) error {
 	return nil
 }
 
-func (c Commander) PressureResponse(data []byte) (PressureResult, error) {
-	var resp pressureResponse
+func (c Commander) SetZeroResponse(data []byte) error {
+	var resp confirmResponse
 	if err := binary.Read(bytes.NewBuffer(data), binary.BigEndian, &resp); err != nil {
-		return PressureResult{}, errors.WithMessage(err, "can't binary read to struct")
+		return errors.WithMessage(err, "can't binary read to struct")
 	}
 
 	if resp.Len == 0 || resp.Address == 0 {
-		return PressureResult{}, errors.Errorf("validation error: resp.Len = %v, resp.Address = %v", resp.Len, resp.Address)
+		return errors.Errorf("validation error: resp.Len = %v, resp.Address = %v", resp.Len, resp.Address)
+	}
+
+	c.log.Debugf("setZero response: %+v", resp)
+
+	return nil
+}
+
+func (c Commander) PressureResponse(data []byte) (*PressureResult, error) {
+	var resp pressureResponse
+	if err := binary.Read(bytes.NewBuffer(data), binary.BigEndian, &resp); err != nil {
+		return nil, errors.WithMessage(err, "can't binary read to struct")
+	}
+
+	if resp.Len == 0 || resp.Address == 0 {
+		return nil, errors.Errorf("validation error: resp.Len = %v, resp.Address = %v", resp.Len, resp.Address)
 	}
 
 	c.log.Debugf("pressure response: %+v", resp)
 
-	return PressureResult{
+	return &PressureResult{
 		Pressure: resp.Pressure,
 		Unit:     unit(resp.Unit).String(),
 	}, nil

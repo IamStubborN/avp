@@ -15,13 +15,13 @@ import (
 
 type (
 	Settings struct {
-		settings  *repository.SettingsRepository
+		settings  *repository.Settings
 		validator *validator.Validate
 		logger    *logrus.Entry
 	}
 )
 
-func NewSettingsHandler(settings *repository.SettingsRepository, logger *logrus.Logger) *Settings {
+func NewSettingsHandler(settings *repository.Settings, logger *logrus.Logger) *Settings {
 	return &Settings{
 		settings:  settings,
 		validator: validator.New(),

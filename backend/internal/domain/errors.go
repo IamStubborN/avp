@@ -7,8 +7,8 @@ type (
 	}
 )
 
-func NewError(message string, err error) Error {
-	return Error{
+func NewError(message string, err error) *Error {
+	return &Error{
 		Message: message,
 		Err:     err.Error(),
 	}

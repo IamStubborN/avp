@@ -13,20 +13,20 @@ const (
 )
 
 type (
-	SettingsRepository struct {
+	Settings struct {
 		db  *sql.DB
 		log *logger.CustomLogger
 	}
 )
 
-func NewSettingsRepository(db *sql.DB) *SettingsRepository {
-	return &SettingsRepository{
+func NewSettingsRepository(db *sql.DB) *Settings {
+	return &Settings{
 		db:  db,
-		log: logger.NewCustomLogger("SettingsRepository"),
+		log: logger.NewCustomLogger("Settings"),
 	}
 }
 
-func (r SettingsRepository) SaveSPMKSettings(address byte, port string, baud int) error {
+func (r Settings) SaveSPMKSettings(address byte, port string, baud int) error {
 	query := `insert into settings(type, baud_rate, com_port, address) values ($1, $2, $3, $4)
 				on conflict (type) do update set baud_rate = $2, com_port = $3, address = $4`
 
@@ -37,7 +37,7 @@ func (r SettingsRepository) SaveSPMKSettings(address byte, port string, baud int
 	return nil
 }
 
-func (r SettingsRepository) RestoreSPMKSettings() (*domain.SettingsSPMK, error) {
+func (r Settings) RestoreSPMKSettings() (*domain.SettingsSPMK, error) {
 	query := `select baud_rate, com_port, address from settings where type = $1`
 
 	var baudRate, address sql.NullInt64
@@ -47,7 +47,7 @@ func (r SettingsRepository) RestoreSPMKSettings() (*domain.SettingsSPMK, error) 
 			return nil, nil
 		}
 
-		r.log.Errorf("SettingsRepository.SaveSPMKSettings: can't save SPMK settings: %v", err)
+		r.log.Errorf("Settings.SaveSPMKSettings: can't save SPMK settings: %v", err)
 		return nil, err
 	}
 

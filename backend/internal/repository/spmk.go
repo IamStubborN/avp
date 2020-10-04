@@ -30,19 +30,14 @@ func NewSPMKRepository(cfg config.SPMKConfig, commander *domain.Commander, logge
 	}
 }
 
-// func (s SPMK) Run() {
-// 	go s.realTime()
-// }
-
-func (s SPMK) CheckConnection(address byte, port string, baud int) error {
+func (s *SPMK) CheckConnection(address byte, port string, baud int) error {
 	conn, err := serial.OpenPort(&serial.Config{
 		Name:        port,
 		Baud:        baud,
 		ReadTimeout: s.timeout,
 	})
 	if err != nil {
-		err := errors.WithMessage(err, "failed to open conn")
-		return err
+		return errors.WithMessage(err, "failed to open conn")
 	}
 
 	s.commander.SetAddress(address)
@@ -77,50 +72,72 @@ func (s SPMK) CheckConnection(address byte, port string, baud int) error {
 	return nil
 }
 
-// func (s SPMK) realTime() {
-// 	var count int
-// 	for {
-// 		select {
-// 		case <-time.After(3000 * time.Millisecond):
-// 			if count > 10 {
-// 				s.emitter.toSend <- s.emitter.AlertNotification(
-// 					"Не удается считать данные с SPMK-700",
-// 					internal.alertError,
-// 				)
-// 				s.isRunning = false
-// 				return
-// 			}
-//
-// 			_, err := s.conn.Write(s.commander.pressureRequest())
-// 			if err != nil {
-// 				s.log.Errorf("can't write to serial conn: %v", err)
-// 				continue
-// 			}
-//
-// 			b := make([]byte, 30)
-// 			_, err = s.conn.Read(b)
-// 			if err != nil {
-// 				if err == io.EOF {
-// 					count++
-// 				}
-// 				s.log.Errorf("can't read from serial conn: %v", err)
-// 				continue
-// 			}
-//
-// 			result, err := s.commander.pressureResponse(b)
-// 			if err != nil {
-// 				s.log.Errorf("can't validate pressure response from serial conn: %v", err)
-// 				continue
-// 			}
-//
-// 			s.log.Infof("result: %+v", result)
-//
-// 			count = 0
-//
-// 			s.emitter.toSend <- internal.event{
-// 				name: "spmk:pressure_result",
-// 				data: result.Map(),
-// 			}
-// 		}
-// 	}
-// }
+func (s SPMK) Connected() bool {
+	return s.conn != nil
+}
+
+func (s *SPMK) Disconnect() error {
+	if err := s.conn.Close(); err != nil {
+		return errors.WithMessage(err, "failed write close serial conn")
+	}
+
+	s.conn = nil
+	return nil
+}
+
+func (s SPMK) SetZero() (err error) {
+	for count := 0; count < 5; count++ {
+		_, err = s.conn.Write(s.commander.SetZeroRequest())
+		if err != nil {
+			err = errors.WithMessage(err, "failed write to serial conn")
+			continue
+		}
+
+		b := make([]byte, 30)
+		_, err = s.conn.Read(b)
+		if err != nil {
+			err = errors.WithMessage(err, "failed read from serial conn")
+			continue
+		}
+
+		if err = s.commander.SetZeroResponse(b); err != nil {
+			err = errors.WithMessage(err, "failed validation confirm response from serial conn")
+			continue
+		}
+
+		return
+	}
+
+	return
+}
+
+func (s SPMK) GetPressure() (*domain.PressureResult, error) {
+	var err error
+	var result *domain.PressureResult
+	for count := 0; count < 5; count++ {
+		_, err = s.conn.Write(s.commander.PressureRequest())
+		if err != nil {
+			err = errors.WithMessage(err, "failed write to serial conn")
+			continue
+		}
+
+		b := make([]byte, 30)
+		_, err = s.conn.Read(b)
+		if err != nil {
+			err = errors.WithMessage(err, "failed read from serial conn")
+			continue
+		}
+
+		result, err = s.commander.PressureResponse(b)
+		if err != nil {
+			err = errors.WithMessage(err, "failed validation confirm response from serial conn")
+			continue
+		}
+
+		if result != nil {
+			return result, nil
+		}
+	}
+
+	return result, err
+}

@@ -5,7 +5,12 @@
         <v-row dense class="justify-center align-content-center">
           <v-text-field
             class="measurement col-2 pa-2"
+            v-model="GET_CURRENT_PRESSURE"
             readonly
+            append-icon="mdi-sync"
+            @click:append="this.setZero"
+            @click="this.revertPolling"
+            :loading="this.polling !== null"
             label="Измерение"
             :value="0.0025"
             outlined
@@ -25,12 +30,56 @@
 
 <script>
 import FixedHeader from "vue-fixed-header"
+import { mapGetters, mapActions } from "vuex"
 
 export default {
-  name: "SPMKStep2Indicator",
+  data() {
+    return {
+      polling: null,
+    }
+  },
+
+  mounted() {
+    this.pollData()
+  },
+
+  beforeDestroy() {
+    clearInterval(this.polling)
+  },
+
+  methods: {
+    ...mapActions(["UPDATE_CURRENT_PRESSURE", "SET_ZERO"]),
+    setZero() {
+      this.SET_ZERO()
+    },
+    revertPolling() {
+      if (this.polling === null) {
+        this.pollData()
+      } else {
+        clearInterval(this.polling)
+        this.polling = null
+      }
+    },
+    async pollData() {
+      if (this.IS_SPMK_CONNECTED) {
+        this.polling = await setInterval(() => {
+          if (this.IS_SPMK_CONNECTED) {
+            this.UPDATE_CURRENT_PRESSURE()
+          } else {
+            clearInterval(this.polling)
+            this.polling = null
+          }
+        }, 500)
+      }
+    },
+  },
+
   components: {
     FixedHeader,
-    // DeviceConnectionChecker,
+  },
+
+  computed: {
+    ...mapGetters(["GET_CURRENT_PRESSURE", "IS_SPMK_CONNECTED"]),
   },
 }
 </script>
@@ -43,6 +92,6 @@ export default {
   z-index: 5;
 }
 .measurement {
-  font-size: 2.5rem;
+  font-size: 2rem;
 }
 </style>

@@ -74,7 +74,7 @@ func bindDependencies(cfg *config.Config, migrations string, dist *rice.HTTPBox,
 	spmkRepository := repository.NewSPMKRepository(cfg.SPMK, domain.NewCommander(logger), logger)
 	settingsRepository := repository.NewSettingsRepository(db)
 
-	spmkHandler := handler.NewSPMKHandler(spmkRepository, logger)
+	spmkHandler := handler.NewSPMKHandler(spmkRepository, settingsRepository, logger)
 	settingsHandler := handler.NewSettingsHandler(settingsRepository, logger)
 
 	return internal.NewAPI(cfg.API, spmkHandler, settingsHandler, logger)
@@ -97,7 +97,6 @@ func openDB(cfg config.DatabaseConfig, migrations string, logger *logrus.Logger)
 }
 
 func gracefulHandle(logger *logrus.Logger) context.Context {
-
 	l := logger.WithFields(logrus.Fields{"component": "graceful"})
 
 	c := make(chan os.Signal, 1)

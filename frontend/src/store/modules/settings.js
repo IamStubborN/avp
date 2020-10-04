@@ -18,6 +18,52 @@ export default {
         })
     },
 
+    SET_ZERO({ commit, getters }) {
+      if (!getters.IS_SPMK_CONNECTED) {
+        commit("addAlert", {
+          type: "error",
+          message: "Невозможно обнулить: нет соединения",
+        })
+      } else {
+        axios
+          .get(`${BASE_URL}/spmk/zero`)
+          .then(r => {
+            if (r.status === 200) {
+              commit("addAlert", {
+                type: "info",
+                message: "Устройство успешно обнулено",
+              })
+            }
+          })
+          .catch(err => {
+            commit("addAlert", {
+              type: "error",
+              message: err.response.data.message,
+            })
+          })
+      }
+    },
+
+    DISCONNECT_SPMK({ commit }) {
+      axios
+        .get(`${BASE_URL}/spmk/disconnect`)
+        .then(r => {
+          if (r.status === 200) {
+            commit("setSPMKISConnected", false)
+            commit("addAlert", {
+              type: "info",
+              message: "Устройство успешно отключено",
+            })
+          }
+        })
+        .catch(err => {
+          commit("addAlert", {
+            type: "error",
+            message: err.response.data.message,
+          })
+        })
+    },
+
     setSPMKISConnected({ commit }, isConnected) {
       commit("setSPMKISConnected", isConnected)
     },
@@ -122,6 +168,7 @@ export default {
         })
     },
   },
+
   mutations: {
     setCheckSettingsLoading(state, loading) {
       state.loading = loading
@@ -143,7 +190,7 @@ export default {
   },
   state: {
     loading: false,
-    isConnected: true,
+    isConnected: false,
     baudRate: {
       label: "Скорость соединения",
       list: [1200, 2400, 4800, 9600],

@@ -3,6 +3,7 @@
     <v-chip
       large
       label
+      @click="connect"
       :color="setColor"
       class="mb-5 mr-5 col-sm-4 col-md-2 col-lg-2"
       text-color="black"
@@ -32,7 +33,14 @@ import { mapGetters, mapActions } from "vuex"
 
 export default {
   methods: {
-    ...mapActions(["CHECK_SPMK_SETTINGS", "loadSettings"]),
+    ...mapActions(["CHECK_SPMK_SETTINGS", "DISCONNECT_SPMK", "loadSettings"]),
+    connect() {
+      if (this.IS_SPMK_CONNECTED) {
+        this.DISCONNECT_SPMK()
+      } else {
+        this.CHECK_SPMK_SETTINGS()
+      }
+    },
   },
 
   computed: {
@@ -45,8 +53,6 @@ export default {
       return "yellow darken-2"
     },
   },
-
-  name: "DeviceConnectionChecker",
 }
 </script>
 

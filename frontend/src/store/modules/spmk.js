@@ -15,11 +15,6 @@ export default {
     CALCULATE_CALIBRATION_DEVICES({ commit }) {
       commit("calculateCalibrationDevices")
     },
-
-    SET_PRESSURE_FOR_DEVICE({ commit }, id, dot, field, value) {
-      console.log("item", id, dot, field, value)
-      commit("setPressureForDevice")
-    },
   },
 
   mutations: {
@@ -29,12 +24,6 @@ export default {
 
     setCurrentTab(state, tab) {
       state.deviceCurrent = tab
-    },
-
-    setPressureForDevice(state, id, dot, field, value) {
-      console.log(id, dot, field, value)
-      console.log(state.deviceList)
-      state.deviceList[id - 1].calibration[dot][field] = value
     },
 
     calculateCalibrationDevices(state) {

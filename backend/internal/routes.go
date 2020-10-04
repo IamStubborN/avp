@@ -24,6 +24,9 @@ func (a *API) routes(router *gin.Engine) {
 	{
 		gSPMK.POST("check", a.spmk.CheckConnection)
 		gSPMK.GET("ports", a.spmk.AvailablePorts)
+		gSPMK.GET("pressure", a.spmk.GetPressure)
+		gSPMK.GET("disconnect", a.spmk.Disconnect)
+		gSPMK.GET("zero", a.spmk.SetZero)
 	}
 
 	gSettings := v1.Group("settings")
