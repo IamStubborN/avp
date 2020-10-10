@@ -3,6 +3,7 @@ import VueRouter from "vue-router"
 import SPMK from "@/views/SPMK"
 import Settings from "@/views/Settings"
 import Home from "../views/Home.vue"
+import Data from "../views/Data.vue"
 
 Vue.use(VueRouter)
 
@@ -23,6 +24,12 @@ const routes = [
     path: "/settings",
     name: "Settings",
     component: Settings,
+  },
+
+  {
+    path: "/data",
+    name: "Data",
+    component: Data,
   },
 ]
 

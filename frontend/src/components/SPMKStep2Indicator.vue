@@ -18,8 +18,9 @@
           <v-select
             class="col-2 pa-2"
             label="Единицы"
+            @change="this.CHANGE_PRESSURE_UNIT"
             value="kg/cm²"
-            :items="['kg/cm²', 2, 3, 4]"
+            :items="['kg/cm²', 'KPa', 'bar', 'MPa']"
             outlined
           ></v-select>
         </v-row>
@@ -48,7 +49,12 @@ export default {
   },
 
   methods: {
-    ...mapActions(["UPDATE_CURRENT_PRESSURE", "SET_ZERO"]),
+    ...mapActions([
+      "UPDATE_CURRENT_PRESSURE",
+      "SET_ZERO",
+      "setSPMKISConnected",
+      "CHANGE_PRESSURE_UNIT",
+    ]),
     setZero() {
       this.SET_ZERO()
     },
@@ -61,16 +67,26 @@ export default {
       }
     },
     async pollData() {
-      if (this.IS_SPMK_CONNECTED) {
-        this.polling = await setInterval(() => {
+      if (this.IS_SPMK_CONNECTED && this.polling === null) {
+        this.polling = setInterval(async () => {
           if (this.IS_SPMK_CONNECTED) {
-            this.UPDATE_CURRENT_PRESSURE()
+            if (!(await this.UPDATE_CURRENT_PRESSURE())) {
+              await this.setSPMKISConnected(false)
+              clearInterval(this.polling)
+              this.polling = null
+            }
           } else {
-            clearInterval(this.polling)
+            await clearInterval(this.polling)
             this.polling = null
           }
-        }, 500)
+        }, 1000)
       }
+    },
+  },
+
+  watch: {
+    IS_SPMK_CONNECTED() {
+      this.pollData()
     },
   },
 

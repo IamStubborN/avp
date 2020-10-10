@@ -27,7 +27,7 @@ type (
 
 	Commander struct {
 		address byte
-		log     *logrus.Entry
+		logger  *logrus.Entry
 	}
 
 	confirmResponse struct {
@@ -89,13 +89,14 @@ func (u unit) String() string {
 }
 
 func NewCommander(logger *logrus.Logger) *Commander {
-	return &Commander{log: logger.WithFields(logrus.Fields{"component": "commander"})}
+	return &Commander{logger: logger.WithFields(logrus.Fields{"component": "commander"})}
 }
 
 var (
-	confirmCommand  = []byte{0x10, 0x01}
-	pressureCommand = []byte{0x30, 0x60}
-	setZeroCommand  = []byte{0x20, 0x0C}
+	confirmCommand    = []byte{0x10, 0x01}
+	pressureCommand   = []byte{0x30, 0x60}
+	setZeroCommand    = []byte{0x20, 0x0C}
+	changeUnitCommand = []byte{0x20, 0x06}
 )
 
 func (c Commander) ConfirmRequest() []byte {
@@ -110,6 +111,25 @@ func (c Commander) SetZeroRequest() []byte {
 	return c.CreateRequest(c.address, 0x03, setZeroCommand, 0x00)
 }
 
+func (c Commander) ChangeUnitRequest(unit string) []byte {
+	return c.CreateRequest(c.address, 0x04, changeUnitCommand, 0x00, byte(toByte(unit)))
+}
+
+func (c Commander) ChangeUnitResponse(data []byte) error {
+	var resp confirmResponse
+	if err := binary.Read(bytes.NewBuffer(data), binary.BigEndian, &resp); err != nil {
+		return errors.WithMessage(err, "can't binary read to struct")
+	}
+
+	if resp.Len == 0 || resp.Address == 0 {
+		return errors.Errorf("validation error: resp.Len = %v, resp.Address = %v", resp.Len, resp.Address)
+	}
+
+	c.logger.Debugf("change unit response: %+v", resp)
+
+	return nil
+}
+
 func (c Commander) ConfirmResponse(data []byte) error {
 	var resp confirmResponse
 	if err := binary.Read(bytes.NewBuffer(data), binary.BigEndian, &resp); err != nil {
@@ -120,7 +140,7 @@ func (c Commander) ConfirmResponse(data []byte) error {
 		return errors.Errorf("validation error: resp.Len = %v, resp.Address = %v", resp.Len, resp.Address)
 	}
 
-	c.log.Debugf("confirm response: %+v", resp)
+	c.logger.Debugf("confirm response: %+v", resp)
 
 	return nil
 }
@@ -135,7 +155,7 @@ func (c Commander) SetZeroResponse(data []byte) error {
 		return errors.Errorf("validation error: resp.Len = %v, resp.Address = %v", resp.Len, resp.Address)
 	}
 
-	c.log.Debugf("setZero response: %+v", resp)
+	c.logger.Debugf("setZero response: %+v", resp)
 
 	return nil
 }
@@ -146,11 +166,14 @@ func (c Commander) PressureResponse(data []byte) (*PressureResult, error) {
 		return nil, errors.WithMessage(err, "can't binary read to struct")
 	}
 
-	if resp.Len == 0 || resp.Address == 0 {
+	c.logger.Infof("%+v", resp)
+
+	if resp.Address != c.address || resp.Len != 8 || resp.Pressure == 0 {
+		c.logger.Warnf("%+v", resp)
 		return nil, errors.Errorf("validation error: resp.Len = %v, resp.Address = %v", resp.Len, resp.Address)
 	}
 
-	c.log.Debugf("pressure response: %+v", resp)
+	c.logger.Debugf("pressure response: %+v", resp)
 
 	return &PressureResult{
 		Pressure: resp.Pressure,
@@ -158,12 +181,12 @@ func (c Commander) PressureResponse(data []byte) (*PressureResult, error) {
 	}, nil
 }
 
-func (c Commander) CreateRequest(address, length byte, command []byte, typ byte) []byte {
+func (c Commander) CreateRequest(address, length byte, command []byte, typ ...byte) []byte {
 	result := []byte{0x55, 0x55}
 
 	args := []byte{address, length}
 	args = append(args, command...)
-	args = append(args, typ)
+	args = append(args, typ...)
 
 	var xor uint8
 
@@ -179,4 +202,33 @@ func (c Commander) CreateRequest(address, length byte, command []byte, typ byte)
 
 func (c *Commander) SetAddress(address byte) {
 	c.address = address
+}
+
+func toByte(unit string) unit {
+	switch unit {
+	case "mmH₂O":
+		return mmh2o
+	case "mmHg":
+		return mmhg
+	case "mbar":
+		return mbar
+	case "bar":
+		return bar
+	case "psi":
+		return psi
+	case "pa":
+		return pa
+	case "MPa":
+		return mpa
+	case "KPa":
+		return kpa
+	case "inHg":
+		return inhg - 2
+	case "inH₂O":
+		return inh2o - 2
+	case "kg/cm²":
+		return kgcm2 - 2
+	}
+
+	return 0
 }

@@ -1,0 +1,166 @@
+package repository
+
+import (
+	"context"
+	"database/sql"
+
+	"github.com/wailsapp/wails/lib/logger"
+
+	"avp/backend/internal/domain"
+)
+
+type (
+	Data struct {
+		db  *sql.DB
+		log *logger.CustomLogger
+	}
+)
+
+func NewDataRepository(db *sql.DB) *Data {
+	return &Data{
+		db: db,
+	}
+}
+
+func (d Data) GetAccuracies(ctx context.Context) ([]domain.Accuracy, error) {
+	query := `select name from accuracies`
+
+	rows, err := d.db.QueryContext(ctx, query)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	accuracies := make([]domain.Accuracy, 0)
+
+	for rows.Next() {
+		var accuracy domain.Accuracy
+		if err := rows.Scan(&accuracy.Name); err != nil {
+			return nil, err
+		}
+
+		accuracies = append(accuracies, accuracy)
+	}
+
+	return accuracies, nil
+}
+
+func (d Data) GetLimits(ctx context.Context) ([]domain.Limit, error) {
+	query := `select name from limits`
+
+	rows, err := d.db.QueryContext(ctx, query)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	limits := make([]domain.Limit, 0)
+
+	for rows.Next() {
+		var limit domain.Limit
+		if err := rows.Scan(&limit.Name); err != nil {
+			return nil, err
+		}
+
+		limits = append(limits, limit)
+	}
+
+	return limits, nil
+}
+
+func (d Data) GetOwners(ctx context.Context) ([]domain.Owner, error) {
+	query := `select name from owners`
+
+	rows, err := d.db.QueryContext(ctx, query)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	owners := make([]domain.Owner, 0)
+
+	for rows.Next() {
+		var owner domain.Owner
+		if err := rows.Scan(&owner.Name); err != nil {
+			return nil, err
+		}
+
+		owners = append(owners, owner)
+	}
+
+	return owners, nil
+}
+
+func (d Data) GetDevices(ctx context.Context) ([]domain.Device, error) {
+	query := `select name from devices`
+
+	rows, err := d.db.QueryContext(ctx, query)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	devices := make([]domain.Device, 0)
+
+	for rows.Next() {
+		var device domain.Device
+		if err := rows.Scan(&device.Name); err != nil {
+			return nil, err
+		}
+
+		devices = append(devices, device)
+	}
+
+	return devices, nil
+}
+
+func (d Data) GetOperators(ctx context.Context) ([]domain.Operator, error) {
+	query := `select name from operators`
+
+	rows, err := d.db.QueryContext(ctx, query)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	operators := make([]domain.Operator, 0)
+
+	for rows.Next() {
+		var operator domain.Operator
+		if err := rows.Scan(&operator.Name); err != nil {
+			return nil, err
+		}
+
+		operators = append(operators, operator)
+	}
+
+	return operators, nil
+}
+
+func (d Data) GetReferences(ctx context.Context) ([]domain.Reference, error) {
+	query := `select number, name, "limit", accuracy from "references"`
+
+	rows, err := d.db.QueryContext(ctx, query)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	references := make([]domain.Reference, 0)
+
+	for rows.Next() {
+		var reference domain.Reference
+		if err := rows.Scan(
+			&reference.Number,
+			&reference.Name,
+			&reference.Limit,
+			&reference.Accuracy,
+		); err != nil {
+			return nil, err
+		}
+
+		references = append(references, reference)
+	}
+
+	return references, nil
+}

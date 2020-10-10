@@ -3,8 +3,6 @@ package repository
 import (
 	"database/sql"
 
-	"github.com/wailsapp/wails/lib/logger"
-
 	"avp/backend/internal/domain"
 )
 
@@ -14,15 +12,13 @@ const (
 
 type (
 	Settings struct {
-		db  *sql.DB
-		log *logger.CustomLogger
+		db *sql.DB
 	}
 )
 
 func NewSettingsRepository(db *sql.DB) *Settings {
 	return &Settings{
-		db:  db,
-		log: logger.NewCustomLogger("Settings"),
+		db: db,
 	}
 }
 
@@ -47,7 +43,6 @@ func (r Settings) RestoreSPMKSettings() (*domain.SettingsSPMK, error) {
 			return nil, nil
 		}
 
-		r.log.Errorf("Settings.SaveSPMKSettings: can't save SPMK settings: %v", err)
 		return nil, err
 	}
 

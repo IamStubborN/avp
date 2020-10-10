@@ -42,7 +42,8 @@ func (s *SPMK) CheckConnection(address byte, port string, baud int) error {
 
 	s.commander.SetAddress(address)
 
-	for count := 0; count < 5; count++ {
+	for count := 0; count < 10; count++ {
+		time.Sleep(time.Millisecond * 50)
 		_, err = conn.Write(s.commander.ConfirmRequest())
 		if err != nil {
 			err = errors.WithMessage(err, "failed write to serial conn")
@@ -52,6 +53,10 @@ func (s *SPMK) CheckConnection(address byte, port string, baud int) error {
 		b := make([]byte, 30)
 		_, err = conn.Read(b)
 		if err != nil {
+			if err == io.EOF {
+				return errors.WithMessage(err, "no connection")
+			}
+
 			err = errors.WithMessage(err, "failed read from serial conn")
 			continue
 		}
@@ -85,8 +90,40 @@ func (s *SPMK) Disconnect() error {
 	return nil
 }
 
+func (s SPMK) ChangeUnit(unit string) (err error) {
+	for count := 0; count < 10; count++ {
+		time.Sleep(time.Millisecond * 50)
+		_, err = s.conn.Write(s.commander.ChangeUnitRequest(unit))
+		if err != nil {
+			err = errors.WithMessage(err, "failed write to serial conn")
+			continue
+		}
+
+		b := make([]byte, 30)
+		_, err = s.conn.Read(b)
+		if err != nil {
+			if err == io.EOF {
+				return errors.WithMessage(err, "no connection")
+			}
+
+			err = errors.WithMessage(err, "failed read from serial conn")
+			continue
+		}
+
+		if err = s.commander.ChangeUnitResponse(b); err != nil {
+			err = errors.WithMessage(err, "failed validation SetZero response from serial conn")
+			continue
+		}
+
+		return
+	}
+
+	return
+}
+
 func (s SPMK) SetZero() (err error) {
-	for count := 0; count < 5; count++ {
+	for count := 0; count < 10; count++ {
+		time.Sleep(time.Millisecond * 50)
 		_, err = s.conn.Write(s.commander.SetZeroRequest())
 		if err != nil {
 			err = errors.WithMessage(err, "failed write to serial conn")
@@ -96,12 +133,16 @@ func (s SPMK) SetZero() (err error) {
 		b := make([]byte, 30)
 		_, err = s.conn.Read(b)
 		if err != nil {
+			if err == io.EOF {
+				return errors.WithMessage(err, "no connection")
+			}
+
 			err = errors.WithMessage(err, "failed read from serial conn")
 			continue
 		}
 
 		if err = s.commander.SetZeroResponse(b); err != nil {
-			err = errors.WithMessage(err, "failed validation confirm response from serial conn")
+			err = errors.WithMessage(err, "failed validation SetZero response from serial conn")
 			continue
 		}
 
@@ -114,7 +155,8 @@ func (s SPMK) SetZero() (err error) {
 func (s SPMK) GetPressure() (*domain.PressureResult, error) {
 	var err error
 	var result *domain.PressureResult
-	for count := 0; count < 5; count++ {
+	for count := 0; count < 10; count++ {
+		time.Sleep(time.Millisecond * 50)
 		_, err = s.conn.Write(s.commander.PressureRequest())
 		if err != nil {
 			err = errors.WithMessage(err, "failed write to serial conn")
@@ -124,13 +166,17 @@ func (s SPMK) GetPressure() (*domain.PressureResult, error) {
 		b := make([]byte, 30)
 		_, err = s.conn.Read(b)
 		if err != nil {
+			if err == io.EOF {
+				return nil, errors.WithMessage(err, "no connection")
+			}
+
 			err = errors.WithMessage(err, "failed read from serial conn")
 			continue
 		}
 
 		result, err = s.commander.PressureResponse(b)
 		if err != nil {
-			err = errors.WithMessage(err, "failed validation confirm response from serial conn")
+			err = errors.WithMessage(err, "failed validation pressure response from serial conn")
 			continue
 		}
 

@@ -73,11 +73,13 @@ func bindDependencies(cfg *config.Config, migrations string, dist *rice.HTTPBox,
 
 	spmkRepository := repository.NewSPMKRepository(cfg.SPMK, domain.NewCommander(logger), logger)
 	settingsRepository := repository.NewSettingsRepository(db)
+	dataRepository := repository.NewDataRepository(db)
 
 	spmkHandler := handler.NewSPMKHandler(spmkRepository, settingsRepository, logger)
 	settingsHandler := handler.NewSettingsHandler(settingsRepository, logger)
+	dataHandler := handler.NewDataHandler(dataRepository, logger)
 
-	return internal.NewAPI(cfg.API, spmkHandler, settingsHandler, logger)
+	return internal.NewAPI(cfg.API, spmkHandler, settingsHandler, dataHandler, logger)
 }
 
 func openDB(cfg config.DatabaseConfig, migrations string, logger *logrus.Logger) *sql.DB {

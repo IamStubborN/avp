@@ -22,6 +22,11 @@ export default {
           path: "/spmk",
         },
         {
+          icon: "mdi-account-cog",
+          name: "Заполнение данных",
+          path: "/data",
+        },
+        {
           icon: "mdi-cog",
           name: "Настройки",
           path: "/settings",

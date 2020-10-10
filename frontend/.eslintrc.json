@@ -24,7 +24,7 @@
         "import/no-unresolved": "off",
         "no-param-reassign": ["error", { "props": false }],
         "no-console": "off",
-        "operator-linebreak": ["error", "after"],
+        "operator-linebreak": ["off"],
         "no-unused-expressions": ["error", { "allowShortCircuit": true, "allowTernary": true }],
         "implicit-arrow-linebreak": "off"
     }

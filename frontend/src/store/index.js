@@ -7,6 +7,7 @@ import app from "./modules/app"
 import spmk from "./modules/spmk"
 import parameters from "./modules/parameters"
 import indicator from "./modules/indicator"
+import data from "./modules/data"
 
 Vue.use(Vuex)
 
@@ -18,5 +19,6 @@ export default new Vuex.Store({
     spmk,
     parameters,
     indicator,
+    data,
   },
 })

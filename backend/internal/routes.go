@@ -27,6 +27,7 @@ func (a *API) routes(router *gin.Engine) {
 		gSPMK.GET("pressure", a.spmk.GetPressure)
 		gSPMK.GET("disconnect", a.spmk.Disconnect)
 		gSPMK.GET("zero", a.spmk.SetZero)
+		gSPMK.POST("unit", a.spmk.ChangeUnit)
 	}
 
 	gSettings := v1.Group("settings")
@@ -35,4 +36,10 @@ func (a *API) routes(router *gin.Engine) {
 		gSettingsSPMK.GET("load", a.settings.Load)
 		gSettingsSPMK.POST("save", a.settings.Save)
 	}
+
+	gData := v1.Group("data")
+	{
+		gData.GET("", a.data.GetAll)
+	}
+
 }

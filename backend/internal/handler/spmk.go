@@ -38,7 +38,7 @@ func (s SPMK) CheckConnection(c *gin.Context) {
 		s.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
 			domain.NewError(
-				"Внутренняя ошибка: не правильный формат запроса на проверку соединения",
+				"Не удалось подключиться к прибору",
 				err,
 			))
 		return
@@ -49,7 +49,7 @@ func (s SPMK) CheckConnection(c *gin.Context) {
 		s.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
 			domain.NewError(
-				"Внутренняя ошибка: не валидные данные запроса на проверку соединения",
+				"Не удалось подключиться к прибору",
 				err,
 			))
 		return
@@ -78,7 +78,7 @@ func (s SPMK) AvailablePorts(c *gin.Context) {
 		s.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
 			domain.NewError(
-				"Внутренняя ошибка: не удалось подключиться к прибору",
+				"Внутренняя ошибка: не удалось найти порты",
 				err,
 			))
 		return
@@ -102,7 +102,7 @@ func (s SPMK) Disconnect(c *gin.Context) {
 		s.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
 			domain.NewError(
-				"Внутренняя ошибка: не удалось подключиться к прибору",
+				"Не удалось отключиться к прибору",
 				err,
 			))
 		return
@@ -123,7 +123,7 @@ func (s SPMK) SetZero(c *gin.Context) {
 		s.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
 			domain.NewError(
-				"Внутренняя ошибка: не удалось подключиться к прибору",
+				"Не удалось подключиться к прибору",
 				err,
 			))
 		return
@@ -141,7 +141,7 @@ func (s SPMK) GetPressure(c *gin.Context) {
 
 	pressure, err := s.SPMKRepo.GetPressure()
 	if err != nil {
-		err := errors.WithMessage(err, "handler.SPMK.GetPressure: GetAvailablePorts")
+		err := errors.WithMessage(err, "handler.SPMK.GetPressure: GetPressure")
 		s.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
 			domain.NewError("Нет соединения с SPMK-700", err))
@@ -153,11 +153,49 @@ func (s SPMK) GetPressure(c *gin.Context) {
 	c.JSON(http.StatusOK, pressure)
 }
 
+func (s SPMK) ChangeUnit(c *gin.Context) {
+	var req ChangeSPMKUnitsRequest
+	if err := c.BindJSON(&req); err != nil {
+		err := errors.WithMessage(err, "handler.SPMK.ChangeUnit: Bind")
+		s.logger.Error(err)
+		c.JSON(http.StatusBadRequest,
+			domain.NewError(
+				"Не удалось подключиться к прибору",
+				err,
+			))
+		return
+	}
+
+	if err := s.validator.Struct(req); err != nil {
+		err := errors.WithMessage(err, "handler.SPMK.ChangeUnit: Validate")
+		s.logger.Error(err)
+		c.JSON(http.StatusBadRequest,
+			domain.NewError(
+				"Не удалось подключиться к прибору",
+				err,
+			))
+		return
+	}
+
+	if err := s.SPMKRepo.ChangeUnit(req.Unit); err != nil {
+		err := errors.WithMessage(err, "handler.SPMK.SetZero: SetZero")
+		s.logger.Error(err)
+		c.JSON(http.StatusInternalServerError,
+			domain.NewError(
+				"Не удалось подключиться к прибору",
+				err,
+			))
+		return
+	}
+
+	c.Status(http.StatusOK)
+}
+
 func (s SPMK) safe() *domain.Error {
 	if !s.SPMKRepo.Connected() {
 		settings, err := s.SettingsRepo.RestoreSPMKSettings()
 		if err != nil {
-			err := errors.WithMessage(err, "handler.SPMK.GetPressure: RestoreSPMKSettings")
+			err := errors.WithMessage(err, "handler.SPMK.safe: RestoreSPMKSettings")
 			s.logger.Error(err)
 			return domain.NewError(
 				"Нет соединения с SPMK-700",
@@ -166,7 +204,7 @@ func (s SPMK) safe() *domain.Error {
 		}
 
 		if settings == nil {
-			err := errors.New("handler.SPMK.GetPressure: empty settings")
+			err := errors.New("handler.SPMK.safe: empty settings")
 			s.logger.Error(err)
 			return domain.NewError(
 				"Нет соединения с SPMK-700",
@@ -175,7 +213,7 @@ func (s SPMK) safe() *domain.Error {
 		}
 
 		if err := s.SPMKRepo.CheckConnection(settings.Address, settings.Port, settings.BaudRate); err != nil {
-			err := errors.WithMessage(err, "handler.SPMK.GetPressure: CheckConnection")
+			err := errors.WithMessage(err, "handler.SPMK.safe: CheckConnection")
 			s.logger.Error(err)
 			return domain.NewError(
 				"Нет соединения с SPMK-700",
