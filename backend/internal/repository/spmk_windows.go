@@ -34,7 +34,7 @@ func (s SPMK) GetAvailablePorts() ([]string, error) {
 	for i, test := range q {
 		q, _, err := k.GetStringValue(test)
 		if err != nil {
-			return errors.Errorf("failed to GetStringValue: %v", err)
+			return nil, errors.Errorf("failed to GetStringValue: %v", err)
 		}
 		ports[i] = q
 	}

@@ -15,7 +15,7 @@
         </v-icon>
       </template>
     </v-data-table>
-    <v-dialog max-width="800px" v-model="dialog">
+    <v-dialog @click:outside="close" max-width="800px" v-model="dialog">
       <template v-slot:activator="{ on }">
         <div class="d-flex">
           <v-btn color="primary mt-5" v-on="on">
@@ -28,27 +28,24 @@
           <v-row>
             <v-col v-if="tab.defaultItem.name" cols="12">
               <v-text-field
-                v-model="tab.editedItem.name"
-                :error="nameError.length !== 0"
-                :error-messages="nameError"
+                autocomplete="off"
+                v-model="editedItem.name"
                 :label="tab.headers[0].text"
               ></v-text-field>
             </v-col>
             <v-col v-if="tab.defaultItem.number" cols="12">
               <v-text-field
-                v-model="tab.editedItem.number"
-                :error="numberError.length !== 0"
-                :error-messages="numberError"
+                v-model="editedItem.number"
                 :label="tab.headers[1].text"
               ></v-text-field>
             </v-col>
             <v-col v-if="tab.defaultItem.limit" cols="12">
               <v-text-field
-                v-model="tab.editedItem.limit"
+                v-model="editedItem.limit"
                 :label="tab.headers[2].text"
               ></v-text-field>
               <v-text-field
-                v-model="tab.editedItem.accuracy"
+                v-model="editedItem.accuracy"
                 :label="tab.headers[3].text"
               ></v-text-field>
             </v-col>
@@ -56,8 +53,11 @@
         </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn color="blue" text @click="showEditDialog()">Отменить</v-btn>
-          <v-btn color="blue" text @click="saveItem(tab.editedItem)"
+          <v-btn color="blue" text @click="close()">Отменить</v-btn>
+          <v-btn
+            color="blue"
+            text
+            @click="UPDATE_ITEM({ item: editedItem, type: tab.selector })"
             >Добавить</v-btn
           >
         </v-card-actions>
@@ -67,13 +67,13 @@
 </template>
 
 <script>
+import { mapActions } from "vuex"
+
 export default {
   data() {
     return {
-      editedItem: null,
+      editedItem: {},
       dialog: false,
-      nameError: [],
-      numberError: [],
     }
   },
   props: {
@@ -82,26 +82,16 @@ export default {
   },
 
   methods: {
+    ...mapActions(["UPDATE_ITEM"]),
+
     showEditDialog(item) {
-      this.editedItem = item || {}
+      this.editedItem = JSON.parse(JSON.stringify(item))
       this.dialog = !this.dialog
     },
-    saveItem(item) {
-      const { name } = item
-      console.log(item)
-      if (this.data.findIndex(it => it.name === name) === -1) {
-        this.data.push(item)
-        this.tab.editedItem = {}
-        this.nameError = []
-        this.dialog = !this.dialog
-      } else {
-        this.nameError = ["Значение уже существует"]
-      }
-    },
-    deleteItem(item) {
-      const { name } = item
-      const idx = this.data.findIndex(it => it.name === name)
-      this.data.splice(idx, 1)
+
+    close() {
+      this.editedItem = {}
+      this.dialog = !this.dialog
     },
   },
 

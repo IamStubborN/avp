@@ -34,7 +34,9 @@ export default {
     this.setStep(1)
   },
   mounted() {
+    this.LOAD_LATEST_PARAMETERS()
     this.pollData()
+    this.LOAD_ALL_DATA()
     this.CHECK_SPMK_SETTINGS_SILENT()
   },
   computed: {
@@ -43,10 +45,13 @@ export default {
 
   methods: {
     ...mapActions([
+      "SAVE_LATEST_PARAMETERS",
       "setStep",
+      "LOAD_ALL_DATA",
       "CHECK_SPMK_SETTINGS_SILENT",
       "UPDATE_CURRENT_DATE",
       "UPDATE_CURRENT_PRESSURE",
+      "LOAD_LATEST_PARAMETERS",
     ]),
     pollData() {
       this.polling = setInterval(() => {

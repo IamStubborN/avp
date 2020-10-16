@@ -1,7 +1,20 @@
+import axios from "axios"
+
+const BASE_URL = "http://localhost:3000/api/v1"
+
 export default {
   actions: {
     setStep({ commit }, step) {
       commit("setStep", step)
+    },
+
+    SET_SPMK_OBSERVER({ commit }, observer) {
+      commit("SET_SPMK_OBSERVER", observer)
+    },
+
+    NEW_CALIBRATION({ commit }) {
+      commit("NEW_CALIBRATION")
+      commit("setDeviceCount", 1)
     },
 
     SET_CURRENT_TAB({ commit }, tab) {
@@ -12,8 +25,37 @@ export default {
       commit("setDeviceCount", count)
     },
 
-    CALCULATE_CALIBRATION_DEVICES({ commit }) {
-      commit("calculateCalibrationDevices")
+    CALCULATE_CALIBRATION_DEVICES({ commit, getters }) {
+      commit("calculateCalibrationDevices", getters)
+    },
+
+    SAVE_CALIBRATION({ commit, getters }) {
+      const calibrationData = getters.GET_CALIBRATION
+      const parameters = getters.GET_PARAMETERS
+      const devices = getters.GET_DEVICE_LIST
+
+      const payload = {
+        operator: calibrationData.operator,
+        humidity: parameters.humidity,
+        pressure: parameters.pressure,
+        temperature: parameters.temperature,
+        date: parameters.currentDate,
+        devices,
+      }
+
+      return axios
+        .post(`${BASE_URL}/calibration/spmk`, payload)
+        .then(r => {
+          if (r.status === 200) {
+            console.log(r.data)
+          }
+        })
+        .catch(err => {
+          commit("addAlert", {
+            type: "error",
+            message: err.response.data.message,
+          })
+        })
     },
   },
 
@@ -21,41 +63,51 @@ export default {
     setStep(state, step) {
       state.step = step
     },
+    SET_SPMK_OBSERVER(state, observer) {
+      state.SPMKObserver = observer
+    },
+
+    NEW_CALIBRATION(state) {
+      const item = state.deviceList[0]
+      item.number = ""
+      item.name = null
+      item.position = ""
+      item.owner = null
+      item.accuracy = null
+      item.comment = null
+      item.limit = null
+      item.unit = null
+      item.points = null
+
+      state.deviceList = [item]
+    },
 
     setCurrentTab(state, tab) {
       state.deviceCurrent = tab
     },
 
-    calculateCalibrationDevices(state) {
-      /*
-        {
-          dot: 1,
-          pressure: 25,
-          upper: 25.14,
-          upperError: 0.14,
-          down: 24.94,
-          downError: 0.06,
-          allowableError: 0.5,
-          result: false,
-        },
-       */
-
+    calculateCalibrationDevices(state, getters) {
       state.deviceList = state.deviceList.map(device => {
         const calibration = []
         const splits = device.limit.split(":")
-        const lowLimit = parseFloat(splits[0])
+        const lowLimit =
+          parseFloat(splits[0]) === -1 ? -0.95 : parseFloat(splits[0])
         const highLimit = parseFloat(splits[1])
         const step = highLimit / (device.points - 1)
 
         for (let i = 0; i < device.points; i += 1) {
+          let pressure = i === 0 ? lowLimit : step * i
+          if (i === 1 && lowLimit === -0.95) {
+            pressure = 0
+          }
           calibration.push({
-            dot: i + 1,
-            pressure: i === 0 ? lowLimit : step * i,
+            point: i + 1,
+            pressure: pressure.toFixed(getters.GET_FIXED(device.unit)),
             upper: null,
             down: null,
-            variationError: null,
-            resultError: null,
-            allowableError: (highLimit * device.accuracy) / 100,
+            variation_error: null,
+            result_error: null,
+            allowable_error: ((highLimit * device.accuracy) / 100).toFixed(4),
             result: false,
           })
         }
@@ -69,15 +121,15 @@ export default {
       while (state.deviceList.length < count) {
         state.deviceList.push({
           id: state.deviceList.length,
-          number: 134768,
-          name: "МТП-160",
-          position: "0XHQ10P12",
-          owner: "РУД-3",
-          accuracy: 1.5,
-          comment: "Поверка прибора после ремонта",
-          limit: "0:100",
-          unit: "kg/cm2",
-          points: 5,
+          number: null,
+          name: null,
+          position: null,
+          owner: null,
+          accuracy: null,
+          comment: null,
+          limit: null,
+          unit: null,
+          points: null,
           calibration: [],
         })
       }
@@ -94,6 +146,7 @@ export default {
   },
 
   state: {
+    SPMKObserver: null,
     step: 1,
     deviceCount: 1,
     deviceCurrent: 1,
@@ -115,6 +168,10 @@ export default {
 
     GET_CURRENT_TAB(state) {
       return state.deviceCurrent
+    },
+
+    GET_SPMK_OBSERVER(state) {
+      return state.SPMKObserver
     },
   },
 }

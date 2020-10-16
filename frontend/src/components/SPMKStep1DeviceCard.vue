@@ -11,10 +11,11 @@
             v-model="item.number"
             class="pa-2 col-12"
             editable
-            validate-on-blur
-            required
+            :items="['1', '2', '3', '4', '5']"
             :error-messages="errors"
             hide-no-data
+            validate-on-blur
+            no-data-text="Нету совпадений"
             label="Заводской номер"
             outlined
           ></v-combobox>
@@ -24,16 +25,15 @@
           rules="required"
           v-slot="{ errors }"
         >
-          <v-combobox
+          <v-autocomplete
             v-model="item.name"
             class="pa-2 col-12"
             :error-messages="errors"
             editable
-            value="222"
-            hide-no-data
+            :items="GET_ALL_DATA.devices.data.map(val => val.name)"
             label="Наименование"
             outlined
-          ></v-combobox>
+          ></v-autocomplete>
         </validation-provider>
         <validation-provider
           name="Позиция"
@@ -43,10 +43,12 @@
           <v-combobox
             v-model="item.position"
             class="pa-2 col-12"
-            :error-messages="errors"
             editable
-            value="222"
+            validate-on-blur
+            :items="['1', '2', '3', '4', '5']"
+            :error-messages="errors"
             hide-no-data
+            no-data-text="Нету совпадений"
             label="Позиция"
             outlined
           ></v-combobox>
@@ -59,32 +61,33 @@
           rules="required"
           v-slot="{ errors }"
         >
-          <v-combobox
+          <v-select
             v-model="item.owner"
             class="pa-2 col-12"
             :error-messages="errors"
             editable
-            value="222"
+            :items="GET_ALL_DATA.owners.data.map(val => val.name)"
             hide-no-data
             label="Владелец"
             outlined
-          ></v-combobox>
+          ></v-select>
         </validation-provider>
         <validation-provider
           name="Класс точности"
           rules="required"
           v-slot="{ errors }"
         >
-          <v-combobox
+          <v-select
             v-model="item.accuracy"
             required
             class="pa-2 col-12"
             :error-messages="errors"
             v-mask="'#.##'"
+            :items="GET_ALL_DATA.accuracies.data.map(val => val.name)"
             editable
             label="Класс точности"
             outlined
-          ></v-combobox>
+          ></v-select>
         </validation-provider>
         <v-textarea
           v-model="item.comment"
@@ -102,15 +105,16 @@
           rules="required"
           v-slot="{ errors }"
         >
-          <v-combobox
+          <v-autocomplete
             v-model="item.limit"
             :error-messages="errors"
             class="pa-2"
             editable
+            :items="GET_ALL_DATA.limits.data.map(val => val.name)"
             hide-no-data
             label="Предел измерений"
             outlined
-          ></v-combobox>
+          ></v-autocomplete>
         </validation-provider>
         <validation-provider
           name="Единицы измерений"
@@ -122,7 +126,19 @@
             :error-messages="errors"
             class="pa-2"
             editable
-            :items="['kg/cm2']"
+            :items="[
+              'kg/cm²',
+              'bar',
+              'mbar',
+              'MPa',
+              'KPa',
+              'pa',
+              'mmH₂O',
+              'mmHg',
+              'inHg',
+              'inH₂O',
+              'psi',
+            ]"
             hide-no-data
             label="Единицы измерений"
             outlined
@@ -138,7 +154,7 @@
             :error-messages="errors"
             class="pa-2"
             editable
-            :items="[5, 6]"
+            :items="[3, 4, 5, 6, 7, 8]"
             hide-no-data
             label="Количество точек"
             outlined
@@ -150,9 +166,15 @@
 </template>
 
 <script>
+import { mapGetters } from "vuex"
+
 export default {
   props: {
     item: Object,
+  },
+
+  computed: {
+    ...mapGetters(["GET_ALL_DATA"]),
   },
 }
 </script>

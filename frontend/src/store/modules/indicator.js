@@ -9,13 +9,9 @@ export default {
         .post(`${BASE_URL}/spmk/unit`, {
           unit,
         })
-        .then(
-          commit("addAlert", {
-            type: "primary",
-            message: `Единицы SPMK-700 изменены на ${unit}`,
-          }),
-        )
+        .then()
         .catch(err => {
+          commit("setSPMKISConnected", false)
           commit("addAlert", {
             type: "error",
             message: err.response.data.message,
@@ -23,17 +19,18 @@ export default {
         })
     },
 
-    UPDATE_CURRENT_PRESSURE({ commit }) {
+    UPDATE_CURRENT_PRESSURE({ commit, getters }) {
       return axios
         .get(`${BASE_URL}/spmk/pressure`)
         .then(r => {
           if (r.status === 200) {
-            commit("updateCurrentPressure", r.data)
+            commit("updateCurrentPressure", { data: r.data, getters })
             return true
           }
           return false
         })
-        .catch(err => {
+        .catch(async err => {
+          commit("setSPMKISConnected", false)
           commit("addAlert", {
             type: "error",
             message: err.response.data.message,
@@ -43,14 +40,37 @@ export default {
     },
   },
   mutations: {
-    updateCurrentPressure(state, data) {
-      state.pressure = Number(data.pressure.toFixed(4))
+    updateCurrentPressure(state, { data, getters }) {
+      state.pressure = Number(
+        data.pressure.toFixed(getters.GET_FIXED(data.unit)),
+      )
+      state.unit = data.unit
     },
   },
   state: {
+    fixed: {
+      "kg/cm2": 4,
+      KPa: 2,
+      bar: 4,
+      MPa: 4,
+      mmH2O: 1,
+      mmHg: 1,
+      mbar: 1,
+      psi: 3,
+      pa: 1,
+      inHg: 3,
+      inH2O: 1,
+    },
     pressure: 0,
+    unit: "",
   },
   getters: {
+    GET_FIXED: state => unit => state.fixed[unit.replaceAll(/[²₂]/g, "2")],
+
+    GET_CURRENT_UNIT(state) {
+      return state.unit
+    },
+
     GET_CURRENT_PRESSURE(state) {
       return state.pressure
     },

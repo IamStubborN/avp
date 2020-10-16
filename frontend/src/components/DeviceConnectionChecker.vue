@@ -1,11 +1,11 @@
 <template>
-  <v-col>
+  <v-col class="col-12 col-sm-6">
     <v-chip
       large
       label
       @click="connect"
       :color="setColor"
-      class="mb-5 mr-5 col-sm-4 col-md-2 col-lg-2"
+      class=" mr-5"
       text-color="black"
     >
       <v-avatar left>
@@ -13,13 +13,7 @@
       </v-avatar>
       SPMK-700
     </v-chip>
-    <v-chip
-      large
-      label
-      color="yellow darken-2"
-      class="mb-5 col-sm-4 col-md-2 col-lg-2"
-      text-color="black"
-    >
+    <v-chip large label color="yellow darken-2" text-color="black">
       <v-avatar left>
         <v-icon>mdi-alpha-b-box</v-icon>
       </v-avatar>

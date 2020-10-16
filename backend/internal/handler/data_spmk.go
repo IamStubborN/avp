@@ -1,0 +1,66 @@
+package handler
+
+import (
+	"net/http"
+
+	"github.com/gin-gonic/gin"
+	"github.com/pkg/errors"
+
+	"avp/backend/internal/domain"
+)
+
+func (d Data) SaveSPMKLatest(c *gin.Context) {
+	var req domain.LatestSMPKData
+	if err := c.BindJSON(&req); err != nil {
+		err := errors.WithMessage(err, "handler.Data.SaveSPMKLatest: Bind")
+		d.logger.Error(err)
+		c.JSON(http.StatusBadRequest,
+			domain.NewError(
+				"Не правильный формат запроса на сохранение значений окружающей среды",
+				err,
+			))
+		return
+	}
+
+	if err := d.validator.Struct(req); err != nil {
+		err := errors.WithMessage(err, "handler.Data.SaveSPMKLatest: Validate")
+		d.logger.Error(err)
+		c.JSON(http.StatusBadRequest,
+			domain.NewError(
+				"Не удалось сохранить значения окружающей среды",
+				err,
+			))
+		return
+	}
+
+	if err := d.data.SaveSPMKLatest(c, req); err != nil {
+		err := errors.WithMessage(err, "handler.Data.SaveSPMKLatest: SaveSPMKLatest")
+		d.logger.Error(err)
+		c.JSON(http.StatusInternalServerError,
+			domain.NewError(
+				"Внутренняя ошибка: невозможно сохранить значения окружающей среды",
+				err,
+			))
+		return
+	}
+
+	c.Status(http.StatusOK)
+}
+
+func (d Data) GetSPMKLatest(c *gin.Context) {
+	latest, err := d.data.GetSPMKLatest(c)
+	if err != nil {
+		err := errors.WithMessage(err, "handler.SPMK.GetSPMKLatest: GetSPMKLatest")
+		d.logger.Error(err)
+		c.JSON(http.StatusInternalServerError,
+			domain.NewError(
+				"Не удалось загрузить последние значения окружающей среды",
+				err,
+			))
+		return
+	}
+
+	d.logger.Infof("latest: %v", latest)
+
+	c.JSON(http.StatusOK, latest)
+}
