@@ -1,5 +1,19 @@
 <template>
   <v-stepper-content step="2">
+    <v-dialog persistent max-width="450px" v-model="dialog">
+      <v-card>
+        <v-card-title class="headline grey lighten-2">
+          Поверка завершена
+        </v-card-title>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <v-btn color="blue" to="/protocols" text>Просмотреть протоколы</v-btn>
+          <v-btn color="blue" @click="newCalibration()" text
+            >Новая калибровка</v-btn
+          >
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
     <v-row>
       <SPMKStep2Indicator />
       <v-col cols="12">
@@ -14,17 +28,19 @@
         </v-row>
       </v-col>
     </v-row>
-    <v-row class="col-xs-12 col-md-12">
+    <v-row dense class="col-xs-12 col-md-12">
       <DeviceConnectionChecker />
-      <v-btn
-        v-show="getStep >= 2"
-        x-large
-        class="col-12 col-sm-3 col-md-2 mt-3"
-        color="green"
-        @click="save"
-      >
-        Сохранить
-      </v-btn>
+      <v-row class="mt-3" justify="end">
+        <v-btn
+          v-show="getStep >= 2"
+          :disabled="saved"
+          x-large
+          color="green"
+          @click="save"
+        >
+          Сохранить
+        </v-btn>
+      </v-row>
     </v-row>
   </v-stepper-content>
 </template>
@@ -36,6 +52,13 @@ import SPMKStep2Table from "@/components/SPMKStep2Table"
 import DeviceConnectionChecker from "@/components/DeviceConnectionChecker"
 
 export default {
+  data() {
+    return {
+      saved: false,
+      dialog: false,
+    }
+  },
+
   components: { SPMKStep2Indicator, SPMKStep2Table, DeviceConnectionChecker },
   methods: {
     ...mapActions([
@@ -43,8 +66,22 @@ export default {
       "addAlert",
       "setStep",
       "CALCULATE_CALIBRATION_DEVICES",
+      "SAVE_CALIBRATION",
+      "NEW_CALIBRATION",
     ]),
+    newCalibration() {
+      this.setStep(1)
+      setTimeout(() => {
+        this.NEW_CALIBRATION()
+      }, 20)
+      setTimeout(() => {
+        this.GET_SPMK_OBSERVER.reset()
+      }, 50)
+      this.dialog = !this.dialog
+      this.saved = !this.saved
+    },
     async save() {
+      this.saved = true
       let result = true
       await this.GET_DEVICE_LIST.forEach(item => {
         Object.values(item.calibration).forEach(value => {
@@ -61,6 +98,10 @@ export default {
           type: "warning",
           message: "Невозможно сохранить: поверка не завершена",
         })
+        this.saved = false
+      } else {
+        await this.SAVE_CALIBRATION()
+        this.dialog = true
       }
     },
   },
@@ -70,6 +111,7 @@ export default {
       "getStep",
       "GET_DEVICE_LIST",
       "GET_DEVICE_COUNT",
+      "GET_SPMK_OBSERVER",
     ]),
   },
 }

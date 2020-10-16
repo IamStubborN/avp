@@ -1,6 +1,6 @@
 <template>
   <fixed-header class="col-12 pl-10 pr-10">
-    <div class="fix-header">
+    <div :class="GET_DEVICE_COUNT > 2 ? 'fix-header' : null">
       <v-card elevation="7" class="pt-6" dense>
         <v-row dense class="justify-center align-content-center">
           <v-text-field
@@ -16,11 +16,24 @@
             outlined
           ></v-text-field>
           <v-select
+            style="font-size: 1rem"
             class="col-2 pa-2"
             label="Единицы"
             @change="this.CHANGE_PRESSURE_UNIT"
-            value="kg/cm²"
-            :items="['kg/cm²', 'KPa', 'bar', 'MPa']"
+            :value="GET_CURRENT_UNIT"
+            :items="[
+              'kg/cm²',
+              'bar',
+              'mbar',
+              'MPa',
+              'KPa',
+              'pa',
+              'mmH₂O',
+              'mmHg',
+              'inHg',
+              'inH₂O',
+              'psi',
+            ]"
             outlined
           ></v-select>
         </v-row>
@@ -95,7 +108,12 @@ export default {
   },
 
   computed: {
-    ...mapGetters(["GET_CURRENT_PRESSURE", "IS_SPMK_CONNECTED"]),
+    ...mapGetters([
+      "GET_CURRENT_PRESSURE",
+      "IS_SPMK_CONNECTED",
+      "GET_DEVICE_COUNT",
+      "GET_CURRENT_UNIT",
+    ]),
   },
 }
 </script>

@@ -45,41 +45,61 @@ func main() {
 	l.Info("load data: success")
 
 	cfg := config.NewConfig(configData, logger)
-	api := bindDependencies(cfg, migrations, dist, logger)
+	api := bindDependencies(cfg, migrations, logger)
 	ctx := gracefulHandle(logger)
 
 	var wg sync.WaitGroup
-	wg.Add(2)
 
-	go func() {
-		defer wg.Done()
-		api.Run(ctx)
-	}()
+	count := 0
 
-	go func() {
-		defer wg.Done()
-		web(ctx, cfg.Web, dist, logger)
-	}()
+	apiCheck := testAPI()
+	webCheck := testWEB()
 
-	// if err := openBrowser(cfg.Web.Address); err != nil {
-	// 	l.Fatalf("failed to open browser: %v", err)
-	// }
+	if !apiCheck {
+		count++
+	}
+
+	if !webCheck {
+		count++
+	}
+
+	wg.Add(count)
+
+	if !apiCheck {
+		go func() {
+			defer wg.Done()
+			api.Run(ctx)
+		}()
+	}
+
+	if !webCheck {
+		go func() {
+			defer wg.Done()
+			web(ctx, cfg.Web, dist, logger)
+		}()
+	}
+
+	if err := openBrowser(cfg.Web.Address); err != nil {
+		l.Fatalf("failed to open browser: %v", err)
+	}
 
 	wg.Wait()
 }
 
-func bindDependencies(cfg *config.Config, migrations string, dist *rice.HTTPBox, logger *logrus.Logger) *internal.API {
+func bindDependencies(cfg *config.Config, migrations string, logger *logrus.Logger) *internal.API {
 	db := openDB(cfg.Database, migrations, logger)
 
 	spmkRepository := repository.NewSPMKRepository(cfg.SPMK, domain.NewCommander(logger), logger)
 	settingsRepository := repository.NewSettingsRepository(db)
 	dataRepository := repository.NewDataRepository(db)
+	calibrationRepository := repository.NewCalibrationRepository(db)
 
 	spmkHandler := handler.NewSPMKHandler(spmkRepository, settingsRepository, logger)
+	calibrationHandler := handler.NewCalibrationHandler(calibrationRepository, logger)
 	settingsHandler := handler.NewSettingsHandler(settingsRepository, logger)
 	dataHandler := handler.NewDataHandler(dataRepository, logger)
 
-	return internal.NewAPI(cfg.API, spmkHandler, settingsHandler, dataHandler, logger)
+	return internal.NewAPI(cfg.API, spmkHandler, settingsHandler, calibrationHandler, dataHandler, logger)
 }
 
 func openDB(cfg config.DatabaseConfig, migrations string, logger *logrus.Logger) *sql.DB {
@@ -163,4 +183,22 @@ func openBrowser(url string) (err error) {
 		err = fmt.Errorf("unsupported platform")
 	}
 	return err
+}
+
+func testWEB() bool {
+	resp, err := http.Get("http://localhost:8080")
+	if err != nil {
+		return false
+	}
+
+	return resp.StatusCode == http.StatusOK
+}
+
+func testAPI() bool {
+	resp, err := http.Get("http://localhost:3000/api/v1/status")
+	if err != nil {
+		return false
+	}
+
+	return resp.StatusCode == http.StatusOK
 }

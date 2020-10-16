@@ -23,7 +23,7 @@ func NewDataRepository(db *sql.DB) *Data {
 }
 
 func (d Data) GetAccuracies(ctx context.Context) ([]domain.Accuracy, error) {
-	query := `select name from accuracies`
+	query := `select id, name from accuracies`
 
 	rows, err := d.db.QueryContext(ctx, query)
 	if err != nil {
@@ -35,7 +35,7 @@ func (d Data) GetAccuracies(ctx context.Context) ([]domain.Accuracy, error) {
 
 	for rows.Next() {
 		var accuracy domain.Accuracy
-		if err := rows.Scan(&accuracy.Name); err != nil {
+		if err := rows.Scan(&accuracy.ID, &accuracy.Name); err != nil {
 			return nil, err
 		}
 
@@ -46,7 +46,7 @@ func (d Data) GetAccuracies(ctx context.Context) ([]domain.Accuracy, error) {
 }
 
 func (d Data) GetLimits(ctx context.Context) ([]domain.Limit, error) {
-	query := `select name from limits`
+	query := `select id, name from limits`
 
 	rows, err := d.db.QueryContext(ctx, query)
 	if err != nil {
@@ -58,7 +58,7 @@ func (d Data) GetLimits(ctx context.Context) ([]domain.Limit, error) {
 
 	for rows.Next() {
 		var limit domain.Limit
-		if err := rows.Scan(&limit.Name); err != nil {
+		if err := rows.Scan(&limit.ID, &limit.Name); err != nil {
 			return nil, err
 		}
 
@@ -69,7 +69,7 @@ func (d Data) GetLimits(ctx context.Context) ([]domain.Limit, error) {
 }
 
 func (d Data) GetOwners(ctx context.Context) ([]domain.Owner, error) {
-	query := `select name from owners`
+	query := `select id, name from owners`
 
 	rows, err := d.db.QueryContext(ctx, query)
 	if err != nil {
@@ -81,7 +81,7 @@ func (d Data) GetOwners(ctx context.Context) ([]domain.Owner, error) {
 
 	for rows.Next() {
 		var owner domain.Owner
-		if err := rows.Scan(&owner.Name); err != nil {
+		if err := rows.Scan(&owner.ID, &owner.Name); err != nil {
 			return nil, err
 		}
 
@@ -92,7 +92,7 @@ func (d Data) GetOwners(ctx context.Context) ([]domain.Owner, error) {
 }
 
 func (d Data) GetDevices(ctx context.Context) ([]domain.Device, error) {
-	query := `select name from devices`
+	query := `select id, name from devices`
 
 	rows, err := d.db.QueryContext(ctx, query)
 	if err != nil {
@@ -104,7 +104,7 @@ func (d Data) GetDevices(ctx context.Context) ([]domain.Device, error) {
 
 	for rows.Next() {
 		var device domain.Device
-		if err := rows.Scan(&device.Name); err != nil {
+		if err := rows.Scan(&device.ID, &device.Name); err != nil {
 			return nil, err
 		}
 
@@ -115,7 +115,7 @@ func (d Data) GetDevices(ctx context.Context) ([]domain.Device, error) {
 }
 
 func (d Data) GetOperators(ctx context.Context) ([]domain.Operator, error) {
-	query := `select name from operators`
+	query := `select id, name from operators`
 
 	rows, err := d.db.QueryContext(ctx, query)
 	if err != nil {
@@ -127,7 +127,7 @@ func (d Data) GetOperators(ctx context.Context) ([]domain.Operator, error) {
 
 	for rows.Next() {
 		var operator domain.Operator
-		if err := rows.Scan(&operator.Name); err != nil {
+		if err := rows.Scan(&operator.ID, &operator.Name); err != nil {
 			return nil, err
 		}
 
@@ -138,7 +138,7 @@ func (d Data) GetOperators(ctx context.Context) ([]domain.Operator, error) {
 }
 
 func (d Data) GetReferences(ctx context.Context) ([]domain.Reference, error) {
-	query := `select number, name, "limit", accuracy from "references"`
+	query := `select id, number, name, "limit", unit, accuracy from "references"`
 
 	rows, err := d.db.QueryContext(ctx, query)
 	if err != nil {
@@ -151,9 +151,11 @@ func (d Data) GetReferences(ctx context.Context) ([]domain.Reference, error) {
 	for rows.Next() {
 		var reference domain.Reference
 		if err := rows.Scan(
+			&reference.ID,
 			&reference.Number,
 			&reference.Name,
 			&reference.Limit,
+			&reference.Unit,
 			&reference.Accuracy,
 		); err != nil {
 			return nil, err

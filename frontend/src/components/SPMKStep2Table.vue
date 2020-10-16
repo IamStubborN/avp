@@ -10,7 +10,7 @@
         {
           text: 'Точки',
           sortable: false,
-          value: 'dot',
+          value: 'point',
         },
 
         {
@@ -39,17 +39,17 @@
         {
           text: 'Вариация',
           sortable: false,
-          value: 'variationError',
+          value: 'variation_error',
         },
         {
           text: 'Погрешность',
           sortable: false,
-          value: 'resultError',
+          value: 'result_error',
         },
         {
           text: 'Допуск',
           sortable: false,
-          value: 'allowableError',
+          value: 'allowable_error',
         },
         {
           text: 'Результат',
@@ -71,7 +71,7 @@
 
       <template v-slot:item.btn="props">
         <v-btn
-          @click="fill(props.item, GET_CURRENT_PRESSURE, 'upper')"
+          @click="fill(props.item, GET_CURRENT_PRESSURE, device.unit, 'upper')"
           icon
           class="mt-1"
           color="primary"
@@ -81,7 +81,7 @@
           </v-icon>
         </v-btn>
         <v-btn
-          @click="fill(props.item, GET_CURRENT_PRESSURE, 'down')"
+          @click="fill(props.item, GET_CURRENT_PRESSURE, device.unit, 'down')"
           icon
           class="mt-1"
           color="primary"
@@ -103,7 +103,7 @@
           <template v-slot:input>
             <v-text-field
               v-model="props.item.upper"
-              @change="fill(props.item, $event, 'upper')"
+              @change="fill(props.item, $event, device.unit, 'upper')"
               label="Введите значение"
               single-line
               autofocus
@@ -123,8 +123,9 @@
           {{ props.item.down }}
           <template v-slot:input>
             <v-text-field
-              v-model="props.item.down"
-              @change="fill(props.item, $event, 'down')"
+              type="number"
+              v-model.trim="props.item.down"
+              @change="fill(props.item, $event, device.unit, 'down')"
               label="Введите значение"
               single-line
               autofocus
@@ -140,29 +141,40 @@
 import { mapGetters } from "vuex"
 
 export default {
+  data() {
+    return {
+      isValid: false,
+    }
+  },
   props: {
     device: Object,
   },
   methods: {
-    fill(item, value, direction) {
-      item[direction] = parseFloat(value).toFixed(4)
+    fill(item, value, unit, direction) {
+      const fixed = this.GET_FIXED(unit)
+
+      const val = value === "" ? 0 : value
+      item[direction] = parseFloat(val).toFixed(fixed)
 
       if (item.upper && item.down) {
-        const variation = Math.abs(item.upper - item.down).toFixed(4)
-        const resultError = Math.abs(item.pressure - item[direction]).toFixed(4)
+        const variation = Math.abs(item.upper - item.down)
+        const resultErrorUpper = Math.abs(item.pressure - item.upper)
+        const resultErrorDown = Math.abs(item.pressure - item.down)
 
-        item.variationError = variation
-        if (resultError <= variation) {
-          item.resultError = variation
-        } else {
-          item.resultError = resultError
-        }
-        item.result = item.allowableError >= item.resultError
+        item.variation_error = variation.toFixed(fixed)
+
+        item.result_error = Math.max(
+          variation,
+          resultErrorUpper,
+          resultErrorDown,
+        ).toFixed(fixed)
+
+        item.result = item.allowable_error >= item.result_error
       }
     },
   },
   computed: {
-    ...mapGetters(["GET_CURRENT_PRESSURE"]),
+    ...mapGetters(["GET_CURRENT_PRESSURE", "GET_FIXED"]),
   },
 }
 </script>
@@ -170,6 +182,6 @@ export default {
 <style>
 .v-data-table > .v-data-table__wrapper > table > tbody > tr > td {
   align-content: center;
-  font-size: 1.2rem !important;
+  font-size: 1rem !important;
 }
 </style>

@@ -177,6 +177,11 @@ func (s SPMK) ChangeUnit(c *gin.Context) {
 		return
 	}
 
+	if err := s.safe(); err != nil {
+		c.JSON(http.StatusInternalServerError, err)
+		return
+	}
+
 	if err := s.SPMKRepo.ChangeUnit(req.Unit); err != nil {
 		err := errors.WithMessage(err, "handler.SPMK.SetZero: SetZero")
 		s.logger.Error(err)

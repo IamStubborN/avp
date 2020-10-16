@@ -15,14 +15,20 @@
         name="Заводской номер SPMK-700"
         v-slot="{ errors }"
       >
-        <v-combobox
+        <v-select
           v-model="data.spmkNumber"
           :error-messages="errors"
           editable
+          @change="
+            data.spmkLimit = GET_ALL_DATA.references.data.map(item =>
+              item.number === data.spmkNumber ? item.limit : null,
+            )[0]
+          "
           hide-no-data
+          :items="GET_ALL_DATA.references.data.map(item => item.number)"
           label="Заводской номер SPMK-700"
           outlined
-        ></v-combobox>
+        ></v-select>
       </validation-provider>
       <validation-provider
         class="pa-2 col-lg-6 col-xl-3"
@@ -31,11 +37,12 @@
         v-slot="{ errors }"
       >
         <v-select
+          disabled
           v-model="data.spmkLimit"
           :error-messages="errors"
           label="Диапазон"
           suffix="kg/cm²"
-          :items="['0-70', '0-300']"
+          :items="GET_ALL_DATA.references.data.map(item => item.limit)"
           outlined
         ></v-select>
       </validation-provider>
@@ -45,14 +52,15 @@
         rules="required"
         v-slot="{ errors }"
       >
-        <v-combobox
+        <v-select
           v-model="data.operator"
           :error-messages="errors"
           editable
+          :items="GET_ALL_DATA.operators.data.map(item => item.name)"
           hide-no-data
           label="Оператор"
           outlined
-        ></v-combobox>
+        ></v-select>
       </validation-provider>
     </v-row>
     <v-divider class="d-lg-none"></v-divider>
@@ -72,7 +80,7 @@ export default {
   },
 
   computed: {
-    ...mapGetters(["GET_DEVICE_COUNT"]),
+    ...mapGetters(["GET_DEVICE_COUNT", "GET_ALL_DATA"]),
   },
 
   methods: {

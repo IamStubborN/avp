@@ -37,9 +37,37 @@ func (a *API) routes(router *gin.Engine) {
 		gSettingsSPMK.POST("save", a.settings.Save)
 	}
 
+	gCalibration := v1.Group("calibration")
+	{
+		gCalibration.POST("spmk", a.calibration.Save)
+	}
+
 	gData := v1.Group("data")
 	{
 		gData.GET("", a.data.GetAll)
-	}
 
+		gData.POST("latest/spmk", a.data.SaveSPMKLatest)
+		gData.GET("latest/spmk", a.data.GetSPMKLatest)
+
+		gData.POST("devices", a.data.InsertDevices)
+		gData.POST("accuracies", a.data.InsertAccuracies)
+		gData.POST("limits", a.data.InsertLimits)
+		gData.POST("operators", a.data.InsertOperators)
+		gData.POST("owners", a.data.InsertOwners)
+		gData.POST("references", a.data.InsertReference)
+
+		gData.PUT("devices", a.data.UpsertDevices)
+		gData.PUT("accuracies", a.data.UpsertAccuracies)
+		gData.PUT("limits", a.data.UpsertLimits)
+		gData.PUT("operators", a.data.UpsertOperators)
+		gData.PUT("owners", a.data.UpsertOwners)
+		gData.PUT("references", a.data.UpsertReference)
+
+		gData.DELETE("devices/:id", a.data.DeleteDevices)
+		gData.DELETE("accuracies/:id", a.data.DeleteAccuracies)
+		gData.DELETE("limits/:id", a.data.DeleteLimits)
+		gData.DELETE("operators/:id", a.data.DeleteOperators)
+		gData.DELETE("owners/:id", a.data.DeleteOwners)
+		gData.DELETE("references/:id", a.data.DeleteReference)
+	}
 }

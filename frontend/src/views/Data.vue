@@ -1,19 +1,210 @@
 <template>
   <v-container>
-    <v-tabs centered icons-and-text v-model="tab">
-      <v-tab v-for="(tab, index) in tabs" v-bind:tab="tab" :key="index">
-        {{ tab.name }}
-        <v-icon>{{ tab.icon }}</v-icon>
-      </v-tab>
+    <div class="text-center">
+      <v-dialog v-if="GET_DEFAULT_ITEM" v-model.trim="dialog" width="700">
+        <v-card>
+          <v-card-title class="headline grey lighten-2">
+            Редактировать
+          </v-card-title>
+          <v-col v-for="(value, key, idx) in GET_EDITED_ITEM.item" :key="idx">
+            <v-select
+              v-if="key === 'unit'"
+              autocomplete="off"
+              :autofocus="idx === 1"
+              :label="GET_EDITED_ITEM.meta.fields[idx]"
+              v-model.trim.lazy="GET_EDITED_ITEM.item[key]"
+              :items="['kg/cm²', 'KPa', 'bar', 'MPa']"
+              :rules="
+                idx === 0
+                  ? null
+                  : GET_RULES[
+                      GET_DEFAULT_ITEM.meta.default.fields[idx - 1].rule
+                    ]
+              "
+              outlined
+            ></v-select>
+            <v-text-field
+              autocomplete="off"
+              :autofocus="idx === 1"
+              :rules="
+                idx === 0
+                  ? null
+                  : GET_RULES[
+                      GET_DEFAULT_ITEM.meta.default.fields[idx - 1].rule
+                    ]
+              "
+              v-model.trim.lazy="GET_EDITED_ITEM.item[key]"
+              v-if="key !== 'id' && key !== 'unit'"
+              :label="GET_EDITED_ITEM.meta.fields[idx]"
+              outlined
+            >
+            </v-text-field>
+          </v-col>
 
-      <v-tabs-items v-model="tab">
-        <v-tab-item v-for="(tab, index) in tabs" v-bind:tab="tab" :key="index">
+          <v-divider></v-divider>
+          <v-card-actions>
+            <v-spacer></v-spacer>
+            <v-btn
+              color="primary"
+              text
+              @click="
+                UPDATE_ITEM({
+                  item: GET_EDITED_ITEM.item,
+                  type: GET_EDITED_ITEM.meta.selector,
+                })
+                dialog = false
+              "
+            >
+              Сохранить
+            </v-btn>
+          </v-card-actions>
+        </v-card>
+      </v-dialog>
+      <v-dialog v-if="GET_DEFAULT_ITEM" v-model.trim="dialogAdd" width="700">
+        <v-card>
+          <v-card-title class="headline grey lighten-2">
+            Добавить
+          </v-card-title>
+          <v-form v-model.trim="GET_DEFAULT_ITEM.valid">
+            <v-col
+              class="mt-5"
+              v-for="(obj, idx) in GET_DEFAULT_ITEM.meta.default.fields"
+              :key="idx"
+            >
+              <v-select
+                v-if="obj.key === 'unit'"
+                :label="obj.label"
+                autocomplete="off"
+                :autofocus="idx === 0"
+                v-model.trim.lazy="obj.value"
+                :items="['kg/cm²', 'KPa', 'bar', 'MPa']"
+                :rules="GET_RULES[obj.rule]"
+                outlined
+              ></v-select>
+              <v-text-field
+                v-else
+                :autofocus="idx === 0"
+                autocomplete="off"
+                v-model.trim.lazy="obj.value"
+                :rules="GET_RULES[obj.rule]"
+                :label="obj.label"
+                outlined
+              >
+              </v-text-field>
+            </v-col>
+          </v-form>
+
+          <v-divider></v-divider>
+          <v-card-actions>
+            <v-spacer></v-spacer>
+            <v-btn
+              color="primary"
+              text
+              :disabled="!GET_DEFAULT_ITEM.valid"
+              @click="
+                INSERT_ITEM({
+                  type: GET_DEFAULT_ITEM.meta.selector,
+                })
+                dialogAdd = false
+              "
+            >
+              Сохранить
+            </v-btn>
+          </v-card-actions>
+        </v-card>
+      </v-dialog>
+    </div>
+    <v-tabs centered icons-and-text v-model.trim="tab" @change="SET_SELECTOR">
+      <v-tab
+        v-for="(category, index) in GET_ALL_DATA"
+        v-bind:tab="tab"
+        :key="index"
+      >
+        {{ category.meta.name }}
+        <v-icon>{{ category.meta.icon }}</v-icon>
+      </v-tab>
+      <v-tabs-items v-model.trim="tab">
+        <v-tab-item v-for="(category, index) in GET_ALL_DATA" :key="index">
           <v-row justify="center" align="center" class="mt-3">
-            <v-col class="col-xs-12 col-10 ma-5">
-              <DataList
-                :data="GET_ALL_DATA[tab.selector]"
-                :tab="tab"
-              ></DataList>
+            <v-col class="col-12 col-md-10 ma-5">
+              <v-col class="pa-auto">
+                <v-btn
+                  large
+                  @click="
+                    SET_SELECTOR(category.meta.selector)
+                    dialogAdd = true
+                  "
+                  color="primary"
+                >
+                  <v-icon class="mr-2">
+                    mdi-plus
+                  </v-icon>
+                  Добавить
+                </v-btn>
+              </v-col>
+              <v-card class="pa-8" elevation="10">
+                <v-simple-table>
+                  <template v-slot:default>
+                    <thead>
+                      <tr>
+                        <th
+                          class="text-h6"
+                          v-for="(field, index) in category.meta.fields"
+                          :key="index"
+                        >
+                          {{ field }}
+                        </th>
+                        <th class="text-end text-h6">
+                          Действия
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr
+                        v-for="(item, index) in category.data"
+                        :key="item.id"
+                        :category="category"
+                      >
+                        <td v-for="(value, key) in item" :key="key">
+                          {{ key === "id" ? index + 1 : value }}
+                        </td>
+                        <td class="text-end">
+                          <v-btn
+                            icon
+                            large
+                            @click="
+                              SET_SELECTOR(category.meta.selector)
+                              SET_EDITED_ITEM({
+                                item: item,
+                                meta: category.meta,
+                              })
+                              dialog = true
+                            "
+                          >
+                            <v-icon>
+                              mdi-pencil
+                            </v-icon>
+                          </v-btn>
+                          <v-btn
+                            icon
+                            large
+                            @click="
+                              DELETE_ITEM({
+                                item: item,
+                                type: category.meta.selector,
+                              })
+                            "
+                          >
+                            <v-icon>
+                              mdi-delete
+                            </v-icon>
+                          </v-btn>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </template>
+                </v-simple-table>
+              </v-card>
             </v-col>
           </v-row>
         </v-tab-item>
@@ -24,126 +215,39 @@
 
 <script>
 import { mapGetters, mapActions } from "vuex"
-import DataList from "@/components/DataList"
 
 export default {
-  components: { DataList },
   mounted() {
     this.LOAD_ALL_DATA()
   },
   data() {
     return {
+      dialog: false,
+      dialogAdd: false,
+      addValid: false,
+      editValid: false,
       tab: null,
-      tabs: [
-        {
-          name: "Наименования приборов",
-          selector: "devices",
-          headers: [
-            { text: "Наименование", value: "name" },
-            { text: "Actions", value: "actions", sortable: false },
-          ],
-          editedItem: {
-            name: "",
-          },
-          defaultItem: {
-            name: " ",
-          },
-          icon: "mdi-comment-edit",
-        },
-        {
-          name: "Классы точности",
-          selector: "accuracies",
-          headers: [
-            { text: "Класс точности", value: "name" },
-            { text: "Actions", value: "actions", sortable: false },
-          ],
-          editedItem: {
-            name: "",
-          },
-          defaultItem: {
-            name: " ",
-          },
-          icon: "mdi-brightness-percent",
-        },
-        {
-          name: "Пределы измерений",
-          selector: "limits",
-          headers: [
-            { text: "Предел", value: "name" },
-            { text: "Actions", value: "actions", sortable: false },
-          ],
-          editedItem: {
-            name: "",
-          },
-          defaultItem: {
-            name: " ",
-          },
-          icon: "mdi-order-numeric-descending",
-        },
-        {
-          name: "Образцовые приборы",
-          selector: "references",
-          editedItem: {
-            name: "",
-            number: "",
-            limit: "",
-            accuracy: "",
-          },
-          defaultItem: {
-            name: " ",
-            number: " ",
-            limit: " ",
-            accuracy: " ",
-          },
-          headers: [
-            { text: "Наименование", value: "name" },
-            { text: "Номер", value: "number" },
-            { text: "Предел", value: "limit" },
-            { text: "Класс точности", value: "accuracy" },
-            { text: "Actions", value: "actions", sortable: false },
-          ],
-          icon: "mdi-devices",
-        },
-        {
-          name: "Владельцы устройств",
-          selector: "owners",
-          editedItem: {
-            name: "",
-          },
-          defaultItem: {
-            name: " ",
-          },
-          headers: [
-            { text: "Владелец", value: "name" },
-            { text: "Actions", value: "actions", sortable: false },
-          ],
-          icon: "mdi-account-group",
-        },
-        {
-          name: "Операторы",
-          selector: "operators",
-          editedItem: {
-            name: "",
-          },
-          defaultItem: {
-            name: " ",
-          },
-          headers: [
-            { text: "Оператор", value: "name" },
-            { text: "Actions", value: "actions", sortable: false },
-          ],
-          icon: "mdi-account-edit",
-        },
-      ],
     }
   },
 
   methods: {
-    ...mapActions(["LOAD_ALL_DATA"]),
+    ...mapActions([
+      "LOAD_ALL_DATA",
+      "UPDATE_ITEM",
+      "INSERT_ITEM",
+      "SET_SELECTOR",
+      "SET_EDITED_ITEM",
+      "DELETE_ITEM",
+    ]),
   },
 
   computed: {
-    ...mapGetters(["GET_ALL_DATA"]),
+    ...mapGetters([
+      "GET_ALL_DATA",
+      "GET_DEFAULT_ITEM",
+      "GET_EDITED_ITEM",
+      "GET_RULES",
+    ]),
   },
 }
 </script>

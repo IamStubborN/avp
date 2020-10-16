@@ -25,7 +25,7 @@ func NewSettingsHandler(settings *repository.Settings, logger *logrus.Logger) *S
 	return &Settings{
 		settings:  settings,
 		validator: validator.New(),
-		logger:    logger.WithFields(logrus.Fields{"component": "handler.Settings"}),
+		logger:    logger.WithFields(map[string]interface{}{"component": "handler.Settings"}),
 	}
 }
 
