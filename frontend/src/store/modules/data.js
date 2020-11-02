@@ -133,15 +133,16 @@ export default {
       ],
     },
     editedItem: {
+      valid: false,
       item: {
         id: 0,
       },
       meta: {
         fields: [],
-        selector: "",
+        selector: "devices",
       },
     },
-    selector: "",
+    selector: "devices",
     devices: {
       valid: false,
       meta: {

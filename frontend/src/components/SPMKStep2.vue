@@ -7,7 +7,9 @@
         </v-card-title>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn color="blue" to="/protocols" text>Просмотреть протоколы</v-btn>
+          <v-btn color="blue" @click="assignDevices" text
+            >Просмотреть протоколы</v-btn
+          >
           <v-btn color="blue" @click="newCalibration()" text
             >Новая калибровка</v-btn
           >
@@ -68,7 +70,14 @@ export default {
       "CALCULATE_CALIBRATION_DEVICES",
       "SAVE_CALIBRATION",
       "NEW_CALIBRATION",
+      "SET_DEVICE_NUMBERS_FILTER",
     ]),
+    assignDevices() {
+      this.SET_DEVICE_NUMBERS_FILTER(
+        this.GET_DEVICE_LIST.map(device => device.number),
+      )
+      this.$router.push("/protocols")
+    },
     newCalibration() {
       this.setStep(1)
       setTimeout(() => {

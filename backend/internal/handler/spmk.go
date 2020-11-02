@@ -32,7 +32,7 @@ func NewSPMKHandler(spmk *repository.SPMK, settings *repository.Settings, logger
 }
 
 func (s SPMK) CheckConnection(c *gin.Context) {
-	var req checkSMPKConnectionRequest
+	var req checkSerialPortConnectionRequest
 	if err := c.BindJSON(&req); err != nil {
 		err := errors.WithMessage(err, "handler.SPMK.CheckConnection: Bind")
 		s.logger.Error(err)
@@ -66,7 +66,7 @@ func (s SPMK) CheckConnection(c *gin.Context) {
 		return
 	}
 
-	s.logger.Info("connection established")
+	s.logger.Info("connection with SPMK established")
 
 	c.Status(http.StatusOK)
 }
@@ -183,7 +183,7 @@ func (s SPMK) ChangeUnit(c *gin.Context) {
 	}
 
 	if err := s.SPMKRepo.ChangeUnit(req.Unit); err != nil {
-		err := errors.WithMessage(err, "handler.SPMK.SetZero: SetZero")
+		err := errors.WithMessage(err, "handler.SPMK.ChangeUnit: SetZero")
 		s.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
 			domain.NewError(
@@ -198,9 +198,9 @@ func (s SPMK) ChangeUnit(c *gin.Context) {
 
 func (s SPMK) safe() *domain.Error {
 	if !s.SPMKRepo.Connected() {
-		settings, err := s.SettingsRepo.RestoreSPMKSettings()
+		settings, err := s.SettingsRepo.RestoreSettings(repository.TypeSPMK700)
 		if err != nil {
-			err := errors.WithMessage(err, "handler.SPMK.safe: RestoreSPMKSettings")
+			err := errors.WithMessage(err, "handler.SPMK.safe: RestoreSettings")
 			s.logger.Error(err)
 			return domain.NewError(
 				"Нет соединения с SPMK-700",

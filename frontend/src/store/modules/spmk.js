@@ -34,17 +34,28 @@ export default {
       const parameters = getters.GET_PARAMETERS
       const devices = getters.GET_DEVICE_LIST
 
+      // eslint-disable-next-line no-restricted-syntax
+      for (const d of devices) {
+        const years = parseInt(d.next.split(" ")[0], 10)
+        const date = new Date(parameters.currentDate)
+        date.setFullYear(date.getFullYear() + years)
+        d.next_calibration = date
+      }
+
       const payload = {
         operator: calibrationData.operator,
         humidity: parameters.humidity,
         pressure: parameters.pressure,
         temperature: parameters.temperature,
         date: parameters.currentDate,
+        reference: `SPMK-700: ${calibrationData.spmkNumber}`,
         devices,
       }
 
+      console.log(payload)
+
       return axios
-        .post(`${BASE_URL}/calibration/spmk`, payload)
+        .post(`${BASE_URL}/protocols/spmk`, payload)
         .then(r => {
           if (r.status === 200) {
             console.log(r.data)
@@ -77,7 +88,7 @@ export default {
       item.comment = null
       item.limit = null
       item.unit = null
-      item.points = null
+      item.next_calibration = null
 
       state.deviceList = [item]
     },
@@ -129,7 +140,9 @@ export default {
           comment: null,
           limit: null,
           unit: null,
-          points: null,
+          points: 5,
+          next: "1 год",
+          next_calibration: null,
           calibration: [],
         })
       }

@@ -17,7 +17,7 @@
       <v-avatar left>
         <v-icon>mdi-alpha-b-box</v-icon>
       </v-avatar>
-      ВПЖ-1000
+      ВПЖ-117-5
     </v-chip>
   </v-col>
 </template>

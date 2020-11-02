@@ -37,6 +37,12 @@ import DeviceConnectionChecker from "@/components/DeviceConnectionChecker"
 export default {
   mounted() {
     this.SET_SPMK_OBSERVER(this.$refs.observer)
+    setTimeout(() => {
+      this.NEW_CALIBRATION()
+    }, 10)
+    setTimeout(() => {
+      this.GET_SPMK_OBSERVER.reset()
+    }, 30)
   },
   methods: {
     ...mapActions([
@@ -64,7 +70,12 @@ export default {
         this.GET_DEVICE_LIST.forEach(item => {
           // eslint-disable-next-line no-restricted-syntax,no-unused-vars
           Object.keys(item).forEach(key => {
-            if (!item[key] && key !== "id" && key !== "comment") {
+            if (
+              !item[key] &&
+              key !== "id" &&
+              key !== "comment" &&
+              key !== "next_calibration"
+            ) {
               result = false
             }
           })
@@ -74,7 +85,9 @@ export default {
           this.setStep(2)
           this.CALCULATE_CALIBRATION_DEVICES()
           this.SAVE_LATEST_PARAMETERS()
-          this.CHANGE_PRESSURE_UNIT(this.GET_DEVICE_LIST[0].unit)
+          if (this.IS_SPMK_CONNECTED) {
+            this.CHANGE_PRESSURE_UNIT(this.GET_DEVICE_LIST[0].unit)
+          }
         } else if (this.GET_DEVICE_COUNT - 1 !== this.GET_CURRENT_TAB) {
           this.SET_CURRENT_TAB(this.GET_CURRENT_TAB + 1)
         }
@@ -86,6 +99,7 @@ export default {
     ...mapGetters([
       "getStep",
       "GET_PARAMETERS",
+      "IS_SPMK_CONNECTED",
       "GET_CURRENT_TAB",
       "GET_CALIBRATION",
       "GET_DEVICE_LIST",

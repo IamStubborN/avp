@@ -27,6 +27,11 @@ export default {
           path: "/data",
         },
         {
+          icon: "mdi-view-list",
+          name: "Протоколы",
+          path: "/protocols",
+        },
+        {
           icon: "mdi-cog",
           name: "Настройки",
           path: "/settings",

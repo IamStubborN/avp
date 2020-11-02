@@ -1,0 +1,94 @@
+package repository
+
+import (
+	"bytes"
+	"encoding/binary"
+	"time"
+
+	"github.com/go-playground/validator/v10"
+	"github.com/goburrow/modbus"
+	"github.com/pkg/errors"
+	"github.com/sirupsen/logrus"
+
+	"avp/backend/internal/domain"
+)
+
+const (
+	vpgParity   = "N"
+	vpgDataBits = 8
+	vpgStopBits = 1
+	vpgTimeout  = time.Second * 2
+)
+
+type VPG struct {
+	client    modbus.Client
+	validator *validator.Validate
+	logger    *logrus.Entry
+}
+
+func NewVPGRepository(l *logrus.Logger) *VPG {
+	return &VPG{
+		validator: validator.New(),
+		logger:    l.WithFields(logrus.Fields{"component": "repository.VPG"}),
+	}
+}
+
+func (v *VPG) CheckConnection(address byte, port string, baud int) error {
+	handler := modbus.NewRTUClientHandler(port)
+	handler.BaudRate = baud
+	handler.DataBits = vpgDataBits
+	handler.Parity = vpgParity
+	handler.StopBits = vpgStopBits
+	handler.SlaveId = address
+	handler.Timeout = vpgTimeout
+
+	if err := handler.Connect(); err != nil {
+		return errors.WithMessage(err, "failed to connect to "+port)
+	}
+
+	client := modbus.NewClient(handler)
+
+	data, err := client.ReadInputRegisters(0, 5)
+	if err != nil {
+		return errors.WithMessage(err, "failed read from modbus")
+	}
+
+	var resp VPGResponse
+	if err := binary.Read(bytes.NewBuffer(data), binary.BigEndian, &resp); err != nil {
+		return errors.WithMessage(err, "failed to binary read response")
+	}
+
+	if err := v.validator.Struct(resp); err != nil {
+		return errors.WithMessage(err, "failed to validate response")
+	}
+
+	v.client = client
+	return nil
+}
+
+func (v VPG) Connected() bool {
+	return v.client != nil
+}
+
+func (v VPG) GetParameters() (domain.VPGResult, error) {
+	data, err := v.client.ReadInputRegisters(0, 5)
+	if err != nil {
+		return domain.VPGResult{}, errors.WithMessage(err, "failed read from modbus")
+	}
+
+	var resp VPGResponse
+	if err := binary.Read(bytes.NewBuffer(data), binary.BigEndian, &resp); err != nil {
+		return domain.VPGResult{}, errors.WithMessage(err, "failed to binary read response")
+	}
+
+	if err := v.validator.Struct(resp); err != nil {
+		return domain.VPGResult{}, errors.WithMessage(err, "failed to validate response")
+	}
+
+	result, err := resp.toResult()
+	if err != nil {
+		return domain.VPGResult{}, err
+	}
+
+	return result, nil
+}

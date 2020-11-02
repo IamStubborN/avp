@@ -16,10 +16,11 @@ type API struct {
 	address string
 	mode    string
 
-	spmk        *handler.SPMK
-	settings    *handler.Settings
-	calibration *handler.Calibration
-	data        *handler.Data
+	spmk      *handler.SPMK
+	settings  *handler.Settings
+	protocols *handler.Protocols
+	data      *handler.Data
+	vpg       *handler.VPG
 
 	logger *logrus.Entry
 }
@@ -28,18 +29,20 @@ func NewAPI(
 	cfg config.APIConfig,
 	spmk *handler.SPMK,
 	settings *handler.Settings,
-	calibration *handler.Calibration,
+	protocols *handler.Protocols,
 	data *handler.Data,
+	vpg *handler.VPG,
 	logger *logrus.Logger,
 ) *API {
 	return &API{
-		address:     cfg.Address,
-		mode:        cfg.Mode,
-		spmk:        spmk,
-		data:        data,
-		settings:    settings,
-		calibration: calibration,
-		logger:      logger.WithFields(logrus.Fields{"component": "api"}),
+		address:   cfg.Address,
+		mode:      cfg.Mode,
+		spmk:      spmk,
+		data:      data,
+		settings:  settings,
+		protocols: protocols,
+		vpg:       vpg,
+		logger:    logger.WithFields(logrus.Fields{"component": "api"}),
 	}
 }
 

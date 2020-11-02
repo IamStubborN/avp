@@ -8,7 +8,7 @@
             v-model="GET_CURRENT_PRESSURE"
             readonly
             append-icon="mdi-sync"
-            @click:append="this.setZero"
+            @click:append="IS_SPMK_CONNECTED ? setZero : null"
             @click="this.revertPolling"
             :loading="this.polling !== null"
             label="Измерение"
@@ -19,7 +19,8 @@
             style="font-size: 1rem"
             class="col-2 pa-2"
             label="Единицы"
-            @change="this.CHANGE_PRESSURE_UNIT"
+            :disabled="!IS_SPMK_CONNECTED"
+            @change="IS_SPMK_CONNECTED ? CHANGE_PRESSURE_UNIT : null"
             :value="GET_CURRENT_UNIT"
             :items="[
               'kg/cm²',

@@ -30,16 +30,26 @@ func (a *API) routes(router *gin.Engine) {
 		gSPMK.POST("unit", a.spmk.ChangeUnit)
 	}
 
+	gVPG := v1.Group("vpg")
+	{
+		gVPG.POST("check", a.vpg.CheckConnection)
+		gVPG.GET("parameters", a.vpg.GetParameters)
+	}
+
 	gSettings := v1.Group("settings")
 	gSettingsSPMK := gSettings.Group("spmk")
 	{
-		gSettingsSPMK.GET("load", a.settings.Load)
-		gSettingsSPMK.POST("save", a.settings.Save)
+		gSettingsSPMK.GET("load", a.settings.LoadSPMK)
+		gSettingsSPMK.POST("save", a.settings.SaveSPMK)
 	}
 
-	gCalibration := v1.Group("calibration")
+	gProtocols := v1.Group("protocols")
 	{
-		gCalibration.POST("spmk", a.calibration.Save)
+		gProtocols.POST("", a.protocols.GetAll)
+		gProtocols.GET("autocompletes", a.protocols.Autocompletes)
+		gProtocols.GET("counts", a.protocols.Counts)
+		gProtocols.POST("spmk", a.protocols.Save)
+		gProtocols.GET("excel/full/:id", a.protocols.ExcelFull)
 	}
 
 	gData := v1.Group("data")

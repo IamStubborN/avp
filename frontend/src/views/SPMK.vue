@@ -38,6 +38,7 @@ export default {
     this.pollData()
     this.LOAD_ALL_DATA()
     this.CHECK_SPMK_SETTINGS_SILENT()
+    this.LOAD_AUTOCOMPLETES()
   },
   computed: {
     ...mapGetters(["getStep", "IS_SPMK_CONNECTED"]),
@@ -52,6 +53,7 @@ export default {
       "UPDATE_CURRENT_DATE",
       "UPDATE_CURRENT_PRESSURE",
       "LOAD_LATEST_PARAMETERS",
+      "LOAD_AUTOCOMPLETES",
     ]),
     pollData() {
       this.polling = setInterval(() => {
@@ -69,6 +71,6 @@ export default {
 
 <style scoped>
 .v-stepper__content {
-  transition: 0.5s;
+  transition: 0.3s;
 }
 </style>

@@ -29,10 +29,10 @@ func NewSettingsHandler(settings *repository.Settings, logger *logrus.Logger) *S
 	}
 }
 
-func (s Settings) Load(c *gin.Context) {
-	settings, err := s.settings.RestoreSPMKSettings()
+func (s Settings) LoadSPMK(c *gin.Context) {
+	settings, err := s.settings.RestoreSettings(repository.TypeSPMK700)
 	if err != nil {
-		err := errors.WithMessage(err, "handler.Settings.RestoreSPMKSettings")
+		err := errors.WithMessage(err, "handler.Settings.RestoreSettings")
 		s.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
 			domain.NewError(
@@ -50,10 +50,10 @@ func (s Settings) Load(c *gin.Context) {
 	c.JSON(http.StatusOK, settings)
 }
 
-func (s Settings) Save(c *gin.Context) {
+func (s Settings) SaveSPMK(c *gin.Context) {
 	var req saveSettingsRequest
 	if err := c.BindJSON(&req); err != nil {
-		err := errors.WithMessage(err, "handler.Settings.Save: Bind")
+		err := errors.WithMessage(err, "handler.Settings.SaveSPMK: Bind")
 		s.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
 			domain.NewError(
@@ -66,7 +66,7 @@ func (s Settings) Save(c *gin.Context) {
 	s.logger.Infof("settings request: %+v", req)
 
 	if err := s.validator.Struct(req); err != nil {
-		err := errors.WithMessage(err, "handler.Settings.Save: Validate")
+		err := errors.WithMessage(err, "handler.Settings.SaveSPMK: Validate")
 		s.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
 			domain.NewError(
@@ -76,8 +76,8 @@ func (s Settings) Save(c *gin.Context) {
 		return
 	}
 
-	if err := s.settings.SaveSPMKSettings(req.Address, req.Port, req.BaudRate); err != nil {
-		err := errors.WithMessage(err, "handler.Settings.Save: SaveSPMKSettings")
+	if err := s.settings.SaveSettings(req.Address, req.Port, req.BaudRate, repository.TypeSPMK700); err != nil {
+		err := errors.WithMessage(err, "handler.Settings.SaveSPMK: SaveSettings")
 		s.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
 			domain.NewError(
