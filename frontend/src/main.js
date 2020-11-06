@@ -26,21 +26,7 @@ Vue.use(VueAxios, axios)
 Vue.use(Vuelidate)
 Vue.use(VueMask)
 
-// eslint-disable-next-line func-names
-// window.onunload = async e => {
-//   e.preventDefault()
-//   await axios.get("http://localhost:3000/api/v1/status").then()
-//   console.log(e)
-// }
-
 new Vue({
-  // created() {
-  //   window.addEventListener("beforeunload", async e => {
-  //     e.preventDefault()
-  //     await axios.get("http://localhost:3000/api/v1/status").then()
-  //     await setTimeout(() => delete e.returnValue, 1000)
-  //   })
-  // },
   router,
   store,
   vuetify: new Vuetify({

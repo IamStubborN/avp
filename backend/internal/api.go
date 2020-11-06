@@ -21,6 +21,7 @@ type API struct {
 	protocols *handler.Protocols
 	data      *handler.Data
 	vpg       *handler.VPG
+	rongta    *handler.Rongta
 
 	logger *logrus.Entry
 }
@@ -32,6 +33,7 @@ func NewAPI(
 	protocols *handler.Protocols,
 	data *handler.Data,
 	vpg *handler.VPG,
+	rongta *handler.Rongta,
 	logger *logrus.Logger,
 ) *API {
 	return &API{
@@ -42,6 +44,7 @@ func NewAPI(
 		settings:  settings,
 		protocols: protocols,
 		vpg:       vpg,
+		rongta:    rongta,
 		logger:    logger.WithFields(logrus.Fields{"component": "api"}),
 	}
 }

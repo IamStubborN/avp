@@ -3,8 +3,6 @@ package repository
 import (
 	"strconv"
 
-	"github.com/pkg/errors"
-
 	"avp/backend/internal/domain"
 )
 
@@ -20,45 +18,36 @@ type (
 
 func (v VPGResponse) toResult() (domain.VPGResult, error) {
 	temp := strconv.Itoa(int(v.Temperature))
-	temp = temp[0:2] + "." + temp[2:]
-	tempValue, err := strconv.ParseFloat(temp, 64)
-	if err != nil {
-		return domain.VPGResult{}, errors.WithMessage(err, "failed to parse temperature")
+
+	if len(temp) > 2 {
+		temp = temp[0:2] + "." + temp[2:]
 	}
 
 	humidity := strconv.Itoa(int(v.Humidity))
-	humidity = humidity[0:2] + "." + humidity[2:]
-	humidityValue, err := strconv.ParseFloat(humidity, 64)
-	if err != nil {
-		return domain.VPGResult{}, errors.WithMessage(err, "failed to parse humidity")
+	if len(humidity) > 2 {
+		humidity = humidity[0:2] + "." + humidity[2:]
 	}
 
 	pressure := strconv.Itoa(int(v.Pressure))
-	pressure = pressure[0:3] + "." + pressure[3:]
-	pressureValue, err := strconv.ParseFloat(pressure, 64)
-	if err != nil {
-		return domain.VPGResult{}, errors.WithMessage(err, "failed to parse pressure")
+	if len(pressure) > 3 {
+		pressure = pressure[0:3] + "." + pressure[3:]
 	}
 
 	frequency := strconv.Itoa(int(v.Frequency))
-	frequency = frequency[0:2] + "." + frequency[2:]
-	frequencyValue, err := strconv.ParseFloat(frequency, 64)
-	if err != nil {
-		return domain.VPGResult{}, errors.WithMessage(err, "failed to parse frequency")
+	if len(frequency) > 2 {
+		frequency = frequency[0:2] + "." + frequency[2:]
 	}
 
 	voltage := strconv.Itoa(int(v.Voltage))
-	voltage = voltage[0:3] + "." + voltage[3:]
-	voltageValue, err := strconv.ParseFloat(voltage, 64)
-	if err != nil {
-		return domain.VPGResult{}, errors.WithMessage(err, "failed to parse voltage")
+	if len(voltage) > 3 {
+		voltage = voltage[0:3] + "." + voltage[3:]
 	}
 
 	return domain.VPGResult{
-		Temperature: tempValue,
-		Humidity:    humidityValue,
-		Pressure:    pressureValue,
-		Frequency:   frequencyValue,
-		Voltage:     voltageValue,
+		Temperature: temp,
+		Humidity:    humidity,
+		Pressure:    pressure,
+		Frequency:   frequency,
+		Voltage:     voltage,
 	}, nil
 }

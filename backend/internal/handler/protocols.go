@@ -199,3 +199,34 @@ func (h Protocols) ExcelFull(c *gin.Context) {
 
 	c.Status(http.StatusOK)
 }
+
+func (h Protocols) Find(c *gin.Context) {
+	var req ByNumberRequest
+	var err error
+	req.Number = c.Param("number")
+
+	if err := h.validator.Struct(req); err != nil {
+		err := errors.WithMessage(err, "handler.Protocols.Find: validate")
+		h.logger.Error(err)
+		c.JSON(http.StatusBadRequest,
+			domain.NewError(
+				"Не правильный формат запроса на получение протоколов",
+				err,
+			))
+		return
+	}
+
+	protocol, err := h.protocols.ByNumber(c, req.Number)
+	if err != nil {
+		err := errors.WithMessage(err, "handler.Protocols.Find: validate")
+		h.logger.Error(err)
+		c.JSON(http.StatusBadRequest,
+			domain.NewError(
+				"Не правильный формат запроса на получение данных протокола",
+				err,
+			))
+		return
+	}
+
+	c.JSON(http.StatusOK, protocol)
+}

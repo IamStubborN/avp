@@ -46,8 +46,6 @@ func main() {
 		l.Fatalf("failed to find migration.sql: %v", err)
 	}
 
-	l.Info("load data: success")
-
 	cfg := config.NewConfig(configData, logger)
 	opener := repository.NewOpener()
 	api := bindDependencies(cfg, opener, template, migrations, logger)
@@ -106,14 +104,16 @@ func bindDependencies(
 	protocolsRepository := repository.NewProtocolsRepository(db)
 	excelRepository := repository.NewExcelRepository(opener, template)
 	vpgRepository := repository.NewVPGRepository(logger)
+	rongtaRepository := repository.NewRongtaRepository(cfg.SPMK, logger)
 
 	spmkHandler := handler.NewSPMKHandler(spmkRepository, settingsRepository, logger)
 	protocolsHandler := handler.NewProtocolsHandler(protocolsRepository, excelRepository, logger)
 	settingsHandler := handler.NewSettingsHandler(settingsRepository, logger)
 	dataHandler := handler.NewDataHandler(dataRepository, logger)
 	vpgHandler := handler.NewVPGHandler(vpgRepository, settingsRepository, logger)
+	rongtaHandler := handler.NewRongtaHandler(rongtaRepository, settingsRepository, logger)
 
-	return internal.NewAPI(cfg.API, spmkHandler, settingsHandler, protocolsHandler, dataHandler, vpgHandler, logger)
+	return internal.NewAPI(cfg.API, spmkHandler, settingsHandler, protocolsHandler, dataHandler, vpgHandler, rongtaHandler, logger)
 }
 
 func openDB(cfg config.DatabaseConfig, migrations string, logger *logrus.Logger) *sql.DB {

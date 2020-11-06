@@ -18,6 +18,7 @@
         label="Температура"
         suffix="°C"
         autocomplete="off"
+        :disabled="IS_DEVICE_CONNECTED('vpg')"
         :error-messages="errors"
         validate-on-blur
         required
@@ -35,6 +36,7 @@
         class="pa-2 col-md-12 col-lg-12"
         label="Давление"
         autocomplete="off"
+        :disabled="IS_DEVICE_CONNECTED('vpg')"
         :error-messages="errors"
         suffix="mm Hg"
         v-mask="'###.#'"
@@ -49,10 +51,11 @@
       <v-text-field
         v-model="parameters.humidity"
         autocomplete="off"
+        :disabled="IS_DEVICE_CONNECTED('vpg')"
         class="pa-2 col-md-12 col-lg-12"
         label="Влажность"
         :error-messages="errors"
-        v-mask="'##'"
+        v-mask="'##.#'"
         suffix="%"
         outlined
       >
@@ -70,7 +73,7 @@ export default {
     parameters: Object,
   },
   computed: {
-    ...mapGetters(["getCurrentDateString"]),
+    ...mapGetters(["getCurrentDateString", "IS_DEVICE_CONNECTED"]),
   },
 }
 </script>

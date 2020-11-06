@@ -203,6 +203,78 @@ func (p Protocols) ByID(ctx context.Context, id int64) (domain.Protocol, error) 
 	return protocol, nil
 }
 
+func (p Protocols) ByNumber(ctx context.Context, number string) (domain.Protocol, error) {
+	query := `select protocols.id, name, number, position, owner, accuracy, "limit", unit, points, date, next_calibration, result, humidity, pressure, 
+						temperature, comment, operator, reference, pressures, uppers, downs, variations, errors, 
+						allowables, results from protocols
+			inner join results r on protocols.result_id = r.id where protocols.number = ? order by date limit 1`
+
+	var protocol domain.Protocol
+	var di domain.DeviceInfo
+
+	var pressures, uppers, downs, variations, errors, allowables, results string
+	var result, date, nextCalibration string
+	var comment sql.NullString
+
+	err := p.db.QueryRowContext(ctx, query, number).Scan(
+		&protocol.ID,
+		&di.Name,
+		&di.Number,
+		&di.Position,
+		&di.Owner,
+		&di.Accuracy,
+		&di.Limit,
+		&di.Unit,
+		&di.Points,
+		&date,
+		&nextCalibration,
+		&result,
+		&protocol.Humidity,
+		&protocol.Pressure,
+		&protocol.Temperature,
+		&comment,
+		&protocol.Operator,
+		&protocol.Reference,
+		&pressures,
+		&uppers,
+		&downs,
+		&variations,
+		&errors,
+		&allowables,
+		&results,
+	)
+	if err != nil {
+		return domain.Protocol{}, err
+	}
+
+	protocol.Date, err = time.Parse("2006-01-02 15:04:05-07:00", date)
+	if err != nil {
+		return domain.Protocol{}, err
+	}
+
+	di.NextCalibration, err = time.Parse("2006-01-02 15:04:05-07:00", nextCalibration)
+	if err != nil {
+		return domain.Protocol{}, err
+	}
+
+	di.Result, err = strconv.ParseBool(result)
+	if err != nil {
+		return domain.Protocol{}, err
+	}
+
+	if err := di.Fill(pressures, uppers, downs, variations, errors, allowables, results); err != nil {
+		return domain.Protocol{}, err
+	}
+
+	protocol.Devices = append(protocol.Devices, di)
+
+	if comment.Valid {
+		di.Comment = comment.String
+	}
+
+	return protocol, nil
+}
+
 func (p Protocols) GetAll(ctx context.Context, filter domain.Filter) ([]domain.Protocol, int, error) {
 	query := `select protocols.id, name, number, position, owner, accuracy, "limit", unit, points, date, next_calibration, result, humidity, pressure, 
 						temperature, comment, operator, reference, pressures, uppers, downs, variations, errors, 

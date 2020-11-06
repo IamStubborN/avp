@@ -7,10 +7,10 @@ import (
 	"github.com/pkg/errors"
 )
 
-func (s SPMK) GetAvailablePorts() ([]string, error) {
+func (s Settings) GetAvailablePorts() ([]string, error) {
 	info, err := ser.ListPorts()
 	if err != nil {
-		return nil, errors.Errorf("SPMK.GetAvailablePorts: %v", err)
+		return nil, errors.Errorf("Settings.GetAvailablePorts: %v", err)
 	}
 
 	ports := make([]string, 0, len(info))

@@ -7,7 +7,7 @@ import (
 	"golang.org/x/sys/windows/registry"
 )
 
-func (s SPMK) GetAvailablePorts() ([]string, error) {
+func (s Settings) GetAvailablePorts() ([]string, error) {
 	// Open the key
 	k, err := registry.OpenKey(registry.LOCAL_MACHINE, `HARDWARE\\DEVICEMAP\\SERIALCOMM`, registry.QUERY_VALUE)
 	if err != nil {

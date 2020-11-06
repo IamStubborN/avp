@@ -14,6 +14,7 @@
             :items="GET_AUTOCOMPLETES.numbers"
             :error-messages="errors"
             hide-no-data
+            @input="LOAD_LATEST_PROTOCOL_BY_NUMBER"
             validate-on-blur
             no-data-text="Нету совпадений"
             label="Заводской номер"
@@ -188,11 +189,15 @@
 </template>
 
 <script>
-import { mapGetters } from "vuex"
+import { mapGetters, mapActions } from "vuex"
 
 export default {
   props: {
     item: Object,
+  },
+
+  methods: {
+    ...mapActions(["LOAD_LATEST_PROTOCOL_BY_NUMBER"]),
   },
 
   computed: {
@@ -201,7 +206,4 @@ export default {
 }
 </script>
 
-<style scoped>
-.combined {
-}
-</style>
+<style scoped></style>

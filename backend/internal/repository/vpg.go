@@ -22,6 +22,7 @@ const (
 
 type VPG struct {
 	client    modbus.Client
+	handler   *modbus.RTUClientHandler
 	validator *validator.Validate
 	logger    *logrus.Entry
 }
@@ -63,11 +64,23 @@ func (v *VPG) CheckConnection(address byte, port string, baud int) error {
 	}
 
 	v.client = client
+	v.handler = handler
 	return nil
 }
 
 func (v VPG) Connected() bool {
 	return v.client != nil
+}
+
+func (v *VPG) Disconnect() error {
+	err := v.handler.Close()
+	v.client = nil
+
+	if err != nil {
+		return errors.WithMessage(err, "failed to disconnect from vpg")
+	}
+
+	return nil
 }
 
 func (v VPG) GetParameters() (domain.VPGResult, error) {

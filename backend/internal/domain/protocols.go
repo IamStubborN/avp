@@ -136,7 +136,7 @@ func (f Filter) Build(query string) (string, []interface{}) {
 
 	switch len(f.Dates) {
 	case 1:
-		query += " date between ? and date(?, '+1 day')"
+		query += " date between datetime(?, 'utc') and datetime(?, 'utc', '+1 day')"
 		for _, v := range f.Dates {
 			args = append(args, v, v)
 		}
@@ -147,7 +147,7 @@ func (f Filter) Build(query string) (string, []interface{}) {
 		}
 	case 2:
 		if f.Dates[0] == f.Dates[1] {
-			query += " date between ? and date(?, '+1 day')"
+			query += " date between datetime(?, 'utc') and datetime(?, 'utc', '+1 day')"
 			args = append(args, f.Dates[0], f.Dates[1])
 
 			count--
@@ -158,7 +158,7 @@ func (f Filter) Build(query string) (string, []interface{}) {
 			break
 		}
 
-		query += " date between ? and date(?, '+1 day')"
+		query += " date between datetime(?, 'utc') and datetime(?, 'utc', '+1 day')"
 		for _, v := range f.Dates {
 			args = append(args, v)
 		}
@@ -172,7 +172,7 @@ func (f Filter) Build(query string) (string, []interface{}) {
 
 	switch len(f.NextCalibrationDates) {
 	case 1:
-		query += " next_calibration between ? and date(?, '+1 day')"
+		query += " next_calibration between datetime(?, 'utc') and datetime(?, 'utc', '+1 day')"
 		for _, v := range f.NextCalibrationDates {
 			args = append(args, v, v)
 		}
@@ -183,7 +183,7 @@ func (f Filter) Build(query string) (string, []interface{}) {
 		}
 	case 2:
 		if f.NextCalibrationDates[0] == f.NextCalibrationDates[1] {
-			query += " next_calibration between ? and date(?, '+1 day')"
+			query += " next_calibration between datetime(?, 'utc') and datetime(?, 'utc', '+1 day')"
 			args = append(args, f.NextCalibrationDates[0], f.NextCalibrationDates[1])
 			count--
 
@@ -193,7 +193,7 @@ func (f Filter) Build(query string) (string, []interface{}) {
 			break
 		}
 
-		query += " next_calibration between ? and date(?, '+1 day')"
+		query += " next_calibration between datetime(?, 'utc') and datetime(?, 'utc', '+1 day')"
 		for _, v := range f.NextCalibrationDates {
 			args = append(args, v)
 		}

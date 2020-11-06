@@ -43,7 +43,7 @@ func (e Excel) FullProtocol(protocol domain.Protocol) error {
 
 	sheet := strconv.Itoa(protocol.Devices[0].Points)
 
-	xlsx.SetCellStr(sheet, "C8", protocol.Date.In(time.Local).Format("02-01-2006 15:04:05"))
+	xlsx.SetCellStr(sheet, "C8", protocol.Date.In(time.Local).Format("02-01-2006 15:04"))
 	xlsx.SetCellStr(sheet, "C9", protocol.Devices[0].Name)
 	xlsx.SetCellStr(sheet, "C10", protocol.Devices[0].Number)
 	xlsx.SetCellStr(sheet, "C11", protocol.Devices[0].Position)

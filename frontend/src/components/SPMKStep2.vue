@@ -64,7 +64,6 @@ export default {
   components: { SPMKStep2Indicator, SPMKStep2Table, DeviceConnectionChecker },
   methods: {
     ...mapActions([
-      "setCheckSettingsLoading",
       "addAlert",
       "setStep",
       "CALCULATE_CALIBRATION_DEVICES",
@@ -116,7 +115,6 @@ export default {
   },
   computed: {
     ...mapGetters([
-      "getCheckSettingsLoading",
       "getStep",
       "GET_DEVICE_LIST",
       "GET_DEVICE_COUNT",

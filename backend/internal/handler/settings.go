@@ -29,8 +29,28 @@ func NewSettingsHandler(settings *repository.Settings, logger *logrus.Logger) *S
 	}
 }
 
-func (s Settings) LoadSPMK(c *gin.Context) {
-	settings, err := s.settings.RestoreSettings(repository.TypeSPMK700)
+func (s Settings) AvailablePorts(c *gin.Context) {
+	ports, err := s.settings.GetAvailablePorts()
+	if err != nil {
+		err := errors.WithMessage(err, "handler.Settings.AvailablePorts: GetAvailablePorts")
+		s.logger.Error(err)
+		c.JSON(http.StatusInternalServerError,
+			domain.NewError(
+				"Внутренняя ошибка: не удалось найти порты",
+				err,
+			))
+		return
+	}
+
+	s.logger.Infof("ports: %v", ports)
+
+	c.JSON(http.StatusOK, gin.H{
+		"ports": ports,
+	})
+}
+
+func (s Settings) Load(c *gin.Context) {
+	settings, err := s.settings.RestoreSettings(domain.ParseType(c.Query("type")))
 	if err != nil {
 		err := errors.WithMessage(err, "handler.Settings.RestoreSettings")
 		s.logger.Error(err)
@@ -50,10 +70,11 @@ func (s Settings) LoadSPMK(c *gin.Context) {
 	c.JSON(http.StatusOK, settings)
 }
 
-func (s Settings) SaveSPMK(c *gin.Context) {
-	var req saveSettingsRequest
+func (s Settings) Save(c *gin.Context) {
+	var req serialPortConnectionRequest
+
 	if err := c.BindJSON(&req); err != nil {
-		err := errors.WithMessage(err, "handler.Settings.SaveSPMK: Bind")
+		err := errors.WithMessage(err, "handler.Settings.Save: Bind")
 		s.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
 			domain.NewError(
@@ -66,18 +87,18 @@ func (s Settings) SaveSPMK(c *gin.Context) {
 	s.logger.Infof("settings request: %+v", req)
 
 	if err := s.validator.Struct(req); err != nil {
-		err := errors.WithMessage(err, "handler.Settings.SaveSPMK: Validate")
+		err := errors.WithMessage(err, "handler.Settings.Save: Validate")
 		s.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
 			domain.NewError(
-				"Внутренняя ошибка: не валидные данные для сохранения настроек SPMK-700",
+				"Внутренняя ошибка: не валидные данные для сохранения настроек "+domain.ParseType(req.Type),
 				err,
 			))
 		return
 	}
 
-	if err := s.settings.SaveSettings(req.Address, req.Port, req.BaudRate, repository.TypeSPMK700); err != nil {
-		err := errors.WithMessage(err, "handler.Settings.SaveSPMK: SaveSettings")
+	if err := s.settings.SaveSettings(req.Address, req.Port, req.BaudRate, domain.ParseType(req.Type)); err != nil {
+		err := errors.WithMessage(err, "handler.Settings.Save: SaveSettings")
 		s.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
 			domain.NewError(

@@ -85,7 +85,7 @@ export default {
           this.setStep(2)
           this.CALCULATE_CALIBRATION_DEVICES()
           this.SAVE_LATEST_PARAMETERS()
-          if (this.IS_SPMK_CONNECTED) {
+          if (this.IS_DEVICE_CONNECTED("spmk")) {
             this.CHANGE_PRESSURE_UNIT(this.GET_DEVICE_LIST[0].unit)
           }
         } else if (this.GET_DEVICE_COUNT - 1 !== this.GET_CURRENT_TAB) {
@@ -99,7 +99,7 @@ export default {
     ...mapGetters([
       "getStep",
       "GET_PARAMETERS",
-      "IS_SPMK_CONNECTED",
+      "IS_DEVICE_CONNECTED",
       "GET_CURRENT_TAB",
       "GET_CALIBRATION",
       "GET_DEVICE_LIST",

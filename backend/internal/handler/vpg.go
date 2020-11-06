@@ -31,7 +31,7 @@ func NewVPGHandler(vpg *repository.VPG, settings *repository.Settings, logger *l
 }
 
 func (s VPG) CheckConnection(c *gin.Context) {
-	var req checkSerialPortConnectionRequest
+	var req serialPortConnectionRequest
 	if err := c.BindJSON(&req); err != nil {
 		err := errors.WithMessage(err, "handler.VPG.CheckConnection: Bind")
 		s.logger.Error(err)
@@ -70,6 +70,27 @@ func (s VPG) CheckConnection(c *gin.Context) {
 	c.Status(http.StatusOK)
 }
 
+func (s VPG) Disconnect(c *gin.Context) {
+	if !s.VPGRepo.Connected() {
+		c.Status(http.StatusOK)
+		return
+	}
+
+	if err := s.VPGRepo.Disconnect(); err != nil {
+		err := errors.WithMessage(err, "handler.VPG.Disconnect: Disconnect")
+		s.logger.Error(err)
+		c.JSON(http.StatusInternalServerError,
+			domain.NewError(
+				"Нет соединения с прибором",
+				err,
+			))
+		return
+	}
+
+	s.logger.Info("disconnected from VPG-117")
+	c.Status(http.StatusOK)
+}
+
 func (s VPG) GetParameters(c *gin.Context) {
 	if err := s.safe(); err != nil {
 		c.JSON(http.StatusInternalServerError, err)
@@ -92,12 +113,12 @@ func (s VPG) GetParameters(c *gin.Context) {
 
 func (s VPG) safe() *domain.Error {
 	if !s.VPGRepo.Connected() {
-		settings, err := s.settingsRepo.RestoreSettings(repository.TypeVPG117)
+		settings, err := s.settingsRepo.RestoreSettings(domain.TypeVPG117)
 		if err != nil {
 			err := errors.WithMessage(err, "handler.VPG.safe: RestoreSettings")
 			s.logger.Error(err)
 			return domain.NewError(
-				"Нет соединения с ВПЖ-117-5",
+				"Нет соединения с ВПЖ-117",
 				err,
 			)
 		}
@@ -106,7 +127,7 @@ func (s VPG) safe() *domain.Error {
 			err := errors.New("handler.VPG.safe: empty settings")
 			s.logger.Error(err)
 			return domain.NewError(
-				"Нет соединения с ВПЖ-117-5",
+				"Нет соединения с ВПЖ-117",
 				err,
 			)
 		}
@@ -115,7 +136,7 @@ func (s VPG) safe() *domain.Error {
 			err := errors.WithMessage(err, "handler.VPG.safe: CheckConnection")
 			s.logger.Error(err)
 			return domain.NewError(
-				"Нет соединения с ВПЖ-117-5",
+				"Нет соединения с ВПЖ-117",
 				err,
 			)
 		}
