@@ -233,7 +233,9 @@ export default {
       }
       state.settings[data.type].baudRate.value = data.settings.baud_rate
 
-      state.settings[data.type].address.value = data.settings.address
+      if (data.settings.hasOwnProperty("address")) {
+        state.settings[data.type].address.value = data.settings.address
+      }
     },
 
     setupAvailablePorts(state, list) {
@@ -311,12 +313,6 @@ export default {
           placeholder: "9600",
           value: null,
         },
-        address: {
-          label: "Адрес устройства",
-          list: [1],
-          placeholder: "1",
-          value: null,
-        },
       },
     },
   },
@@ -328,12 +324,16 @@ export default {
     IS_DEVICE_CONNECTED: state => type => state.connection[type].isConnected,
     IS_SPMK_CONNECTED: state => state.connection.spmk.isConnected,
 
-    IS_DEVICE_SETUP: ({ settings }) => type =>
-      !(
+    IS_DEVICE_SETUP: ({ settings }) => type => {
+      const addressExist = settings[type].hasOwnProperty("address")
+
+      return !(
         settings[type].baudRate.value &&
         settings[type].comPort.value &&
+        addressExist &&
         settings[type].address.value
-      ),
+      )
+    },
 
     IS_DEVICE_CHECKING: state => type => state.connection[type].loading,
   },

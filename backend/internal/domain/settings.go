@@ -12,9 +12,9 @@ const (
 
 type (
 	Settings struct {
-		Address  byte   `json:"address"`
-		Port     string `json:"com_port"`
-		BaudRate int    `json:"baud_rate"`
+		Address  byte   `json:"address,omitempty"`
+		Port     string `json:"com_port,omitempty"`
+		BaudRate int    `json:"baud_rate,omitempty"`
 	}
 )
 

@@ -26,7 +26,6 @@
           <v-col>
             <v-card flat>
               <v-card elevation="5" class="pa-7">
-                <v-card-title>Настройки:</v-card-title>
                 <SettingsListItem
                   v-for="(details, key, index) in item"
                   :item="details"
