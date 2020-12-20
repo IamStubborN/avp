@@ -14,6 +14,7 @@ type (
 	Settings struct {
 		Address  byte   `json:"address,omitempty"`
 		Port     string `json:"com_port,omitempty"`
+		Paper    string `json:"paper,omitempty"`
 		BaudRate int    `json:"baud_rate,omitempty"`
 	}
 )

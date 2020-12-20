@@ -5,7 +5,7 @@ type (
 		ID int64 `json:"id" validate:"required"`
 	}
 
-	ByNumberRequest struct {
+	byNumberRequest struct {
 		Number string `json:"number" validate:"required"`
 	}
 )

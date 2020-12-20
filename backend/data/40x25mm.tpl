@@ -1,0 +1,22 @@
+SIZE 40.1 mm,25 mm
+GAP 3 mm,0 mm
+REFERENCE 0,0
+SPEED 5.0
+DENSITY 8
+SET PEEL OFF
+SET CUTTER OFF
+SET PARTIAL_CUTTER OFF
+SET TEAR ON
+DIRECTION 0
+SHIFT 0
+OFFSET 0 mm
+CLS
+TEXT 260,30,"4",0,1,1,"{{.Year}}"
+TEXT 260,120,"4",0,1,1,"KH"
+TEXT 350,120,"4",0,1,1,"{{.Mark}}"
+TEXT 20, 224,"1",0,2,3, "{{.CalibrationDate}}  ->"
+TEXT 260, 224,"1",0,2,3, "{{.NextCalibrationDate}}"
+BOX 240,12,420,180,6
+BAR 2,210,470,4
+QRCODE 20,12,M,5,A,0,M2,S65,"{{.Name}},{{.Number}},{{.Operator}}"
+PRINT 1,1

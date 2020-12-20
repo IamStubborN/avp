@@ -5,15 +5,15 @@
         <v-card-title class="headline grey lighten-2">
           Поверка завершена
         </v-card-title>
-        <v-card-actions>
-          <v-spacer></v-spacer>
+        <v-row>
           <v-btn color="blue" @click="assignDevices" text
-            >Просмотреть протоколы</v-btn
-          >
+            >Просмотреть протоколы
+          </v-btn>
           <v-btn color="blue" @click="newCalibration()" text
-            >Новая калибровка</v-btn
-          >
-        </v-card-actions>
+            >Новая калибровка
+          </v-btn>
+          <v-btn color="blue" @click="PRINT_TAGS" text>Печать бирок</v-btn>
+        </v-row>
       </v-card>
     </v-dialog>
     <v-row>
@@ -70,6 +70,7 @@ export default {
       "SAVE_CALIBRATION",
       "NEW_CALIBRATION",
       "SET_DEVICE_NUMBERS_FILTER",
+      "PRINT_TAGS",
     ]),
     assignDevices() {
       this.SET_DEVICE_NUMBERS_FILTER(

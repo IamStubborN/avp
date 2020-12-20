@@ -42,6 +42,18 @@ export default {
     CALCULATE_CALIBRATION_DEVICES({ commit, getters }) {
       commit("calculateCalibrationDevices", getters)
     },
+    PRINT_TAGS({ commit, state }) {
+      axios
+        .post(`${BASE_URL}/rongta/print`, {
+          ids: state.lastIDs,
+        })
+        .catch(err => {
+          commit("addAlert", {
+            type: "error",
+            message: err.response.data.message,
+          })
+        })
+    },
 
     SAVE_CALIBRATION({ commit, getters }) {
       const calibrationData = getters.GET_CALIBRATION
@@ -58,6 +70,7 @@ export default {
 
       const payload = {
         operator: calibrationData.operator,
+        mark: calibrationData.operator,
         humidity: parameters.humidity,
         pressure: parameters.pressure,
         temperature: parameters.temperature,
@@ -66,13 +79,11 @@ export default {
         devices,
       }
 
-      console.log(payload)
-
       return axios
         .post(`${BASE_URL}/protocols/spmk`, payload)
         .then(r => {
           if (r.status === 200) {
-            console.log(r.data)
+            commit("SAVE_LAST_IDS", r.data.ids)
           }
         })
         .catch(err => {
@@ -82,7 +93,11 @@ export default {
           })
         })
     },
+
     async LOAD_LATEST_PROTOCOL_BY_NUMBER({ commit, getters }, number) {
+      if (number === "") {
+        return
+      }
       await axios
         .get(`${BASE_URL}/protocols/find/${number}`)
         .then(response => {
@@ -184,6 +199,10 @@ export default {
       state.deviceCurrent = tab
     },
 
+    SAVE_LAST_IDS(state, ids) {
+      state.lastIDs = ids
+    },
+
     calculateCalibrationDevices(state, getters) {
       state.deviceList = state.deviceList.map(device => {
         const calibration = []
@@ -246,6 +265,7 @@ export default {
   },
 
   state: {
+    lastIDs: [],
     SPMKObserver: null,
     step: 1,
     deviceCount: 1,

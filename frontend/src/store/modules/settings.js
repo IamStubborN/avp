@@ -2,18 +2,7 @@ import axios from "axios"
 
 const BASE_URL = "http://localhost:3000/api/v1"
 
-const baudRates = [
-  1200,
-  2400,
-  4800,
-  9600,
-  14400,
-  19200,
-  38400,
-  57600,
-  115200,
-  128000,
-]
+const baudRates = [1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200]
 
 export default {
   actions: {
@@ -97,20 +86,25 @@ export default {
         })
         .catch(() => false)
 
+      const req = {
+        type,
+        baud_rate: state.settings[type].baudRate.value,
+        com_port: state.settings[type].comPort.value,
+      }
+
+      if (state.settings[type].hasOwnProperty("address")) {
+        req.address = state.settings[type].address.value
+      }
+
+      if (state.settings[type].hasOwnProperty("paper")) {
+        req.paper = state.settings[type].paper.value
+      }
+
       axios
-        .post(`${BASE_URL}/${type}/check`, {
-          baud_rate: state.settings[type].baudRate.value,
-          com_port: state.settings[type].comPort.value,
-          address: state.settings[type].address.value,
-        })
+        .post(`${BASE_URL}/${type}/check`, req)
         .then(() => {
           axios
-            .post(`${BASE_URL}/settings/save`, {
-              type,
-              baud_rate: state.settings[type].baudRate.value,
-              com_port: state.settings[type].comPort.value,
-              address: state.settings[type].address.value,
-            })
+            .post(`${BASE_URL}/settings/save`, req)
             .then(() => {
               commit("SET_DEVICE_IS_CONNECTED", {
                 type,
@@ -140,20 +134,26 @@ export default {
         type,
         loading: true,
       })
+
+      const req = {
+        type,
+        baud_rate: state.settings[type].baudRate.value,
+        com_port: state.settings[type].comPort.value,
+      }
+
+      if (state.settings[type].hasOwnProperty("address")) {
+        req.address = state.settings[type].address.value
+      }
+
+      if (state.settings[type].hasOwnProperty("paper")) {
+        req.paper = state.settings[type].paper.value
+      }
+
       axios
-        .post(`${BASE_URL}/${type}/check`, {
-          baud_rate: state.settings[type].baudRate.value,
-          com_port: state.settings[type].comPort.value,
-          address: state.settings[type].address.value,
-        })
+        .post(`${BASE_URL}/${type}/check`, req)
         .then(() => {
           axios
-            .post(`${BASE_URL}/settings/save`, {
-              type,
-              baud_rate: state.settings[type].baudRate.value,
-              com_port: state.settings[type].comPort.value,
-              address: state.settings[type].address.value,
-            })
+            .post(`${BASE_URL}/settings/save`, req)
             .then(() => {
               commit("SET_DEVICE_IS_CONNECTED", {
                 type,
@@ -236,6 +236,10 @@ export default {
       if (data.settings.hasOwnProperty("address")) {
         state.settings[data.type].address.value = data.settings.address
       }
+
+      if (data.settings.hasOwnProperty("paper")) {
+        state.settings[data.type].paper.value = data.settings.paper
+      }
     },
 
     setupAvailablePorts(state, list) {
@@ -313,6 +317,12 @@ export default {
           placeholder: "9600",
           value: null,
         },
+        paper: {
+          label: "Формат бумаги",
+          list: ["40 x 25 мм"],
+          placeholder: "40 x 25 мм",
+          value: null,
+        },
       },
     },
   },
@@ -326,13 +336,20 @@ export default {
 
     IS_DEVICE_SETUP: ({ settings }) => type => {
       const addressExist = settings[type].hasOwnProperty("address")
+      const paperExist = settings[type].hasOwnProperty("paper")
 
-      return !(
-        settings[type].baudRate.value &&
-        settings[type].comPort.value &&
-        addressExist &&
-        settings[type].address.value
-      )
+      let isSetup =
+        settings[type].baudRate.value && settings[type].comPort.value
+
+      if (addressExist) {
+        isSetup = isSetup && settings[type].address.value
+      }
+
+      if (paperExist) {
+        isSetup = isSetup && settings[type].paper.value
+      }
+
+      return !isSetup
     },
 
     IS_DEVICE_CHECKING: state => type => state.connection[type].loading,

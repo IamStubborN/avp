@@ -40,6 +40,7 @@ func (a *API) routes(router *gin.Engine) {
 	{
 		gRongta.POST("check", a.rongta.CheckConnection)
 		gRongta.POST("disconnect", a.rongta.Disconnect)
+		gRongta.POST("print", a.rongta.Print)
 	}
 
 	gSettings := v1.Group("settings")

@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"fmt"
 	"net/http"
 	"strconv"
 
@@ -17,15 +18,22 @@ import (
 type (
 	Protocols struct {
 		protocols *repository.Protocols
+		data      *repository.Data
 		excel     *repository.Excel
 		validator *validator.Validate
 		logger    *logrus.Entry
 	}
 )
 
-func NewProtocolsHandler(protocols *repository.Protocols, excel *repository.Excel, logger *logrus.Logger) *Protocols {
+func NewProtocolsHandler(
+	protocols *repository.Protocols,
+	data *repository.Data,
+	excel *repository.Excel,
+	logger *logrus.Logger,
+) *Protocols {
 	return &Protocols{
 		protocols: protocols,
+		data:      data,
 		excel:     excel,
 		validator: validator.New(),
 		logger:    logger.WithFields(map[string]interface{}{"component": "handler.Protocols"}),
@@ -98,7 +106,22 @@ func (h Protocols) Save(c *gin.Context) {
 		return
 	}
 
-	if err := h.protocols.Save(c, req); err != nil {
+	operators, err := h.data.GetOperators(c)
+	if err != nil {
+		err := errors.WithMessage(err, "handler.Protocols.SaveSPMK: GetOperators")
+		h.logger.Error(err)
+		c.JSON(http.StatusBadRequest,
+			domain.NewError(
+				"Невозможно получить список операторов",
+				err,
+			))
+		return
+	}
+
+	req.FillOperatorMark(operators...)
+
+	ids, err := h.protocols.Save(c, req)
+	if err != nil {
 		err := errors.WithMessage(err, "handler.Protocols.SaveSPMK: SaveSPMK")
 		h.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
@@ -109,7 +132,7 @@ func (h Protocols) Save(c *gin.Context) {
 		return
 	}
 
-	c.Status(http.StatusOK)
+	c.JSON(http.StatusOK, gin.H{"ids": ids})
 }
 
 func (h Protocols) GetAll(c *gin.Context) {
@@ -126,7 +149,7 @@ func (h Protocols) GetAll(c *gin.Context) {
 	}
 
 	if err := h.validator.Struct(req); err != nil {
-		err := errors.WithMessage(err, "handler.Protocols.SaveSPMK: validate")
+		err := errors.WithMessage(err, "handler.Protocols.GetAll: validate")
 		h.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
 			domain.NewError(
@@ -138,7 +161,7 @@ func (h Protocols) GetAll(c *gin.Context) {
 
 	protocols, count, err := h.protocols.GetAll(c, req)
 	if err != nil {
-		err := errors.WithMessage(err, "handler.Protocols.SaveSPMK: validate")
+		err := errors.WithMessage(err, "handler.Protocols.GetAll: validate")
 		h.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
 			domain.NewError(
@@ -201,10 +224,8 @@ func (h Protocols) ExcelFull(c *gin.Context) {
 }
 
 func (h Protocols) Find(c *gin.Context) {
-	var req ByNumberRequest
-	var err error
-	req.Number = c.Param("number")
-
+	req := byNumberRequest{Number: c.Param("number")}
+	fmt.Println(req)
 	if err := h.validator.Struct(req); err != nil {
 		err := errors.WithMessage(err, "handler.Protocols.Find: validate")
 		h.logger.Error(err)
@@ -225,6 +246,11 @@ func (h Protocols) Find(c *gin.Context) {
 				"Не правильный формат запроса на получение данных протокола",
 				err,
 			))
+		return
+	}
+
+	if protocol == nil {
+		c.Status(http.StatusNoContent)
 		return
 	}
 

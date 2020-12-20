@@ -17,25 +17,32 @@ type (
 	Rongta struct {
 		rongta    *repository.Rongta
 		settings  *repository.Settings
+		protocols *repository.Protocols
 		validator *validator.Validate
 		logger    *logrus.Entry
 	}
 )
 
-func NewRongtaHandler(rongta *repository.Rongta, settings *repository.Settings, logger *logrus.Logger) *Rongta {
+func NewRongtaHandler(
+	rongta *repository.Rongta,
+	settings *repository.Settings,
+	protocols *repository.Protocols,
+	logger *logrus.Logger,
+) *Rongta {
 	return &Rongta{
 		rongta:    rongta,
 		settings:  settings,
+		protocols: protocols,
 		validator: validator.New(),
 		logger:    logger.WithFields(logrus.Fields{"component": "handler.Rongta"}),
 	}
 }
 
-func (s Rongta) CheckConnection(c *gin.Context) {
+func (r Rongta) CheckConnection(c *gin.Context) {
 	var req serialPortConnectionRequest
 	if err := c.BindJSON(&req); err != nil {
 		err := errors.WithMessage(err, "handler.Rongta.CheckConnection: Bind")
-		s.logger.Error(err)
+		r.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
 			domain.NewError(
 				"Не удалось подключиться к прибору",
@@ -44,9 +51,9 @@ func (s Rongta) CheckConnection(c *gin.Context) {
 		return
 	}
 
-	if err := s.validator.Struct(req); err != nil {
+	if err := r.validator.Struct(req); err != nil {
 		err := errors.WithMessage(err, "handler.Rongta.CheckConnection: Validate")
-		s.logger.Error(err)
+		r.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
 			domain.NewError(
 				"Не удалось подключиться к прибору",
@@ -55,9 +62,9 @@ func (s Rongta) CheckConnection(c *gin.Context) {
 		return
 	}
 
-	if err := s.rongta.CheckConnection(req.Address, req.Port, req.BaudRate); err != nil {
+	if err := r.rongta.CheckConnection(req.Address, req.Port, req.BaudRate); err != nil {
 		err := errors.WithMessage(err, "handler.Rongta.CheckConnection")
-		s.logger.Error(err)
+		r.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
 			domain.NewError(
 				"Не удалось подключиться к прибору",
@@ -66,20 +73,87 @@ func (s Rongta) CheckConnection(c *gin.Context) {
 		return
 	}
 
-	s.logger.Info("connection with Rongta established")
+	r.logger.Info("connection with Rongta established")
 
 	c.Status(http.StatusOK)
 }
 
-func (s Rongta) Disconnect(c *gin.Context) {
-	if !s.rongta.Connected() {
+func (r Rongta) Print(c *gin.Context) {
+	var req PrintRequest
+	if err := c.BindJSON(&req); err != nil {
+		err := errors.WithMessage(err, "handler.Rongta.Print: Bind")
+		r.logger.Error(err)
+		c.JSON(http.StatusBadRequest,
+			domain.NewError(
+				"Не удалось подключиться к прибору",
+				err,
+			))
+		return
+	}
+
+	if err := r.validator.Struct(req); err != nil {
+		err := errors.WithMessage(err, "handler.Rongta.Print: Validate")
+		r.logger.Error(err)
+		c.JSON(http.StatusBadRequest,
+			domain.NewError(
+				"Не удалось подключиться к прибору",
+				err,
+			))
+		return
+	}
+
+	protocols, err := r.protocols.ByIDs(c.Request.Context(), req.IDs...)
+	if err != nil {
+		err := errors.WithMessage(err, "handler.Rongta.Print: ByIDs")
+		r.logger.Error(err)
+		c.JSON(http.StatusBadRequest,
+			domain.NewError(
+				"Не удалось найти протоколы",
+				err,
+			))
+		return
+	}
+
+	if len(protocols) == 0 {
+		err := errors.WithMessage(err, "handler.Rongta.Print: ByIDs")
+		r.logger.Error(err)
+		c.JSON(http.StatusBadRequest,
+			domain.NewError(
+				"Не удалось найти протоколы",
+				err,
+			))
+		return
+	}
+
+	if err := r.safe(); err != nil {
+		c.JSON(http.StatusInternalServerError, err)
+		return
+	}
+
+	if err := r.rongta.Print(protocols...); err != nil {
+		err := errors.WithMessage(err, "handler.Rongta.CheckConnection")
+		r.logger.Error(err)
+		c.JSON(http.StatusBadRequest,
+			domain.NewError(
+				"Не удалось подключиться к прибору",
+				err,
+			))
+		return
+	}
+
+	r.logger.Info("connection with Rongta established")
+
+	c.Status(http.StatusOK)
+}
+func (r Rongta) Disconnect(c *gin.Context) {
+	if !r.rongta.Connected() {
 		c.Status(http.StatusOK)
 		return
 	}
 
-	if err := s.rongta.Disconnect(); err != nil {
+	if err := r.rongta.Disconnect(); err != nil {
 		err := errors.WithMessage(err, "handler.Rongta.Disconnect: Disconnect")
-		s.logger.Error(err)
+		r.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
 			domain.NewError(
 				"Нет соединения с прибором",
@@ -88,16 +162,16 @@ func (s Rongta) Disconnect(c *gin.Context) {
 		return
 	}
 
-	s.logger.Info("disconnected from SPMK-700")
+	r.logger.Info("disconnected from SPMK-700")
 	c.Status(http.StatusOK)
 }
 
-func (s Rongta) safe() *domain.Error {
-	if !s.rongta.Connected() {
-		settings, err := s.settings.RestoreSettings(domain.TypeRongta)
+func (r Rongta) safe() *domain.Error {
+	if !r.rongta.Connected() {
+		settings, err := r.settings.RestoreSettings(domain.TypeRongta)
 		if err != nil {
 			err := errors.WithMessage(err, "handler.Rongta.safe: RestoreSettings")
-			s.logger.Error(err)
+			r.logger.Error(err)
 			return domain.NewError(
 				"Нет соединения с Rongta RP500",
 				err,
@@ -106,16 +180,16 @@ func (s Rongta) safe() *domain.Error {
 
 		if settings == nil {
 			err := errors.New("handler.SPMK.safe: empty settings")
-			s.logger.Error(err)
+			r.logger.Error(err)
 			return domain.NewError(
 				"Нет соединения с Rongta RP500",
 				err,
 			)
 		}
 
-		if err := s.rongta.CheckConnection(settings.Address, settings.Port, settings.BaudRate); err != nil {
+		if err := r.rongta.CheckConnection(settings.Address, settings.Port, settings.BaudRate); err != nil {
 			err := errors.WithMessage(err, "handler.SPMK.safe: CheckConnection")
-			s.logger.Error(err)
+			r.logger.Error(err)
 			return domain.NewError(
 				"Нет соединения с Rongta RP500",
 				err,

@@ -1,7 +1,10 @@
 package repository
 
 import (
+	"bytes"
+	"fmt"
 	"io"
+	"text/template"
 	"time"
 
 	"github.com/pkg/errors"
@@ -9,24 +12,24 @@ import (
 	"github.com/tarm/serial"
 
 	"avp/backend/internal/config"
-)
-
-const (
-	connectionRequest = "SOUND 1,200\n~!T\n"
+	"avp/backend/internal/domain"
 )
 
 type (
 	Rongta struct {
-		timeout time.Duration
-		conn    io.ReadWriteCloser
-		logger  *logrus.Entry
+		timeout      time.Duration
+		conn         io.ReadWriteCloser
+		template4025 *template.Template
+		logger       *logrus.Entry
 	}
 )
 
-func NewRongtaRepository(cfg config.SPMKConfig, logger *logrus.Logger) *Rongta {
+func NewRongtaRepository(cfg config.SPMKConfig, t4025 string, logger *logrus.Logger) *Rongta {
+	template4025 := template.Must(template.New("template4025").Parse(t4025))
 	return &Rongta{
-		timeout: cfg.Timeout,
-		logger:  logger.WithFields(logrus.Fields{"component": "repository.Rongta"}),
+		timeout:      cfg.Timeout,
+		template4025: template4025,
+		logger:       logger.WithFields(logrus.Fields{"component": "repository.Rongta"}),
 	}
 }
 
@@ -74,6 +77,24 @@ func (r *Rongta) CheckConnection(_ byte, port string, baud int) error {
 	}
 
 	r.conn = conn
+
+	return nil
+}
+
+func (r Rongta) Print(protocols ...domain.Protocol) error {
+	prints := toPrintProtocols(protocols...)
+	payload := bytes.NewBuffer([]byte{})
+
+	for _, p := range prints {
+		if err := r.template4025.Execute(payload, p); err != nil {
+			return err
+		}
+	}
+
+	if _, err := r.conn.Write(payload.Bytes()); err != nil {
+		fmt.Println(err)
+		return err
+	}
 
 	return nil
 }

@@ -11,7 +11,7 @@ import (
 
 func main() {
 	cfg := &serial.Config{
-		Name:        "/dev/cu.usbserial-14420",
+		Name:        "/dev/cu.usbserial-144130",
 		Baud:        19200,
 		Parity:      serial.ParityNone,
 		StopBits:    serial.Stop1,

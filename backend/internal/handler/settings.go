@@ -97,7 +97,13 @@ func (s Settings) Save(c *gin.Context) {
 		return
 	}
 
-	if err := s.settings.SaveSettings(req.Address, req.Port, req.BaudRate, domain.ParseType(req.Type)); err != nil {
+	if err := s.settings.SaveSettings(
+		req.Address,
+		req.Port,
+		req.BaudRate,
+		domain.ParseType(req.Type),
+		req.Paper,
+	); err != nil {
 		err := errors.WithMessage(err, "handler.Settings.Save: SaveSettings")
 		s.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,

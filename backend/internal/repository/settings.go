@@ -18,11 +18,11 @@ func NewSettingsRepository(db *sql.DB) *Settings {
 	}
 }
 
-func (s Settings) SaveSettings(address byte, port string, baud int, typ string) error {
+func (s Settings) SaveSettings(address byte, port string, baud int, typ, paper string) error {
 	query := `insert into settings(type, baud_rate, com_port, address) values ($1, $2, $3, $4)
-				on conflict (type) do update set baud_rate = $2, com_port = $3, address = $4`
+				on conflict (type) do update set baud_rate = $2, com_port = $3, address = $4, paper = $5`
 
-	if _, err := s.db.Exec(query, typ, baud, port, address); err != nil {
+	if _, err := s.db.Exec(query, typ, baud, port, address, paper); err != nil {
 		return err
 	}
 
@@ -30,11 +30,11 @@ func (s Settings) SaveSettings(address byte, port string, baud int, typ string) 
 }
 
 func (s Settings) RestoreSettings(typ string) (*domain.Settings, error) {
-	query := `select baud_rate, com_port, address from settings where type = $1`
+	query := `select baud_rate, com_port, address, paper from settings where type = $1`
 
 	var baudRate, address sql.NullInt64
-	var port sql.NullString
-	if err := s.db.QueryRow(query, typ).Scan(&baudRate, &port, &address); err != nil {
+	var port, paper sql.NullString
+	if err := s.db.QueryRow(query, typ).Scan(&baudRate, &port, &address, &paper); err != nil {
 		if err == sql.ErrNoRows {
 			return nil, nil
 		}
@@ -45,6 +45,7 @@ func (s Settings) RestoreSettings(typ string) (*domain.Settings, error) {
 	return &domain.Settings{
 		Address:  byte(address.Int64),
 		Port:     port.String,
+		Paper:    paper.String,
 		BaudRate: int(baudRate.Int64),
 	}, nil
 }

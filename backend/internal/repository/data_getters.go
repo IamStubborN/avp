@@ -115,7 +115,7 @@ func (d Data) GetDevices(ctx context.Context) ([]domain.Device, error) {
 }
 
 func (d Data) GetOperators(ctx context.Context) ([]domain.Operator, error) {
-	query := `select id, name from operators`
+	query := `select id, name, mark from operators`
 
 	rows, err := d.db.QueryContext(ctx, query)
 	if err != nil {
@@ -126,12 +126,12 @@ func (d Data) GetOperators(ctx context.Context) ([]domain.Operator, error) {
 	operators := make([]domain.Operator, 0)
 
 	for rows.Next() {
-		var operator domain.Operator
-		if err := rows.Scan(&operator.ID, &operator.Name); err != nil {
+		var o domain.Operator
+		if err := rows.Scan(&o.ID, &o.Name, &o.Mark); err != nil {
 			return nil, err
 		}
 
-		operators = append(operators, operator)
+		operators = append(operators, o)
 	}
 
 	return operators, nil

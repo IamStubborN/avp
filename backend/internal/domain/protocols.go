@@ -20,6 +20,7 @@ type (
 	Protocol struct {
 		ID          int64        `json:"id"`
 		Operator    string       `json:"operator" validation:"required"`
+		Mark        string       `json:"mark" validation:"required"`
 		Humidity    string       `json:"humidity" validation:"required"`
 		Pressure    string       `json:"pressure" validation:"required"`
 		Temperature string       `json:"temperature" validation:"required"`
@@ -55,6 +56,14 @@ type (
 		Result         bool   `json:"result" validation:"required"`
 	}
 )
+
+func (p *Protocol) FillOperatorMark(operators ...Operator) {
+	for _, operator := range operators {
+		if operator.Name == p.Operator {
+			p.Mark = operator.Mark
+		}
+	}
+}
 
 func (f Filter) IsEmpty() bool {
 	return len(f.Numbers) == 0 && len(f.Positions) == 0 && len(f.Owners) == 0 && len(f.Dates) == 0 && len(f.NextCalibrationDates) == 0

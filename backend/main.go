@@ -41,14 +41,19 @@ func main() {
 		l.Fatalf("failed to find migration.sql: %v", err)
 	}
 
-	template, err := data.Open("sapphire_template.xlsx")
+	xlsTemplate, err := data.Open("sapphire_template.xlsx")
 	if err != nil {
-		l.Fatalf("failed to find migration.sql: %v", err)
+		l.Fatalf("failed to find sapphire_template.xlsx: %v", err)
+	}
+
+	template4025, err := data.String("40x25mm.tpl")
+	if err != nil {
+		l.Fatalf("failed to find 40x25mm.tpl: %v", err)
 	}
 
 	cfg := config.NewConfig(configData, logger)
 	opener := repository.NewOpener()
-	api := bindDependencies(cfg, opener, template, migrations, logger)
+	api := bindDependencies(cfg, opener, xlsTemplate, template4025, migrations, logger)
 	ctx := gracefulHandle(logger)
 
 	var wg sync.WaitGroup
@@ -82,9 +87,9 @@ func main() {
 		}()
 	}
 
-	// if err := opener.Browser(cfg.Web.Address); err != nil {
-	// 	l.Fatalf("failed to open browser: %v", err)
-	// }
+	if err := opener.Browser(cfg.Web.Address); err != nil {
+		l.Fatalf("failed to open browser: %v", err)
+	}
 
 	wg.Wait()
 }
@@ -92,8 +97,8 @@ func main() {
 func bindDependencies(
 	cfg *config.Config,
 	opener *repository.Opener,
-	template io.ReadSeeker,
-	migrations string,
+	xlsTemplate io.ReadSeeker,
+	template4025, migrations string,
 	logger *logrus.Logger,
 ) *internal.API {
 	db := openDB(cfg.Database, migrations, logger)
@@ -102,16 +107,16 @@ func bindDependencies(
 	settingsRepository := repository.NewSettingsRepository(db)
 	dataRepository := repository.NewDataRepository(db)
 	protocolsRepository := repository.NewProtocolsRepository(db)
-	excelRepository := repository.NewExcelRepository(opener, template)
+	excelRepository := repository.NewExcelRepository(opener, xlsTemplate)
 	vpgRepository := repository.NewVPGRepository(logger)
-	rongtaRepository := repository.NewRongtaRepository(cfg.SPMK, logger)
+	rongtaRepository := repository.NewRongtaRepository(cfg.SPMK, template4025, logger)
 
 	spmkHandler := handler.NewSPMKHandler(spmkRepository, settingsRepository, logger)
-	protocolsHandler := handler.NewProtocolsHandler(protocolsRepository, excelRepository, logger)
+	protocolsHandler := handler.NewProtocolsHandler(protocolsRepository, dataRepository, excelRepository, logger)
 	settingsHandler := handler.NewSettingsHandler(settingsRepository, logger)
 	dataHandler := handler.NewDataHandler(dataRepository, logger)
 	vpgHandler := handler.NewVPGHandler(vpgRepository, settingsRepository, logger)
-	rongtaHandler := handler.NewRongtaHandler(rongtaRepository, settingsRepository, logger)
+	rongtaHandler := handler.NewRongtaHandler(rongtaRepository, settingsRepository, protocolsRepository, logger)
 
 	return internal.NewAPI(cfg.API, spmkHandler, settingsHandler, protocolsHandler, dataHandler, vpgHandler, rongtaHandler, logger)
 }
