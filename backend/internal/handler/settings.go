@@ -29,10 +29,30 @@ func NewSettingsHandler(settings *repository.Settings, logger *logrus.Logger) *S
 	}
 }
 
-func (s Settings) Load(c *gin.Context) {
-	settings, err := s.settings.RestoreSPMKSettings()
+func (s Settings) AvailablePorts(c *gin.Context) {
+	ports, err := s.settings.GetAvailablePorts()
 	if err != nil {
-		err := errors.WithMessage(err, "handler.Settings.RestoreSPMKSettings")
+		err := errors.WithMessage(err, "handler.Settings.AvailablePorts: GetAvailablePorts")
+		s.logger.Error(err)
+		c.JSON(http.StatusInternalServerError,
+			domain.NewError(
+				"Внутренняя ошибка: не удалось найти порты",
+				err,
+			))
+		return
+	}
+
+	s.logger.Infof("ports: %v", ports)
+
+	c.JSON(http.StatusOK, gin.H{
+		"ports": ports,
+	})
+}
+
+func (s Settings) Load(c *gin.Context) {
+	settings, err := s.settings.RestoreSettings(domain.ParseType(c.Query("type")))
+	if err != nil {
+		err := errors.WithMessage(err, "handler.Settings.RestoreSettings")
 		s.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
 			domain.NewError(
@@ -51,7 +71,8 @@ func (s Settings) Load(c *gin.Context) {
 }
 
 func (s Settings) Save(c *gin.Context) {
-	var req saveSettingsRequest
+	var req serialPortConnectionRequest
+
 	if err := c.BindJSON(&req); err != nil {
 		err := errors.WithMessage(err, "handler.Settings.Save: Bind")
 		s.logger.Error(err)
@@ -70,14 +91,20 @@ func (s Settings) Save(c *gin.Context) {
 		s.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
 			domain.NewError(
-				"Внутренняя ошибка: не валидные данные для сохранения настроек SPMK-700",
+				"Внутренняя ошибка: не валидные данные для сохранения настроек "+domain.ParseType(req.Type),
 				err,
 			))
 		return
 	}
 
-	if err := s.settings.SaveSPMKSettings(req.Address, req.Port, req.BaudRate); err != nil {
-		err := errors.WithMessage(err, "handler.Settings.Save: SaveSPMKSettings")
+	if err := s.settings.SaveSettings(
+		req.Address,
+		req.Port,
+		req.BaudRate,
+		domain.ParseType(req.Type),
+		req.Paper,
+	); err != nil {
+		err := errors.WithMessage(err, "handler.Settings.Save: SaveSettings")
 		s.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
 			domain.NewError(

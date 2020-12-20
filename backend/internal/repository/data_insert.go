@@ -40,9 +40,9 @@ func (d Data) InsertLimit(ctx context.Context, limit domain.Limit) error {
 }
 
 func (d Data) InsertOperator(ctx context.Context, operator domain.Operator) error {
-	query := `insert into operators (name) values (?)`
+	query := `insert into operators (name, mark) values (?,?)`
 
-	_, err := d.db.ExecContext(ctx, query, operator.Name)
+	_, err := d.db.ExecContext(ctx, query, operator.Name, operator.Mark)
 	if err != nil {
 		return err
 	}

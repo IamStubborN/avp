@@ -6,10 +6,6 @@ import (
 	"avp/backend/internal/domain"
 )
 
-const (
-	TypeSPMK700 = "SPMK-700"
-)
-
 type (
 	Settings struct {
 		db *sql.DB
@@ -22,23 +18,23 @@ func NewSettingsRepository(db *sql.DB) *Settings {
 	}
 }
 
-func (r Settings) SaveSPMKSettings(address byte, port string, baud int) error {
+func (s Settings) SaveSettings(address byte, port string, baud int, typ, paper string) error {
 	query := `insert into settings(type, baud_rate, com_port, address) values ($1, $2, $3, $4)
-				on conflict (type) do update set baud_rate = $2, com_port = $3, address = $4`
+				on conflict (type) do update set baud_rate = $2, com_port = $3, address = $4, paper = $5`
 
-	if _, err := r.db.Exec(query, TypeSPMK700, baud, port, address); err != nil {
+	if _, err := s.db.Exec(query, typ, baud, port, address, paper); err != nil {
 		return err
 	}
 
 	return nil
 }
 
-func (r Settings) RestoreSPMKSettings() (*domain.SettingsSPMK, error) {
-	query := `select baud_rate, com_port, address from settings where type = $1`
+func (s Settings) RestoreSettings(typ string) (*domain.Settings, error) {
+	query := `select baud_rate, com_port, address, paper from settings where type = $1`
 
 	var baudRate, address sql.NullInt64
-	var port sql.NullString
-	if err := r.db.QueryRow(query, TypeSPMK700).Scan(&baudRate, &port, &address); err != nil {
+	var port, paper sql.NullString
+	if err := s.db.QueryRow(query, typ).Scan(&baudRate, &port, &address, &paper); err != nil {
 		if err == sql.ErrNoRows {
 			return nil, nil
 		}
@@ -46,9 +42,10 @@ func (r Settings) RestoreSPMKSettings() (*domain.SettingsSPMK, error) {
 		return nil, err
 	}
 
-	return &domain.SettingsSPMK{
+	return &domain.Settings{
 		Address:  byte(address.Int64),
 		Port:     port.String,
+		Paper:    paper.String,
 		BaudRate: int(baudRate.Int64),
 	}, nil
 }

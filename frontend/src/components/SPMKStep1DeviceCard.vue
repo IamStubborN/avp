@@ -11,9 +11,10 @@
             v-model="item.number"
             class="pa-2 col-12"
             editable
-            :items="['1', '2', '3', '4', '5']"
+            :items="GET_AUTOCOMPLETES.numbers"
             :error-messages="errors"
             hide-no-data
+            @input="LOAD_LATEST_PROTOCOL_BY_NUMBER"
             validate-on-blur
             no-data-text="Нету совпадений"
             label="Заводской номер"
@@ -45,7 +46,7 @@
             class="pa-2 col-12"
             editable
             validate-on-blur
-            :items="['1', '2', '3', '4', '5']"
+            :items="GET_AUTOCOMPLETES.positions"
             :error-messages="errors"
             hide-no-data
             no-data-text="Нету совпадений"
@@ -144,39 +145,65 @@
             outlined
           ></v-select>
         </validation-provider>
-        <validation-provider
-          name="Количество точек"
-          rules="required"
-          v-slot="{ errors }"
-        >
-          <v-select
-            v-model="item.points"
-            :error-messages="errors"
-            class="pa-2"
-            editable
-            :items="[3, 4, 5, 6, 7, 8]"
-            hide-no-data
-            label="Количество точек"
-            outlined
-          ></v-select>
-        </validation-provider>
+        <v-row class="ma-0 pa-0 justify-space-between">
+          <v-col class="ma-0 pa-0">
+            <validation-provider
+              name="Точки"
+              rules="required"
+              v-slot="{ errors }"
+            >
+              <v-select
+                v-model="item.points"
+                :error-messages="errors"
+                editable
+                class="pa-2"
+                :items="[3, 4, 5, 6, 7, 8]"
+                hide-no-data
+                label="Точки"
+                outlined
+              ></v-select>
+            </validation-provider>
+          </v-col>
+          <v-col class="ma-0 pa-0">
+            <validation-provider
+              name="Поверка"
+              rules="required"
+              v-slot="{ errors }"
+            >
+              <v-select
+                v-model="item.next"
+                :error-messages="errors"
+                editable
+                :items="['1 год', '2 года', '3 года']"
+                hide-no-data
+                class="pa-2"
+                label="Следующая поверка через"
+                outlined
+              ></v-select>
+            </validation-provider>
+          </v-col>
+        </v-row>
         <v-divider class="d-lg-none"></v-divider>
       </v-col> </v-row
   ></v-tab-item>
 </template>
 
 <script>
-import { mapGetters } from "vuex"
+import { mapGetters, mapActions } from "vuex"
 
 export default {
   props: {
     item: Object,
   },
 
+  methods: {
+    ...mapActions(["LOAD_LATEST_PROTOCOL_BY_NUMBER"]),
+  },
+
   computed: {
-    ...mapGetters(["GET_ALL_DATA"]),
+    ...mapGetters(["GET_ALL_DATA", "GET_AUTOCOMPLETES"]),
   },
 }
 </script>
 
-<style></style>
+<style scoped></style>

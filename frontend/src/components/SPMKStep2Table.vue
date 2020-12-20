@@ -102,6 +102,7 @@
           <div>{{ props.item.upper }}</div>
           <template v-slot:input>
             <v-text-field
+              type="number"
               v-model="props.item.upper"
               @change="fill(props.item, $event, device.unit, 'upper')"
               label="Введите значение"

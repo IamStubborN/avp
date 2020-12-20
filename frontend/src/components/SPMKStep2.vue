@@ -5,13 +5,15 @@
         <v-card-title class="headline grey lighten-2">
           Поверка завершена
         </v-card-title>
-        <v-card-actions>
-          <v-spacer></v-spacer>
-          <v-btn color="blue" to="/protocols" text>Просмотреть протоколы</v-btn>
+        <v-row>
+          <v-btn color="blue" @click="assignDevices" text
+            >Просмотреть протоколы
+          </v-btn>
           <v-btn color="blue" @click="newCalibration()" text
-            >Новая калибровка</v-btn
-          >
-        </v-card-actions>
+            >Новая калибровка
+          </v-btn>
+          <v-btn color="blue" @click="PRINT_TAGS" text>Печать бирок</v-btn>
+        </v-row>
       </v-card>
     </v-dialog>
     <v-row>
@@ -62,13 +64,20 @@ export default {
   components: { SPMKStep2Indicator, SPMKStep2Table, DeviceConnectionChecker },
   methods: {
     ...mapActions([
-      "setCheckSettingsLoading",
       "addAlert",
       "setStep",
       "CALCULATE_CALIBRATION_DEVICES",
       "SAVE_CALIBRATION",
       "NEW_CALIBRATION",
+      "SET_DEVICE_NUMBERS_FILTER",
+      "PRINT_TAGS",
     ]),
+    assignDevices() {
+      this.SET_DEVICE_NUMBERS_FILTER(
+        this.GET_DEVICE_LIST.map(device => device.number),
+      )
+      this.$router.push("/protocols")
+    },
     newCalibration() {
       this.setStep(1)
       setTimeout(() => {
@@ -107,7 +116,6 @@ export default {
   },
   computed: {
     ...mapGetters([
-      "getCheckSettingsLoading",
       "getStep",
       "GET_DEVICE_LIST",
       "GET_DEVICE_COUNT",

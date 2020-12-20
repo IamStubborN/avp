@@ -2,7 +2,7 @@
   <div>
     <v-navigation-drawer
       disable-resize-watcher
-      :value="getDrawerState"
+      v-model="drawer"
       clipped
       absolute
       temporary
@@ -12,8 +12,8 @@
       <AppBarList />
     </v-navigation-drawer>
     <v-app-bar short dark color="primary" app fixed clipped-left>
-      <v-app-bar-nav-icon @click.stop="revertDrawer(!getDrawerState)" />
-      <v-toolbar-title @click.stop="revertDrawer(false)">
+      <v-app-bar-nav-icon @click.stop="drawer = !drawer" />
+      <v-toolbar-title>
         <router-link to="/" class="headline toolbar-title">
           AVP-01
         </router-link>
@@ -23,17 +23,15 @@
 </template>
 
 <script>
-import { mapGetters, mapActions } from "vuex"
 import AppBarList from "@/components/AppBarList"
 
 export default {
+  data() {
+    return {
+      drawer: false,
+    }
+  },
   components: { AppBarList },
-  computed: {
-    ...mapGetters(["getDrawerState"]),
-  },
-  methods: {
-    ...mapActions(["revertDrawer"]),
-  },
 }
 </script>
 

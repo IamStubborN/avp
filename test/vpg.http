@@ -1,0 +1,12 @@
+GET http://localhost:3000/api/v1/vpg/parameters
+Accept: application/json
+
+###
+POST http://localhost:3000/api/v1/vpg/check
+Content-Type: application/json
+
+{
+  "com_port": "/dev/cu.usbserial-144130",
+  "baud_rate": 9600,
+  "address": 1
+}

@@ -1,5 +1,5 @@
 <template>
-  <v-list-item @click="revertDrawer(false)" :to="item.path">
+  <v-list-item :to="item.path">
     <v-list-item-icon>
       <v-icon>{{ item.icon }}</v-icon>
     </v-list-item-icon>

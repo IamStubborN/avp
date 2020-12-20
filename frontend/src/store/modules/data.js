@@ -119,11 +119,18 @@ export default {
   state: {
     rules: {
       name: [v => (v && v.trim() !== "") || "Обязательное поле"],
+      number: [v => (v && v.trim() !== "") || "Обязательное поле"],
       accuracy: [
         v => !!v || "Обязательное поле",
         v =>
           (v && /^(\d\.\d+)$/.test(v)) ||
           "Не правильный формат, пример: 1.0, 0.25",
+      ],
+      digits: [
+        v => !!v || "Обязательное поле",
+        v =>
+          (v && /^(\d{1,2})$/.test(v)) ||
+          "Не правильный формат, пример: 1, 100",
       ],
       limit: [
         v => !!v || "Обязательное поле",
@@ -133,15 +140,16 @@ export default {
       ],
     },
     editedItem: {
+      valid: false,
       item: {
         id: 0,
       },
       meta: {
         fields: [],
-        selector: "",
+        selector: "devices",
       },
     },
-    selector: "",
+    selector: "devices",
     devices: {
       valid: false,
       meta: {
@@ -247,7 +255,7 @@ export default {
             },
           ],
         },
-        name: "Образцовые приборы",
+        name: "Рабочие эталоны",
         selector: "references",
         icon: "mdi-devices",
       },
@@ -276,13 +284,19 @@ export default {
     operators: {
       valid: false,
       meta: {
-        fields: ["#", "Оператор"],
+        fields: ["#", "Оператор", "Номер клейма"],
         default: {
           fields: [
             {
               rule: "name",
               label: "Оператор",
               key: "name",
+              value: "",
+            },
+            {
+              rule: "digits",
+              label: "Номер клейма",
+              key: "number",
               value: "",
             },
           ],

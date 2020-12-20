@@ -8,6 +8,23 @@ export default {
       commit("updateCurrentDate")
     },
 
+    UPDATE_PARAMETERS({ commit }) {
+      axios
+        .get(`${BASE_URL}/vpg/parameters`)
+        .then(r => {
+          if (r.status === 200) {
+            commit("UPDATE_PARAMETERS", r.data)
+          }
+        })
+        .catch(err => {
+          console.log(err)
+          commit("SET_DEVICE_IS_CONNECTED", {
+            type: "vpg",
+            isConnected: false,
+          })
+        })
+    },
+
     LOAD_LATEST_PARAMETERS({ commit }) {
       axios
         .get(`${BASE_URL}/data/latest/spmk`)
@@ -38,6 +55,12 @@ export default {
       state.calibration.spmkNumber = data.reference_number
       state.calibration.spmkLimit = data.reference_limit
       state.calibration.operator = data.operator
+      state.parameters.temperature = data.temperature
+      state.parameters.pressure = data.pressure
+      state.parameters.humidity = data.humidity
+    },
+
+    UPDATE_PARAMETERS(state, data) {
       state.parameters.temperature = data.temperature
       state.parameters.pressure = data.pressure
       state.parameters.humidity = data.humidity

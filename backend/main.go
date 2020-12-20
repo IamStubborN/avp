@@ -3,12 +3,11 @@ package main
 import (
 	"context"
 	"database/sql"
-	"fmt"
+	"io"
 	"net/http"
 	"os"
-	"os/exec"
 	"os/signal"
-	"runtime"
+	"strconv"
 	"sync"
 	"syscall"
 	"time"
@@ -42,10 +41,19 @@ func main() {
 		l.Fatalf("failed to find migration.sql: %v", err)
 	}
 
-	l.Info("load data: success")
+	xlsTemplate, err := data.Open("sapphire_template.xlsx")
+	if err != nil {
+		l.Fatalf("failed to find sapphire_template.xlsx: %v", err)
+	}
+
+	template4025, err := data.String("40x25mm.tpl")
+	if err != nil {
+		l.Fatalf("failed to find 40x25mm.tpl: %v", err)
+	}
 
 	cfg := config.NewConfig(configData, logger)
-	api := bindDependencies(cfg, migrations, logger)
+	opener := repository.NewOpener()
+	api := bindDependencies(cfg, opener, xlsTemplate, template4025, migrations, logger)
 	ctx := gracefulHandle(logger)
 
 	var wg sync.WaitGroup
@@ -79,27 +87,38 @@ func main() {
 		}()
 	}
 
-	if err := openBrowser(cfg.Web.Address); err != nil {
+	if err := opener.Browser(cfg.Web.Address); err != nil {
 		l.Fatalf("failed to open browser: %v", err)
 	}
 
 	wg.Wait()
 }
 
-func bindDependencies(cfg *config.Config, migrations string, logger *logrus.Logger) *internal.API {
+func bindDependencies(
+	cfg *config.Config,
+	opener *repository.Opener,
+	xlsTemplate io.ReadSeeker,
+	template4025, migrations string,
+	logger *logrus.Logger,
+) *internal.API {
 	db := openDB(cfg.Database, migrations, logger)
 
 	spmkRepository := repository.NewSPMKRepository(cfg.SPMK, domain.NewCommander(logger), logger)
 	settingsRepository := repository.NewSettingsRepository(db)
 	dataRepository := repository.NewDataRepository(db)
-	calibrationRepository := repository.NewCalibrationRepository(db)
+	protocolsRepository := repository.NewProtocolsRepository(db)
+	excelRepository := repository.NewExcelRepository(opener, xlsTemplate)
+	vpgRepository := repository.NewVPGRepository(logger)
+	rongtaRepository := repository.NewRongtaRepository(cfg.SPMK, template4025, logger)
 
 	spmkHandler := handler.NewSPMKHandler(spmkRepository, settingsRepository, logger)
-	calibrationHandler := handler.NewCalibrationHandler(calibrationRepository, logger)
+	protocolsHandler := handler.NewProtocolsHandler(protocolsRepository, dataRepository, excelRepository, logger)
 	settingsHandler := handler.NewSettingsHandler(settingsRepository, logger)
 	dataHandler := handler.NewDataHandler(dataRepository, logger)
+	vpgHandler := handler.NewVPGHandler(vpgRepository, settingsRepository, logger)
+	rongtaHandler := handler.NewRongtaHandler(rongtaRepository, settingsRepository, protocolsRepository, logger)
 
-	return internal.NewAPI(cfg.API, spmkHandler, settingsHandler, calibrationHandler, dataHandler, logger)
+	return internal.NewAPI(cfg.API, spmkHandler, settingsHandler, protocolsHandler, dataHandler, vpgHandler, rongtaHandler, logger)
 }
 
 func openDB(cfg config.DatabaseConfig, migrations string, logger *logrus.Logger) *sql.DB {
@@ -114,6 +133,8 @@ func openDB(cfg config.DatabaseConfig, migrations string, logger *logrus.Logger)
 	if _, err := db.Exec(migrations); err != nil {
 		l.Fatalf("failed to exec migrations: %v", err)
 	}
+
+	// fill(db, l)
 
 	return db
 }
@@ -133,6 +154,58 @@ func gracefulHandle(logger *logrus.Logger) context.Context {
 	}()
 
 	return ctx
+}
+
+func fill(db *sql.DB, l *logrus.Entry) {
+	queryProtocols := `insert into protocols (name, number, position, owner, accuracy, "limit", unit, points, date, result, 
+                  		     result_id, humidity, pressure, temperature, comment, operator) 
+                       		 values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
+
+	queryPoints := `insert into results (pressures, uppers, downs, variations, errors, allowables, results) 
+						values (?,?,?,?,?,?,?)`
+
+	for i := 0; i < 20000; i++ {
+		pressures := "0.0000,2.5000,5.0000,7.5000,10.0000"
+		uppers := "0.0011,0.0011,0.0017,0.0017,0.0011"
+		downs := "0.0016,0.0007,0.0007,0.0010,0.0010"
+		variations := "0.0002,0.0000,0.0000,0.0010,0.0000"
+		errors := "0.0017,2.4985,4.9985,7.4995,9.9995"
+		allowables := "0.0250,0.0250,0.0250,0.0250,0.0250"
+		results := "true,false,false,false,false"
+
+		res, err := db.Exec(queryPoints, pressures, uppers, downs, variations, errors, allowables, results)
+		if err != nil {
+			l.Fatal(err)
+		}
+
+		id, err := res.LastInsertId()
+		if err != nil {
+			l.Fatal(err)
+		}
+
+		iter := strconv.Itoa(i)
+		if _, err := db.Exec(
+			queryProtocols,
+			iter,
+			iter,
+			iter,
+			iter,
+			iter+"."+iter,
+			iter+":"+iter,
+			"kg",
+			5,
+			time.Now(),
+			false,
+			id,
+			"50.5",
+			"740.4",
+			"23.3",
+			"test",
+			"Василий",
+		); err != nil {
+			l.Fatal(err)
+		}
+	}
 }
 
 func web(ctx context.Context, cfg config.WebConfig, dist *rice.HTTPBox, logger *logrus.Logger) {
@@ -168,21 +241,6 @@ func web(ctx context.Context, cfg config.WebConfig, dist *rice.HTTPBox, logger *
 	if err := s.ListenAndServe(); err != nil {
 		l.Info(err)
 	}
-}
-
-func openBrowser(url string) (err error) {
-	url = "http://" + url
-	switch runtime.GOOS {
-	case "linux":
-		err = exec.Command("xdg-open", url).Start()
-	case "windows":
-		err = exec.Command("rundll32", "url.dll,FileProtocolHandler", url).Start()
-	case "darwin":
-		err = exec.Command("open", url).Start()
-	default:
-		err = fmt.Errorf("unsupported platform")
-	}
-	return err
 }
 
 func testWEB() bool {

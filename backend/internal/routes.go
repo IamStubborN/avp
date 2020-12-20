@@ -23,25 +23,42 @@ func (a *API) routes(router *gin.Engine) {
 	gSPMK := v1.Group("spmk")
 	{
 		gSPMK.POST("check", a.spmk.CheckConnection)
-		gSPMK.GET("ports", a.spmk.AvailablePorts)
 		gSPMK.GET("pressure", a.spmk.GetPressure)
-		gSPMK.GET("disconnect", a.spmk.Disconnect)
+		gSPMK.POST("disconnect", a.spmk.Disconnect)
 		gSPMK.GET("zero", a.spmk.SetZero)
 		gSPMK.POST("unit", a.spmk.ChangeUnit)
 	}
 
+	gVPG := v1.Group("vpg")
+	{
+		gVPG.POST("check", a.vpg.CheckConnection)
+		gVPG.GET("parameters", a.vpg.GetParameters)
+		gVPG.POST("disconnect", a.vpg.Disconnect)
+	}
+
+	gRongta := v1.Group("rongta")
+	{
+		gRongta.POST("check", a.rongta.CheckConnection)
+		gRongta.POST("disconnect", a.rongta.Disconnect)
+		gRongta.POST("print", a.rongta.Print)
+	}
+
 	gSettings := v1.Group("settings")
-	gSettingsSPMK := gSettings.Group("spmk")
 	{
-		gSettingsSPMK.GET("load", a.settings.Load)
-		gSettingsSPMK.POST("save", a.settings.Save)
+		gSettings.POST("save", a.settings.Save)
+		gSettings.GET("load", a.settings.Load)
+		gSettings.GET("ports", a.settings.AvailablePorts)
 	}
 
-	gCalibration := v1.Group("calibration")
+	gProtocols := v1.Group("protocols")
 	{
-		gCalibration.POST("spmk", a.calibration.Save)
+		gProtocols.POST("", a.protocols.GetAll)
+		gProtocols.GET("autocompletes", a.protocols.Autocompletes)
+		gProtocols.GET("counts", a.protocols.Counts)
+		gProtocols.POST("spmk", a.protocols.Save)
+		gProtocols.GET("excel/full/:id", a.protocols.ExcelFull)
+		gProtocols.GET("find/:number", a.protocols.Find)
 	}
-
 	gData := v1.Group("data")
 	{
 		gData.GET("", a.data.GetAll)

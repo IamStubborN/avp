@@ -8,7 +8,7 @@
             v-model="GET_CURRENT_PRESSURE"
             readonly
             append-icon="mdi-sync"
-            @click:append="this.setZero"
+            @click:append="SET_ZERO"
             @click="this.revertPolling"
             :loading="this.polling !== null"
             label="Измерение"
@@ -19,7 +19,8 @@
             style="font-size: 1rem"
             class="col-2 pa-2"
             label="Единицы"
-            @change="this.CHANGE_PRESSURE_UNIT"
+            :disabled="!IS_SPMK_CONNECTED"
+            @change="CHANGE_PRESSURE_UNIT"
             :value="GET_CURRENT_UNIT"
             :items="[
               'kg/cm²',
@@ -65,12 +66,9 @@ export default {
     ...mapActions([
       "UPDATE_CURRENT_PRESSURE",
       "SET_ZERO",
-      "setSPMKISConnected",
+      "SET_DEVICE_IS_CONNECTED",
       "CHANGE_PRESSURE_UNIT",
     ]),
-    setZero() {
-      this.SET_ZERO()
-    },
     revertPolling() {
       if (this.polling === null) {
         this.pollData()
@@ -84,7 +82,11 @@ export default {
         this.polling = setInterval(async () => {
           if (this.IS_SPMK_CONNECTED) {
             if (!(await this.UPDATE_CURRENT_PRESSURE())) {
-              await this.setSPMKISConnected(false)
+              await this.SET_DEVICE_IS_CONNECTED({
+                type: "spmk",
+                isConnected: false,
+              })
+
               clearInterval(this.polling)
               this.polling = null
             }
@@ -110,9 +112,10 @@ export default {
   computed: {
     ...mapGetters([
       "GET_CURRENT_PRESSURE",
-      "IS_SPMK_CONNECTED",
+      "IS_DEVICE_CONNECTED",
       "GET_DEVICE_COUNT",
       "GET_CURRENT_UNIT",
+      "IS_SPMK_CONNECTED",
     ]),
   },
 }

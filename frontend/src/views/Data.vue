@@ -1,71 +1,72 @@
 <template>
   <v-container>
     <div class="text-center">
-      <v-dialog v-if="GET_DEFAULT_ITEM" v-model.trim="dialog" width="700">
-        <v-card>
-          <v-card-title class="headline grey lighten-2">
-            Редактировать
-          </v-card-title>
-          <v-col v-for="(value, key, idx) in GET_EDITED_ITEM.item" :key="idx">
-            <v-select
-              v-if="key === 'unit'"
-              autocomplete="off"
-              :autofocus="idx === 1"
-              :label="GET_EDITED_ITEM.meta.fields[idx]"
-              v-model.trim.lazy="GET_EDITED_ITEM.item[key]"
-              :items="['kg/cm²', 'KPa', 'bar', 'MPa']"
-              :rules="
-                idx === 0
-                  ? null
-                  : GET_RULES[
-                      GET_DEFAULT_ITEM.meta.default.fields[idx - 1].rule
-                    ]
-              "
-              outlined
-            ></v-select>
-            <v-text-field
-              autocomplete="off"
-              :autofocus="idx === 1"
-              :rules="
-                idx === 0
-                  ? null
-                  : GET_RULES[
-                      GET_DEFAULT_ITEM.meta.default.fields[idx - 1].rule
-                    ]
-              "
-              v-model.trim.lazy="GET_EDITED_ITEM.item[key]"
-              v-if="key !== 'id' && key !== 'unit'"
-              :label="GET_EDITED_ITEM.meta.fields[idx]"
-              outlined
-            >
-            </v-text-field>
-          </v-col>
+      <v-form ref="updateForm" v-model="GET_EDITED_ITEM.valid">
+        <v-dialog v-show="GET_DEFAULT_ITEM" v-model="dialog" width="700">
+          <v-card>
+            <v-card-title class="headline grey lighten-2">
+              Редактировать
+            </v-card-title>
+            <v-col v-for="(value, key, idx) in GET_EDITED_ITEM.item" :key="idx">
+              <v-select
+                v-if="key === 'unit'"
+                autocomplete="off"
+                :label="GET_EDITED_ITEM.meta.fields[idx]"
+                v-model.trim="GET_EDITED_ITEM.item[key]"
+                :items="['kg/cm²', 'KPa', 'bar', 'MPa']"
+                :rules="
+                  idx === 0
+                    ? null
+                    : GET_RULES[
+                        GET_DEFAULT_ITEM.meta.default.fields[idx - 1].rule
+                      ]
+                "
+                outlined
+              ></v-select>
+              <v-text-field
+                autocomplete="off"
+                :rules="
+                  idx === 0
+                    ? null
+                    : GET_RULES[
+                        GET_DEFAULT_ITEM.meta.default.fields[idx - 1].rule
+                      ]
+                "
+                v-model.trim="GET_EDITED_ITEM.item[key]"
+                v-if="key !== 'id' && key !== 'unit'"
+                :label="GET_EDITED_ITEM.meta.fields[idx]"
+                outlined
+              >
+              </v-text-field>
+            </v-col>
 
-          <v-divider></v-divider>
-          <v-card-actions>
-            <v-spacer></v-spacer>
-            <v-btn
-              color="primary"
-              text
-              @click="
-                UPDATE_ITEM({
-                  item: GET_EDITED_ITEM.item,
-                  type: GET_EDITED_ITEM.meta.selector,
-                })
-                dialog = false
-              "
-            >
-              Сохранить
-            </v-btn>
-          </v-card-actions>
-        </v-card>
-      </v-dialog>
-      <v-dialog v-if="GET_DEFAULT_ITEM" v-model.trim="dialogAdd" width="700">
-        <v-card>
-          <v-card-title class="headline grey lighten-2">
-            Добавить
-          </v-card-title>
-          <v-form v-model.trim="GET_DEFAULT_ITEM.valid">
+            <v-divider></v-divider>
+            <v-card-actions>
+              <v-spacer></v-spacer>
+              <v-btn
+                color="primary"
+                :disabled="!GET_EDITED_ITEM.valid"
+                text
+                @click="
+                  UPDATE_ITEM({
+                    item: GET_EDITED_ITEM.item,
+                    type: GET_EDITED_ITEM.meta.selector,
+                  })
+                  dialog = false
+                "
+              >
+                Сохранить
+              </v-btn>
+            </v-card-actions>
+          </v-card>
+        </v-dialog>
+      </v-form>
+      <v-form ref="addForm" v-model="GET_DEFAULT_ITEM.valid">
+        <v-dialog v-model="dialogAdd" width="700">
+          <v-card>
+            <v-card-title class="headline grey lighten-2">
+              Добавить
+            </v-card-title>
             <v-col
               class="mt-5"
               v-for="(obj, idx) in GET_DEFAULT_ITEM.meta.default.fields"
@@ -75,7 +76,6 @@
                 v-if="obj.key === 'unit'"
                 :label="obj.label"
                 autocomplete="off"
-                :autofocus="idx === 0"
                 v-model.trim.lazy="obj.value"
                 :items="['kg/cm²', 'KPa', 'bar', 'MPa']"
                 :rules="GET_RULES[obj.rule]"
@@ -83,7 +83,6 @@
               ></v-select>
               <v-text-field
                 v-else
-                :autofocus="idx === 0"
                 autocomplete="off"
                 v-model.trim.lazy="obj.value"
                 :rules="GET_RULES[obj.rule]"
@@ -92,29 +91,29 @@
               >
               </v-text-field>
             </v-col>
-          </v-form>
 
-          <v-divider></v-divider>
-          <v-card-actions>
-            <v-spacer></v-spacer>
-            <v-btn
-              color="primary"
-              text
-              :disabled="!GET_DEFAULT_ITEM.valid"
-              @click="
-                INSERT_ITEM({
-                  type: GET_DEFAULT_ITEM.meta.selector,
-                })
-                dialogAdd = false
-              "
-            >
-              Сохранить
-            </v-btn>
-          </v-card-actions>
-        </v-card>
-      </v-dialog>
+            <v-divider></v-divider>
+            <v-card-actions>
+              <v-spacer></v-spacer>
+              <v-btn
+                color="primary"
+                text
+                :disabled="!GET_DEFAULT_ITEM.valid"
+                @click="
+                  INSERT_ITEM({
+                    type: GET_DEFAULT_ITEM.meta.selector,
+                  })
+                  dialogAdd = false
+                "
+              >
+                Сохранить
+              </v-btn>
+            </v-card-actions>
+          </v-card>
+        </v-dialog>
+      </v-form>
     </div>
-    <v-tabs centered icons-and-text v-model.trim="tab" @change="SET_SELECTOR">
+    <v-tabs centered icons-and-text v-model.trim="tab">
       <v-tab
         v-for="(category, index) in GET_ALL_DATA"
         v-bind:tab="tab"
@@ -228,6 +227,13 @@ export default {
       editValid: false,
       tab: null,
     }
+  },
+
+  watch: {
+    dialogAdd() {
+      this.$refs.addForm.reset()
+      this.$refs.updateForm.reset()
+    },
   },
 
   methods: {

@@ -14,6 +14,7 @@ type (
 	Operator struct {
 		ID   int    `json:"id,omitempty"`
 		Name string `json:"name"`
+		Mark string `json:"mark"`
 	}
 
 	Owner struct {

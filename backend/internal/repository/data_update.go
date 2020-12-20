@@ -40,9 +40,9 @@ func (d Data) UpdateLimit(ctx context.Context, limit domain.Limit) error {
 }
 
 func (d Data) UpdateOperator(ctx context.Context, operator domain.Operator) error {
-	query := `update operators set name = ? where id = ?`
+	query := `update operators set name = ?, mark = ? where id = ?`
 
-	_, err := d.db.ExecContext(ctx, query, operator.Name, operator.ID)
+	_, err := d.db.ExecContext(ctx, query, operator.Name, operator.Mark, operator.ID)
 	if err != nil {
 		return err
 	}

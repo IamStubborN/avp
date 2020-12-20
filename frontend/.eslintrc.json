@@ -26,6 +26,8 @@
         "no-console": "off",
         "operator-linebreak": ["off"],
         "no-unused-expressions": ["error", { "allowShortCircuit": true, "allowTernary": true }],
-        "implicit-arrow-linebreak": "off"
+        "implicit-arrow-linebreak": "off",
+        "object-curly-newline": "off",
+        "no-prototype-builtins": "off"
     }
 }

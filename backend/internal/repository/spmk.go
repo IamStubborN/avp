@@ -42,7 +42,7 @@ func (s *SPMK) CheckConnection(address byte, port string, baud int) error {
 
 	s.commander.SetAddress(address)
 
-	for count := 0; count < 10; count++ {
+	for count := 0; count < 5; count++ {
 		time.Sleep(time.Millisecond * 50)
 		_, err = conn.Write(s.commander.ConfirmRequest())
 		if err != nil {
@@ -54,7 +54,8 @@ func (s *SPMK) CheckConnection(address byte, port string, baud int) error {
 		_, err = conn.Read(b)
 		if err != nil {
 			if err == io.EOF {
-				return errors.WithMessage(err, "no connection")
+				err = errors.WithMessage(err, "no connection")
+				continue
 			}
 
 			err = errors.WithMessage(err, "failed read from serial conn")
@@ -65,11 +66,12 @@ func (s *SPMK) CheckConnection(address byte, port string, baud int) error {
 			err = errors.WithMessage(err, "failed validation confirm response from serial conn")
 			continue
 		}
+
+		break
 	}
 
 	if err != nil {
-		err := errors.WithMessage(err, "Не удалось подключиться к SPMK-700")
-		return err
+		return errors.WithMessage(err, "Не удалось подключиться к SPMK-700")
 	}
 
 	s.conn = conn
@@ -91,7 +93,7 @@ func (s *SPMK) Disconnect() error {
 }
 
 func (s SPMK) ChangeUnit(unit string) (err error) {
-	for count := 0; count < 10; count++ {
+	for count := 0; count < 15; count++ {
 		time.Sleep(time.Millisecond * 50)
 		_, err = s.conn.Write(s.commander.ChangeUnitRequest(unit))
 		if err != nil {
@@ -103,7 +105,8 @@ func (s SPMK) ChangeUnit(unit string) (err error) {
 		_, err = s.conn.Read(b)
 		if err != nil {
 			if err == io.EOF {
-				return errors.WithMessage(err, "no connection")
+				err = errors.WithMessage(err, "no connection")
+				continue
 			}
 
 			err = errors.WithMessage(err, "failed read from serial conn")
@@ -122,7 +125,7 @@ func (s SPMK) ChangeUnit(unit string) (err error) {
 }
 
 func (s SPMK) SetZero() (err error) {
-	for count := 0; count < 10; count++ {
+	for count := 0; count < 15; count++ {
 		time.Sleep(time.Millisecond * 50)
 		_, err = s.conn.Write(s.commander.SetZeroRequest())
 		if err != nil {
@@ -134,7 +137,8 @@ func (s SPMK) SetZero() (err error) {
 		_, err = s.conn.Read(b)
 		if err != nil {
 			if err == io.EOF {
-				return errors.WithMessage(err, "no connection")
+				err = errors.WithMessage(err, "no connection")
+				continue
 			}
 
 			err = errors.WithMessage(err, "failed read from serial conn")
@@ -155,7 +159,7 @@ func (s SPMK) SetZero() (err error) {
 func (s SPMK) GetPressure() (*domain.PressureResult, error) {
 	var err error
 	var result *domain.PressureResult
-	for count := 0; count < 10; count++ {
+	for count := 0; count < 15; count++ {
 		time.Sleep(time.Millisecond * 50)
 		_, err = s.conn.Write(s.commander.PressureRequest())
 		if err != nil {
@@ -167,7 +171,8 @@ func (s SPMK) GetPressure() (*domain.PressureResult, error) {
 		_, err = s.conn.Read(b)
 		if err != nil {
 			if err == io.EOF {
-				return nil, errors.WithMessage(err, "no connection")
+				err = errors.WithMessage(err, "no connection")
+				continue
 			}
 
 			err = errors.WithMessage(err, "failed read from serial conn")

@@ -2,6 +2,20 @@ import axios from "axios"
 
 const BASE_URL = "http://localhost:3000/api/v1"
 
+const UNITS = [
+  "kg/cm²",
+  "bar",
+  "mbar",
+  "MPa",
+  "KPa",
+  "pa",
+  "mmH₂O",
+  "mmHg",
+  "inHg",
+  "inH₂O",
+  "psi",
+]
+
 export default {
   actions: {
     setStep({ commit }, step) {
@@ -28,27 +42,109 @@ export default {
     CALCULATE_CALIBRATION_DEVICES({ commit, getters }) {
       commit("calculateCalibrationDevices", getters)
     },
+    PRINT_TAGS({ commit, state }) {
+      axios
+        .post(`${BASE_URL}/rongta/print`, {
+          ids: state.lastIDs,
+        })
+        .catch(err => {
+          commit("addAlert", {
+            type: "error",
+            message: err.response.data.message,
+          })
+        })
+    },
 
     SAVE_CALIBRATION({ commit, getters }) {
       const calibrationData = getters.GET_CALIBRATION
       const parameters = getters.GET_PARAMETERS
       const devices = getters.GET_DEVICE_LIST
 
+      // eslint-disable-next-line no-restricted-syntax
+      for (const d of devices) {
+        const years = parseInt(d.next.split(" ")[0], 10)
+        const date = new Date(parameters.currentDate)
+        date.setFullYear(date.getFullYear() + years)
+        d.next_calibration = date
+      }
+
       const payload = {
         operator: calibrationData.operator,
+        mark: calibrationData.operator,
         humidity: parameters.humidity,
         pressure: parameters.pressure,
         temperature: parameters.temperature,
         date: parameters.currentDate,
+        reference: `SPMK-700: ${calibrationData.spmkNumber}`,
         devices,
       }
 
       return axios
-        .post(`${BASE_URL}/calibration/spmk`, payload)
+        .post(`${BASE_URL}/protocols/spmk`, payload)
         .then(r => {
           if (r.status === 200) {
-            console.log(r.data)
+            commit("SAVE_LAST_IDS", r.data.ids)
           }
+        })
+        .catch(err => {
+          commit("addAlert", {
+            type: "error",
+            message: err.response.data.message,
+          })
+        })
+    },
+
+    async LOAD_LATEST_PROTOCOL_BY_NUMBER({ commit, getters }, number) {
+      if (number === "") {
+        return
+      }
+      await axios
+        .get(`${BASE_URL}/protocols/find/${number}`)
+        .then(response => {
+          if (response.status === 204) {
+            return
+          }
+
+          const values = getters.GET_ALL_DATA
+          const protocol = response.data.devices[0]
+
+          const result = {}
+
+          values.devices.data.forEach(item => {
+            if (item.name === protocol.name) {
+              result.name = protocol.name
+            }
+          })
+
+          values.accuracies.data.forEach(item => {
+            if (item.name === protocol.accuracy) {
+              result.accuracy = protocol.accuracy
+            }
+          })
+
+          values.limits.data.forEach(item => {
+            if (item.name === protocol.limit) {
+              result.limit = protocol.limit
+            }
+          })
+
+          values.owners.data.forEach(item => {
+            if (item.name === protocol.owner) {
+              result.owner = protocol.owner
+            }
+          })
+
+          UNITS.forEach(item => {
+            if (item === protocol.unit) {
+              result.unit = protocol.unit
+            }
+          })
+
+          result.number = protocol.number
+          result.position = protocol.position
+          result.points = protocol.points
+
+          commit("LOAD_LATEST_PROTOCOL_BY_NUMBER", result)
         })
         .catch(err => {
           commit("addAlert", {
@@ -67,6 +163,23 @@ export default {
       state.SPMKObserver = observer
     },
 
+    LOAD_LATEST_PROTOCOL_BY_NUMBER(state, data) {
+      console.log(data)
+      state.deviceList = state.deviceList.map(item => {
+        if (item.number === data.number) {
+          item.name = data.name
+          item.position = data.position
+          item.owner = data.owner
+          item.accuracy = data.accuracy
+          item.limit = data.limit
+          item.unit = data.unit
+          item.points = data.points
+          return item
+        }
+        return item
+      })
+    },
+
     NEW_CALIBRATION(state) {
       const item = state.deviceList[0]
       item.number = ""
@@ -77,13 +190,17 @@ export default {
       item.comment = null
       item.limit = null
       item.unit = null
-      item.points = null
+      item.next_calibration = null
 
       state.deviceList = [item]
     },
 
     setCurrentTab(state, tab) {
       state.deviceCurrent = tab
+    },
+
+    SAVE_LAST_IDS(state, ids) {
+      state.lastIDs = ids
     },
 
     calculateCalibrationDevices(state, getters) {
@@ -129,7 +246,9 @@ export default {
           comment: null,
           limit: null,
           unit: null,
-          points: null,
+          points: 5,
+          next: "1 год",
+          next_calibration: null,
           calibration: [],
         })
       }
@@ -146,6 +265,7 @@ export default {
   },
 
   state: {
+    lastIDs: [],
     SPMKObserver: null,
     step: 1,
     deviceCount: 1,

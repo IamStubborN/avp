@@ -37,26 +37,33 @@ export default {
     this.LOAD_LATEST_PARAMETERS()
     this.pollData()
     this.LOAD_ALL_DATA()
-    this.CHECK_SPMK_SETTINGS_SILENT()
+    this.CHECK_SETTINGS_SILENT("spmk")
+    this.CHECK_SETTINGS_SILENT("vpg")
+    this.LOAD_AUTOCOMPLETES()
   },
   computed: {
-    ...mapGetters(["getStep", "IS_SPMK_CONNECTED"]),
+    ...mapGetters(["getStep", "IS_DEVICE_CONNECTED"]),
   },
 
   methods: {
     ...mapActions([
+      "UPDATE_PARAMETERS",
       "SAVE_LATEST_PARAMETERS",
       "setStep",
       "LOAD_ALL_DATA",
-      "CHECK_SPMK_SETTINGS_SILENT",
+      "CHECK_SETTINGS_SILENT",
       "UPDATE_CURRENT_DATE",
       "UPDATE_CURRENT_PRESSURE",
       "LOAD_LATEST_PARAMETERS",
+      "LOAD_AUTOCOMPLETES",
     ]),
     pollData() {
       this.polling = setInterval(() => {
         this.UPDATE_CURRENT_DATE()
-      }, 300000)
+        if (this.IS_DEVICE_CONNECTED("vpg")) {
+          this.UPDATE_PARAMETERS()
+        }
+      }, 5000)
     },
   },
 
@@ -69,6 +76,6 @@ export default {
 
 <style scoped>
 .v-stepper__content {
-  transition: 0.5s;
+  transition: 0.3s;
 }
 </style>

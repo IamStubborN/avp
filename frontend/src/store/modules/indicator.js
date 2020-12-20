@@ -4,19 +4,29 @@ const BASE_URL = "http://localhost:3000/api/v1"
 
 export default {
   actions: {
-    CHANGE_PRESSURE_UNIT({ commit }, unit) {
-      axios
-        .post(`${BASE_URL}/spmk/unit`, {
-          unit,
+    CHANGE_PRESSURE_UNIT({ commit, getters }, unit) {
+      if (!getters.IS_DEVICE_CONNECTED("spmk")) {
+        commit("addAlert", {
+          type: "error",
+          message: "Невозможно обнулить: нет соединения",
         })
-        .then()
-        .catch(err => {
-          commit("setSPMKISConnected", false)
-          commit("addAlert", {
-            type: "error",
-            message: err.response.data.message,
+      } else {
+        axios
+          .post(`${BASE_URL}/spmk/unit`, {
+            unit,
           })
-        })
+          .then()
+          .catch(err => {
+            commit("SET_DEVICE_IS_CONNECTED", {
+              type: "spmk",
+              isConnected: false,
+            })
+            commit("addAlert", {
+              type: "error",
+              message: err.response.data.message,
+            })
+          })
+      }
     },
 
     UPDATE_CURRENT_PRESSURE({ commit, getters }) {
@@ -29,8 +39,11 @@ export default {
           }
           return false
         })
-        .catch(async err => {
-          commit("setSPMKISConnected", false)
+        .catch(err => {
+          commit("SET_DEVICE_IS_CONNECTED", {
+            type: "spmk",
+            isConnected: false,
+          })
           commit("addAlert", {
             type: "error",
             message: err.response.data.message,

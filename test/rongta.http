@@ -1,0 +1,8 @@
+POST http://localhost:3000/api/v1/rongta/print
+Content-Type: application/json
+
+{
+  "ids": [60022]
+}
+
+###
