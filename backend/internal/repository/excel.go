@@ -102,7 +102,13 @@ func (e Excel) FullProtocol(protocol domain.Protocol) error {
 
 	xlsx.UpdateLinkedValue()
 
-	name := os.TempDir() + protocol.Date.In(time.Local).Format("02-01-2006 15:04:05") + " - " + protocol.Devices[0].Number + ".xlsx"
+	name := os.TempDir() +
+		string(os.PathSeparator) +
+		protocol.Date.In(time.Local).Format("02-01-2006 15-04-05") +
+		" - " +
+		protocol.Devices[0].Name +
+		" - " +
+		protocol.Devices[0].Number + ".xlsx"
 
 	_ = os.Remove(name)
 

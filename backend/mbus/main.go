@@ -12,7 +12,7 @@ import (
 
 func main() {
 	// Modbus RTU/ASCII
-	handler := modbus.NewRTUClientHandler("/dev/cu.usbserial-144130")
+	handler := modbus.NewRTUClientHandler("/dev/cu.usbserial-143130")
 	handler.BaudRate = 9600
 	handler.DataBits = 8
 	handler.Parity = "N"
