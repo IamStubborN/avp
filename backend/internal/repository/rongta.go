@@ -75,7 +75,15 @@ func (r *Rongta) CheckConnection(_ byte, port string, baud int) error {
 			continue
 		}
 
-		if string(buf) != rongtaConnectResponse {
+		var resp string
+
+		for _, b := range buf {
+			if b != 0 {
+				resp = resp + string(b)
+			}
+		}
+
+		if len(resp) == 0 {
 			err = errors.New("wrong response from serial port")
 			continue
 		}
