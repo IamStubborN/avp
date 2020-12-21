@@ -308,7 +308,7 @@ func (p Protocols) ByNumber(ctx context.Context, number string) (*domain.Protoco
 	query := `select protocols.id, name, number, position, owner, accuracy, "limit", unit, points, date, next_calibration, result, humidity, pressure, 
 						temperature, comment, operator, reference, mark, pressures, uppers, downs, variations, errors, 
 						allowables, results from protocols
-			inner join results r on protocols.result_id = r.id where protocols.number = ? order by date limit 1`
+			inner join results r on protocols.result_id = r.id where protocols.number = ? order by date desc limit 1`
 
 	var protocol domain.Protocol
 	var di domain.DeviceInfo

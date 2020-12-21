@@ -56,6 +56,8 @@ func main() {
 	api := bindDependencies(cfg, opener, xlsTemplate, template4025, migrations, logger)
 	ctx := gracefulHandle(logger)
 
+	http.DefaultClient.Timeout = 100 * time.Millisecond
+
 	var wg sync.WaitGroup
 
 	count := 0

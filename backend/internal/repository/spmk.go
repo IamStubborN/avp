@@ -53,12 +53,12 @@ func (s *SPMK) CheckConnection(address byte, port string, baud int) error {
 	s.commander.SetAddress(address)
 
 	for count := 0; count < 5; count++ {
-		time.Sleep(time.Millisecond * 50)
 		_, err = conn.Write(s.commander.ConfirmRequest())
 		if err != nil {
 			err = errors.WithMessage(err, "failed write to serial conn")
 			continue
 		}
+		time.Sleep(time.Millisecond * 100)
 
 		b := make([]byte, 30)
 		_, err = conn.Read(b)
@@ -118,12 +118,12 @@ func (s *SPMK) ChangeUnit(unit string) (err error) {
 	defer s.mutex.Unlock()
 
 	for count := 0; count < 15; count++ {
-		time.Sleep(time.Millisecond * 50)
 		_, err = s.conn.Write(s.commander.ChangeUnitRequest(unit))
 		if err != nil {
 			err = errors.WithMessage(err, "failed write to serial conn")
 			continue
 		}
+		time.Sleep(time.Millisecond * 100)
 
 		b := make([]byte, 30)
 		_, err = s.conn.Read(b)
@@ -153,12 +153,13 @@ func (s *SPMK) SetZero() (err error) {
 	defer s.mutex.Unlock()
 
 	for count := 0; count < 15; count++ {
-		time.Sleep(time.Millisecond * 50)
 		_, err = s.conn.Write(s.commander.SetZeroRequest())
 		if err != nil {
 			err = errors.WithMessage(err, "failed write to serial conn")
 			continue
 		}
+
+		time.Sleep(time.Millisecond * 100)
 
 		b := make([]byte, 30)
 		_, err = s.conn.Read(b)
@@ -190,12 +191,13 @@ func (s *SPMK) GetPressure() (*domain.PressureResult, error) {
 	var err error
 	var result *domain.PressureResult
 	for count := 0; count < 15; count++ {
-		time.Sleep(time.Millisecond * 50)
 		_, err = s.conn.Write(s.commander.PressureRequest())
 		if err != nil {
 			err = errors.WithMessage(err, "failed write to serial conn")
 			continue
 		}
+
+		time.Sleep(time.Millisecond * 100)
 
 		b := make([]byte, 30)
 		_, err = s.conn.Read(b)
