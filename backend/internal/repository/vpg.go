@@ -42,9 +42,7 @@ func (v *VPG) CheckConnection(address byte, port string, baud int) error {
 	defer v.mutex.Unlock()
 
 	if v.handler != nil {
-		if err := v.handler.Close(); err != nil {
-			return errors.WithMessage(err, "failed to close opened connection")
-		}
+		_ = v.handler.Close()
 	}
 
 	handler := modbus.NewRTUClientHandler(port)

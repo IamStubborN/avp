@@ -40,9 +40,7 @@ func (r *Rongta) CheckConnection(_ byte, port string, baud int) error {
 	defer r.mutex.Unlock()
 
 	if r.conn != nil {
-		if err := r.conn.Close(); err != nil {
-			return errors.WithMessage(err, "failed to close opened connection")
-		}
+		_ = r.conn.Close()
 	}
 
 	conn, err := serial.OpenPort(&serial.Config{

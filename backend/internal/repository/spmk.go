@@ -38,9 +38,7 @@ func (s *SPMK) CheckConnection(address byte, port string, baud int) error {
 	defer s.mutex.Unlock()
 
 	if s.conn != nil {
-		if err := s.conn.Close(); err != nil {
-			return errors.WithMessage(err, "failed to close opened connection")
-		}
+		_ = s.conn.Close()
 	}
 
 	conn, err := serial.OpenPort(&serial.Config{
