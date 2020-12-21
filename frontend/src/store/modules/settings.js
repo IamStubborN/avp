@@ -47,6 +47,11 @@ export default {
     },
 
     DISCONNECT_DEVICE({ commit }, type) {
+      commit("CHECK_SETTINGS_LOADING", {
+        type,
+        loading: true,
+      })
+
       axios
         .post(`${BASE_URL}/${type}/disconnect`)
         .then(r => {
@@ -54,6 +59,10 @@ export default {
             commit("SET_DEVICE_IS_CONNECTED", {
               type,
               isConnected: false,
+            })
+            commit("CHECK_SETTINGS_LOADING", {
+              type,
+              loading: false,
             })
             commit("addAlert", {
               type: "warning",

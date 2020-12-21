@@ -34,6 +34,7 @@ export default {
     this.setStep(1)
   },
   mounted() {
+    this.setupAvailablePorts()
     this.LOAD_LATEST_PARAMETERS()
     this.pollData()
     this.LOAD_ALL_DATA()
@@ -56,6 +57,7 @@ export default {
       "UPDATE_CURRENT_PRESSURE",
       "LOAD_LATEST_PARAMETERS",
       "LOAD_AUTOCOMPLETES",
+      "setupAvailablePorts",
     ]),
     pollData() {
       this.polling = setInterval(() => {

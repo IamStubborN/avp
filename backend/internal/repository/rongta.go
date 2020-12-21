@@ -2,8 +2,8 @@ package repository
 
 import (
 	"bytes"
-	"fmt"
 	"io"
+	"sync"
 	"text/template"
 	"time"
 
@@ -17,6 +17,7 @@ import (
 
 type (
 	Rongta struct {
+		mutex        sync.Mutex
 		timeout      time.Duration
 		conn         io.ReadWriteCloser
 		template4025 *template.Template
@@ -27,6 +28,7 @@ type (
 func NewRongtaRepository(cfg config.SPMKConfig, t4025 string, logger *logrus.Logger) *Rongta {
 	template4025 := template.Must(template.New("template4025").Parse(t4025))
 	return &Rongta{
+		mutex:        sync.Mutex{},
 		timeout:      cfg.Timeout,
 		template4025: template4025,
 		logger:       logger.WithFields(logrus.Fields{"component": "repository.Rongta"}),
@@ -34,6 +36,15 @@ func NewRongtaRepository(cfg config.SPMKConfig, t4025 string, logger *logrus.Log
 }
 
 func (r *Rongta) CheckConnection(_ byte, port string, baud int) error {
+	r.mutex.Lock()
+	defer r.mutex.Unlock()
+
+	if r.conn != nil {
+		if err := r.conn.Close(); err != nil {
+			return errors.WithMessage(err, "failed to close opened connection")
+		}
+	}
+
 	conn, err := serial.OpenPort(&serial.Config{
 		Name:        port,
 		Baud:        baud,
@@ -73,6 +84,11 @@ func (r *Rongta) CheckConnection(_ byte, port string, baud int) error {
 	}
 
 	if err != nil {
+		errClose := conn.Close()
+		if errClose != nil {
+			err = errors.WithMessage(errClose, "failed to close connection")
+		}
+
 		return errors.WithMessage(err, "Не удалось подключиться к Rongta RP500")
 	}
 
@@ -81,7 +97,10 @@ func (r *Rongta) CheckConnection(_ byte, port string, baud int) error {
 	return nil
 }
 
-func (r Rongta) Print(protocols ...domain.Protocol) error {
+func (r *Rongta) Print(protocols ...domain.Protocol) error {
+	r.mutex.Lock()
+	defer r.mutex.Unlock()
+
 	prints := toPrintProtocols(protocols...)
 	payload := bytes.NewBuffer([]byte{})
 
@@ -92,18 +111,23 @@ func (r Rongta) Print(protocols ...domain.Protocol) error {
 	}
 
 	if _, err := r.conn.Write(payload.Bytes()); err != nil {
-		fmt.Println(err)
 		return err
 	}
 
 	return nil
 }
 
-func (r Rongta) Connected() bool {
+func (r *Rongta) Connected() bool {
+	r.mutex.Lock()
+	defer r.mutex.Unlock()
+
 	return r.conn != nil
 }
 
 func (r *Rongta) Disconnect() error {
+	r.mutex.Lock()
+	defer r.mutex.Unlock()
+
 	err := r.conn.Close()
 	r.conn = nil
 

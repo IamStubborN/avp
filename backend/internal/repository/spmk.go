@@ -2,6 +2,7 @@ package repository
 
 import (
 	"io"
+	"sync"
 	"time"
 
 	"github.com/sirupsen/logrus"
@@ -15,6 +16,7 @@ import (
 
 type (
 	SPMK struct {
+		mutex     sync.Mutex
 		timeout   time.Duration
 		commander *domain.Commander
 		conn      io.ReadWriteCloser
@@ -24,6 +26,7 @@ type (
 
 func NewSPMKRepository(cfg config.SPMKConfig, commander *domain.Commander, logger *logrus.Logger) *SPMK {
 	return &SPMK{
+		mutex:     sync.Mutex{},
 		timeout:   cfg.Timeout,
 		commander: commander,
 		logger:    logger.WithFields(logrus.Fields{"component": "repository.SPMK"}),
@@ -31,6 +34,15 @@ func NewSPMKRepository(cfg config.SPMKConfig, commander *domain.Commander, logge
 }
 
 func (s *SPMK) CheckConnection(address byte, port string, baud int) error {
+	s.mutex.Lock()
+	defer s.mutex.Unlock()
+
+	if s.conn != nil {
+		if err := s.conn.Close(); err != nil {
+			return errors.WithMessage(err, "failed to close opened connection")
+		}
+	}
+
 	conn, err := serial.OpenPort(&serial.Config{
 		Name:        port,
 		Baud:        baud,
@@ -71,6 +83,11 @@ func (s *SPMK) CheckConnection(address byte, port string, baud int) error {
 	}
 
 	if err != nil {
+		errClose := conn.Close()
+		if errClose != nil {
+			err = errors.WithMessage(errClose, "failed to close connection")
+		}
+
 		return errors.WithMessage(err, "Не удалось подключиться к SPMK-700")
 	}
 
@@ -79,11 +96,17 @@ func (s *SPMK) CheckConnection(address byte, port string, baud int) error {
 	return nil
 }
 
-func (s SPMK) Connected() bool {
+func (s *SPMK) Connected() bool {
+	s.mutex.Lock()
+	defer s.mutex.Unlock()
+
 	return s.conn != nil
 }
 
 func (s *SPMK) Disconnect() error {
+	s.mutex.Lock()
+	defer s.mutex.Unlock()
+
 	if err := s.conn.Close(); err != nil {
 		return errors.WithMessage(err, "failed write close serial conn")
 	}
@@ -92,7 +115,10 @@ func (s *SPMK) Disconnect() error {
 	return nil
 }
 
-func (s SPMK) ChangeUnit(unit string) (err error) {
+func (s *SPMK) ChangeUnit(unit string) (err error) {
+	s.mutex.Lock()
+	defer s.mutex.Unlock()
+
 	for count := 0; count < 15; count++ {
 		time.Sleep(time.Millisecond * 50)
 		_, err = s.conn.Write(s.commander.ChangeUnitRequest(unit))
@@ -124,7 +150,10 @@ func (s SPMK) ChangeUnit(unit string) (err error) {
 	return
 }
 
-func (s SPMK) SetZero() (err error) {
+func (s *SPMK) SetZero() (err error) {
+	s.mutex.Lock()
+	defer s.mutex.Unlock()
+
 	for count := 0; count < 15; count++ {
 		time.Sleep(time.Millisecond * 50)
 		_, err = s.conn.Write(s.commander.SetZeroRequest())
@@ -156,7 +185,10 @@ func (s SPMK) SetZero() (err error) {
 	return
 }
 
-func (s SPMK) GetPressure() (*domain.PressureResult, error) {
+func (s *SPMK) GetPressure() (*domain.PressureResult, error) {
+	s.mutex.Lock()
+	defer s.mutex.Unlock()
+
 	var err error
 	var result *domain.PressureResult
 	for count := 0; count < 15; count++ {
