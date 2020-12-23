@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/360EntSecGroup-Skylar/excelize"
+	"github.com/360EntSecGroup-Skylar/excelize/v2"
 
 	"avp/backend/internal/domain"
 )
@@ -43,38 +43,78 @@ func (e Excel) FullProtocol(protocol domain.Protocol) error {
 
 	sheet := strconv.Itoa(protocol.Devices[0].Points)
 
-	xlsx.SetCellStr(sheet, "C8", protocol.Date.In(time.Local).Format("02-01-2006 15:04"))
-	xlsx.SetCellStr(sheet, "C9", protocol.Devices[0].Name)
-	xlsx.SetCellStr(sheet, "C10", protocol.Devices[0].Number)
-	xlsx.SetCellStr(sheet, "C11", protocol.Devices[0].Position)
-	xlsx.SetCellStr(sheet, "C12", protocol.Devices[0].Owner)
-	xlsx.SetCellStr(sheet, "C13", protocol.Devices[0].Accuracy)
-	xlsx.SetCellStr(sheet, "C14", protocol.Devices[0].Limit+" "+protocol.Devices[0].Unit)
-
-	if protocol.Devices[0].Output != "" {
-		xlsx.SetCellStr(sheet, "C15", protocol.Devices[0].Output)
-	} else {
-		xlsx.SetCellStr(sheet, "B15", "")
+	if err = xlsx.SetCellStr(sheet, "C8", protocol.Date.In(time.Local).Format("02-01-2006 15:04")); err != nil {
+		return err
+	}
+	if err := xlsx.SetCellStr(sheet, "C9", protocol.Devices[0].Name); err != nil {
+		return err
+	}
+	if err := xlsx.SetCellStr(sheet, "C10", protocol.Devices[0].Number); err != nil {
+		return err
+	}
+	if err := xlsx.SetCellStr(sheet, "C11", protocol.Devices[0].Position); err != nil {
+		return err
+	}
+	if err := xlsx.SetCellStr(sheet, "C12", protocol.Devices[0].Owner); err != nil {
+		return err
+	}
+	if err := xlsx.SetCellStr(sheet, "C13", protocol.Devices[0].Accuracy); err != nil {
+		return err
+	}
+	if err := xlsx.SetCellStr(sheet, "C14", protocol.Devices[0].Limit+" "+protocol.Devices[0].Unit); err != nil {
+		return err
 	}
 
-	xlsx.SetCellStr(sheet, "C16", protocol.Pressure+" мм рт. ст.")
-	xlsx.SetCellStr(sheet, "C17", protocol.Temperature+" °C")
-	xlsx.SetCellStr(sheet, "C18", protocol.Humidity+" %")
-	xlsx.SetCellStr(sheet, "C19", protocol.Reference)
+	if protocol.Devices[0].Output != "" {
+		if err := xlsx.SetCellStr(sheet, "C15", protocol.Devices[0].Output); err != nil {
+			return err
+		}
+	} else {
+		if err := xlsx.SetCellStr(sheet, "B15", ""); err != nil {
+			return err
+		}
+	}
 
-	xlsx.SetCellStr(sheet, "F8", "Точки")
-	xlsx.SetCellValue(sheet, "H8", "Расчетные данные, "+protocol.Devices[0].Unit)
-	xlsx.SetCellValue(sheet, "J8", "Показания прибора, "+protocol.Devices[0].Unit)
-	xlsx.SetCellValue(sheet, "Z8", "Макс. погрешность, "+protocol.Devices[0].Unit)
-	xlsx.SetCellValue(sheet, "AB8", "Допустимая погрешность, "+protocol.Devices[0].Unit)
-	xlsx.SetCellStr(sheet, "L23", protocol.Operator)
+	if err := xlsx.SetCellStr(sheet, "C16", protocol.Pressure+" мм рт. ст."); err != nil {
+		return err
+	}
+	if err := xlsx.SetCellStr(sheet, "C17", protocol.Temperature+" °C"); err != nil {
+		return err
+	}
+	if err := xlsx.SetCellStr(sheet, "C18", protocol.Humidity+" %"); err != nil {
+		return err
+	}
+	if err := xlsx.SetCellStr(sheet, "C19", protocol.Reference); err != nil {
+		return err
+	}
+
+	if err := xlsx.SetCellStr(sheet, "F8", "Точки"); err != nil {
+		return err
+	}
+	if err := xlsx.SetCellValue(sheet, "H8", "Расчетные данные, "+protocol.Devices[0].Unit); err != nil {
+		return err
+	}
+	if err := xlsx.SetCellValue(sheet, "J8", "Показания прибора, "+protocol.Devices[0].Unit); err != nil {
+		return err
+	}
+	if err := xlsx.SetCellValue(sheet, "Z8", "Макс. погрешность, "+protocol.Devices[0].Unit); err != nil {
+		return err
+	}
+	if err := xlsx.SetCellValue(sheet, "AB8", "Допустимая погрешность, "+protocol.Devices[0].Unit); err != nil {
+		return err
+	}
+	if err := xlsx.SetCellStr(sheet, "L23", protocol.Operator); err != nil {
+		return err
+	}
 
 	allowable, err := strconv.ParseFloat(protocol.Devices[0].CalibrationPoints[0].AllowableError, 64)
 	if err != nil {
 		return err
 	}
 
-	xlsx.SetCellValue(sheet, "AB12", allowable)
+	if err := xlsx.SetCellValue(sheet, "AB12", allowable); err != nil {
+		return err
+	}
 
 	startIndex := 11
 
@@ -94,13 +134,23 @@ func (e Excel) FullProtocol(protocol domain.Protocol) error {
 			return err
 		}
 
-		xlsx.SetCellInt(sheet, "F"+strconv.Itoa(startIndex+point.Point), point.Point)
-		xlsx.SetCellValue(sheet, "H"+strconv.Itoa(startIndex+point.Point), pressure)
-		xlsx.SetCellValue(sheet, "J"+strconv.Itoa(startIndex+point.Point), upper)
-		xlsx.SetCellValue(sheet, "L"+strconv.Itoa(startIndex+point.Point), down)
+		if err := xlsx.SetCellInt(sheet, "F"+strconv.Itoa(startIndex+point.Point), point.Point); err != nil {
+			return err
+		}
+		if err := xlsx.SetCellValue(sheet, "H"+strconv.Itoa(startIndex+point.Point), pressure); err != nil {
+			return err
+		}
+		if err := xlsx.SetCellValue(sheet, "J"+strconv.Itoa(startIndex+point.Point), upper); err != nil {
+			return err
+		}
+		if err := xlsx.SetCellValue(sheet, "L"+strconv.Itoa(startIndex+point.Point), down); err != nil {
+			return err
+		}
 	}
 
-	xlsx.UpdateLinkedValue()
+	if err := xlsx.UpdateLinkedValue(); err != nil {
+		return err
+	}
 
 	name := os.TempDir() +
 		string(os.PathSeparator) +
