@@ -3,6 +3,9 @@ package repository
 import (
 	"database/sql"
 
+	"github.com/pkg/errors"
+	"go.bug.st/serial"
+
 	"avp/backend/internal/domain"
 )
 
@@ -48,4 +51,13 @@ func (s Settings) RestoreSettings(typ string) (*domain.Settings, error) {
 		Paper:    paper.String,
 		BaudRate: int(baudRate.Int64),
 	}, nil
+}
+
+func (s Settings) GetAvailablePorts() ([]string, error) {
+	ports, err := serial.GetPortsList()
+	if err != nil {
+		return nil, errors.Errorf("Settings.GetAvailablePorts: %v", err)
+	}
+
+	return ports, nil
 }

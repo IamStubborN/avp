@@ -4,15 +4,12 @@ import (
 	"context"
 	"database/sql"
 
-	"github.com/wailsapp/wails/lib/logger"
-
 	"avp/backend/internal/domain"
 )
 
 type (
 	Data struct {
-		db  *sql.DB
-		log *logger.CustomLogger
+		db *sql.DB
 	}
 )
 

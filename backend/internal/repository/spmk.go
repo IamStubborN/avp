@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/sirupsen/logrus"
-	serial "github.com/tarm/goserial"
+	"github.com/tarm/serial"
 
 	"github.com/pkg/errors"
 

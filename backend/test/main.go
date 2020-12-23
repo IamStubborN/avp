@@ -5,7 +5,7 @@ import (
 	"log"
 	"time"
 
-	serial "github.com/tarm/goserial"
+	"github.com/tarm/serial"
 )
 
 const (
