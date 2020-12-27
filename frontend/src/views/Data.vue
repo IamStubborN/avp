@@ -2,17 +2,20 @@
   <v-container>
     <div class="text-center">
       <v-form ref="updateForm" v-model="GET_EDITED_ITEM.valid">
-        <v-dialog v-show="GET_DEFAULT_ITEM" v-model="dialog" width="700">
+        <v-dialog v-show="dialogUpdate" v-model="dialogUpdate" width="700">
           <v-card>
             <v-card-title class="headline grey lighten-2">
               Редактировать
             </v-card-title>
-            <v-col v-for="(value, key, idx) in GET_EDITED_ITEM.item" :key="idx">
+            <v-col
+              v-for="(value, key, idx) in GET_EDITED_ITEM.item.item"
+              :key="idx"
+            >
               <v-select
                 v-if="key === 'unit'"
                 autocomplete="off"
                 :label="GET_EDITED_ITEM.meta.fields[idx]"
-                v-model.trim="GET_EDITED_ITEM.item[key]"
+                v-model="GET_EDITED_ITEM.item.item[key]"
                 :items="['kg/cm²', 'KPa', 'bar', 'MPa']"
                 :rules="
                   idx === 0
@@ -32,7 +35,7 @@
                         GET_DEFAULT_ITEM.meta.default.fields[idx - 1].rule
                       ]
                 "
-                v-model.trim="GET_EDITED_ITEM.item[key]"
+                v-model="GET_EDITED_ITEM.item.item[key]"
                 v-if="key !== 'id' && key !== 'unit'"
                 :label="GET_EDITED_ITEM.meta.fields[idx]"
                 outlined
@@ -49,10 +52,10 @@
                 text
                 @click="
                   UPDATE_ITEM({
-                    item: GET_EDITED_ITEM.item,
-                    type: GET_EDITED_ITEM.meta.selector,
+                    item: GET_EDITED_ITEM.item.item,
+                    type: GET_EDITED_ITEM.item.meta.selector,
                   })
-                  dialog = false
+                  dialogUpdate = false
                 "
               >
                 Сохранить
@@ -177,7 +180,7 @@
                                 item: item,
                                 meta: category.meta,
                               })
-                              dialog = true
+                              dialogUpdate = true
                             "
                           >
                             <v-icon>
@@ -221,7 +224,7 @@ export default {
   },
   data() {
     return {
-      dialog: false,
+      dialogUpdate: false,
       dialogAdd: false,
       addValid: false,
       editValid: false,
@@ -230,9 +233,12 @@ export default {
   },
 
   watch: {
+    dialogUpdate() {
+      this.$refs.updateForm.validate()
+    },
     dialogAdd() {
       this.$refs.addForm.reset()
-      this.$refs.updateForm.reset()
+      this.$refs.addForm.validate()
     },
   },
 

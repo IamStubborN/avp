@@ -134,6 +134,36 @@ func (d Data) GetOperators(ctx context.Context) ([]domain.Operator, error) {
 	return operators, nil
 }
 
+func (d Data) GetOperatorByMark(ctx context.Context, mark string) (*domain.Operator, error) {
+	query := `select id, name, mark from operators where mark = ?`
+
+	var operator domain.Operator
+	if err := d.db.QueryRowContext(ctx, query, mark).Scan(&operator.ID, &operator.Name, &operator.Mark); err != nil {
+		if err == sql.ErrNoRows {
+			return nil, nil
+		}
+
+		return nil, err
+	}
+
+	return &operator, nil
+}
+
+func (d Data) GetOperatorByName(ctx context.Context, name string) (*domain.Operator, error) {
+	query := `select id, name, mark from operators where name = ?`
+
+	var operator domain.Operator
+	if err := d.db.QueryRowContext(ctx, query, name).Scan(&operator.ID, &operator.Name, &operator.Mark); err != nil {
+		if err == sql.ErrNoRows {
+			return nil, nil
+		}
+
+		return nil, err
+	}
+
+	return &operator, nil
+}
+
 func (d Data) GetReferences(ctx context.Context) ([]domain.Reference, error) {
 	query := `select id, number, name, "limit", unit, accuracy from "references"`
 

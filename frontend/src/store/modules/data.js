@@ -104,7 +104,7 @@ export default {
     },
 
     SET_EDITED_ITEM(state, item) {
-      state.editedItem = item
+      state.editedItem.item = item
     },
 
     LOAD_ALL_DATA(state, data) {
@@ -140,7 +140,7 @@ export default {
       ],
     },
     editedItem: {
-      valid: false,
+      valid: true,
       item: {
         id: 0,
       },
@@ -296,7 +296,7 @@ export default {
             {
               rule: "digits",
               label: "Номер клейма",
-              key: "number",
+              key: "mark",
               value: "",
             },
           ],

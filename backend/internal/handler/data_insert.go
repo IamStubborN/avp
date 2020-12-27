@@ -139,8 +139,60 @@ func (d Data) InsertOperators(c *gin.Context) {
 		return
 	}
 
+	operator, err := d.data.GetOperatorByName(c.Request.Context(), req.Name)
+	if err != nil {
+		err := errors.WithMessage(err, "handler.Data.InsertOperators: GetOperatorByName")
+		d.logger.Error(err)
+		c.JSON(http.StatusInternalServerError,
+			domain.NewError(
+				"Внутренняя ошибка: невозможно сохранить оператора",
+				err,
+			))
+		return
+	}
+
+	if operator != nil {
+		err := errors.WithMessage(
+			errors.Errorf("mark %v already exists", req.Mark),
+			"handler.Data.InsertOperators: InsertOperator",
+		)
+		d.logger.Error(err)
+		c.JSON(http.StatusBadRequest,
+			domain.NewError(
+				"Указанное имя оператора уже существует",
+				err,
+			))
+		return
+	}
+
+	operator, err = d.data.GetOperatorByMark(c.Request.Context(), req.Mark)
+	if err != nil {
+		err := errors.WithMessage(err, "handler.Data.InsertOperators: GetOperatorByMark")
+		d.logger.Error(err)
+		c.JSON(http.StatusInternalServerError,
+			domain.NewError(
+				"Внутренняя ошибка: невозможно сохранить оператора",
+				err,
+			))
+		return
+	}
+
+	if operator != nil {
+		err := errors.WithMessage(
+			errors.Errorf("name %v already exists", req.Name),
+			"handler.Data.InsertOperators: InsertOperator",
+		)
+		d.logger.Error(err)
+		c.JSON(http.StatusBadRequest,
+			domain.NewError(
+				"Указанный номер клейма уже существует",
+				err,
+			))
+		return
+	}
+
 	if err := d.data.InsertOperator(c, req); err != nil {
-		err := errors.WithMessage(err, "handler.Data.InsertOperators: UpdateOperator")
+		err := errors.WithMessage(err, "handler.Data.InsertOperators: InsertOperator")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
 			domain.NewError(
