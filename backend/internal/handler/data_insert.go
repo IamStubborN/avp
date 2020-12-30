@@ -15,7 +15,7 @@ func (d Data) InsertAccuracies(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.InsertAccuracies: Bind")
 		d.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не правильный формат запроса на сохранение класса точности",
 				err,
 			))
@@ -26,7 +26,7 @@ func (d Data) InsertAccuracies(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.InsertAccuracies: UpdateAccuracy")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: невозможно сохранить класс точности",
 				err,
 			))
@@ -38,7 +38,7 @@ func (d Data) InsertAccuracies(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.InsertAccuracies: GetAccuracies")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не удалось получить список классов точности",
 				err,
 			))
@@ -54,7 +54,7 @@ func (d Data) InsertDevices(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.InsertDevices: Bind")
 		d.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не правильный формат запроса на сохранение наименования прибора",
 				err,
 			))
@@ -65,7 +65,7 @@ func (d Data) InsertDevices(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.InsertDevices: UpdateDevice")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: невозможно сохранить наименование прибора",
 				err,
 			))
@@ -77,7 +77,7 @@ func (d Data) InsertDevices(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.InsertDevices: GetDevices")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не удалось получить список наименований приборов",
 				err,
 			))
@@ -93,7 +93,7 @@ func (d Data) InsertLimits(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.InsertLimits: Bind")
 		d.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не правильный формат запроса на сохранение предела измерений",
 				err,
 			))
@@ -104,7 +104,7 @@ func (d Data) InsertLimits(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.InsertLimits: UpdateLimit")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: невозможно сохранить предел измерений",
 				err,
 			))
@@ -116,7 +116,7 @@ func (d Data) InsertLimits(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.InsertLimits: GetLimits")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не удалось получить список пределов измерений",
 				err,
 			))
@@ -132,7 +132,7 @@ func (d Data) InsertOperators(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.InsertOperators: Bind")
 		d.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не правильный формат запроса на сохранение оператора",
 				err,
 			))
@@ -144,7 +144,7 @@ func (d Data) InsertOperators(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.InsertOperators: GetOperatorByName")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: невозможно сохранить оператора",
 				err,
 			))
@@ -158,7 +158,7 @@ func (d Data) InsertOperators(c *gin.Context) {
 		)
 		d.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Указанное имя оператора уже существует",
 				err,
 			))
@@ -170,7 +170,7 @@ func (d Data) InsertOperators(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.InsertOperators: GetOperatorByMark")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: невозможно сохранить оператора",
 				err,
 			))
@@ -184,7 +184,7 @@ func (d Data) InsertOperators(c *gin.Context) {
 		)
 		d.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Указанный номер клейма уже существует",
 				err,
 			))
@@ -195,7 +195,7 @@ func (d Data) InsertOperators(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.InsertOperators: InsertOperator")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: невозможно сохранить оператора",
 				err,
 			))
@@ -207,7 +207,7 @@ func (d Data) InsertOperators(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.InsertOperators: GetOperators")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не удалось получить список операторов",
 				err,
 			))
@@ -223,7 +223,7 @@ func (d Data) InsertOwners(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.InsertOwners: Bind")
 		d.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не правильный формат запроса на сохранение владельца",
 				err,
 			))
@@ -234,7 +234,7 @@ func (d Data) InsertOwners(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.InsertOwners: UpdateOwner")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: невозможно сохранить владельца",
 				err,
 			))
@@ -246,7 +246,7 @@ func (d Data) InsertOwners(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.InsertOwners: GetOwners")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не удалось получить список владельцев",
 				err,
 			))
@@ -262,7 +262,7 @@ func (d Data) InsertReference(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.UpdateReference: Bind")
 		d.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не правильный формат запроса на сохранение образцового прибора",
 				err,
 			))
@@ -273,7 +273,7 @@ func (d Data) InsertReference(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.UpdateReference: UpdateReference")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: невозможно сохранить образцовый прибор",
 				err,
 			))
@@ -285,7 +285,7 @@ func (d Data) InsertReference(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.UpdateReference: GetOwners")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не удалось получить список образцовых приборов",
 				err,
 			))

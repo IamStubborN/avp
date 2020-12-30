@@ -44,7 +44,7 @@ func (r Rongta) CheckConnection(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Rongta.CheckConnection: Bind")
 		r.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Не удалось подключиться к прибору",
 				err,
 			))
@@ -55,7 +55,7 @@ func (r Rongta) CheckConnection(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Rongta.CheckConnection: Validate")
 		r.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Не удалось подключиться к прибору",
 				err,
 			))
@@ -66,7 +66,7 @@ func (r Rongta) CheckConnection(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Rongta.CheckConnection")
 		r.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Не удалось подключиться к прибору",
 				err,
 			))
@@ -84,7 +84,7 @@ func (r Rongta) Print(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Rongta.Print: Bind")
 		r.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Не удалось подключиться к прибору",
 				err,
 			))
@@ -95,7 +95,7 @@ func (r Rongta) Print(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Rongta.Print: Validate")
 		r.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Не удалось подключиться к прибору",
 				err,
 			))
@@ -107,7 +107,7 @@ func (r Rongta) Print(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Rongta.Print: ByIDs")
 		r.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Не удалось найти протоколы",
 				err,
 			))
@@ -118,7 +118,7 @@ func (r Rongta) Print(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Rongta.Print: ByIDs")
 		r.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Не удалось найти протоколы",
 				err,
 			))
@@ -134,7 +134,7 @@ func (r Rongta) Print(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Rongta.CheckConnection")
 		r.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Не удалось подключиться к прибору",
 				err,
 			))
@@ -155,7 +155,7 @@ func (r Rongta) Disconnect(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Rongta.Disconnect: Disconnect")
 		r.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Нет соединения с прибором",
 				err,
 			))
@@ -166,13 +166,13 @@ func (r Rongta) Disconnect(c *gin.Context) {
 	c.Status(http.StatusOK)
 }
 
-func (r Rongta) safe() *domain.Error {
+func (r Rongta) safe() *domain.DeliveryError {
 	if !r.rongta.Connected() {
 		settings, err := r.settings.RestoreSettings(domain.TypeRongta)
 		if err != nil {
 			err := errors.WithMessage(err, "handler.Rongta.safe: RestoreSettings")
 			r.logger.Error(err)
-			return domain.NewError(
+			return domain.NewDeliveryError(
 				"Нет соединения с Rongta RP500",
 				err,
 			)
@@ -181,7 +181,7 @@ func (r Rongta) safe() *domain.Error {
 		if settings == nil {
 			err := errors.New("handler.SPMK.safe: empty settings")
 			r.logger.Error(err)
-			return domain.NewError(
+			return domain.NewDeliveryError(
 				"Нет соединения с Rongta RP500",
 				err,
 			)
@@ -190,7 +190,7 @@ func (r Rongta) safe() *domain.Error {
 		if err := r.rongta.CheckConnection(settings.Address, settings.Port, settings.BaudRate); err != nil {
 			err := errors.WithMessage(err, "handler.SPMK.safe: CheckConnection")
 			r.logger.Error(err)
-			return domain.NewError(
+			return domain.NewDeliveryError(
 				"Нет соединения с Rongta RP500",
 				err,
 			)

@@ -17,7 +17,7 @@ func (d Data) DeleteAccuracies(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.DeleteDevices: Bind")
 		d.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не правильный формат запроса на удаление класса точности",
 				err,
 			))
@@ -28,7 +28,7 @@ func (d Data) DeleteAccuracies(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.DeleteAccuracies: DeleteAccuracy")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: невозможно удалить класс точности",
 				err,
 			))
@@ -40,7 +40,7 @@ func (d Data) DeleteAccuracies(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.DeleteAccuracies: GetAccuracies")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не удалось получить список классов точности",
 				err,
 			))
@@ -57,7 +57,7 @@ func (d Data) DeleteDevices(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.DeleteDevices: Bind")
 		d.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не правильный формат запроса на удаление наименования прибора",
 				err,
 			))
@@ -68,7 +68,7 @@ func (d Data) DeleteDevices(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.DeleteDevices: DeleteDevice")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: невозможно удалить наименование прибора",
 				err,
 			))
@@ -80,7 +80,7 @@ func (d Data) DeleteDevices(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.DeleteDevices: GetDevices")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не удалось получить список наименований приборов",
 				err,
 			))
@@ -97,7 +97,7 @@ func (d Data) DeleteLimits(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.DeleteLimits: Bind")
 		d.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не правильный формат запроса на удаление предела измерений",
 				err,
 			))
@@ -108,7 +108,7 @@ func (d Data) DeleteLimits(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.DeleteLimits: DeleteLimit")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: невозможно удалить предел измерений",
 				err,
 			))
@@ -120,7 +120,7 @@ func (d Data) DeleteLimits(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.DeleteLimits: GetLimits")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не удалось получить список пределов измерений",
 				err,
 			))
@@ -137,7 +137,7 @@ func (d Data) DeleteOperators(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.DeleteOperators: Bind")
 		d.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не правильный формат запроса на удаление оператора",
 				err,
 			))
@@ -148,7 +148,7 @@ func (d Data) DeleteOperators(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.DeleteOperators: DeleteOperator")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: невозможно удалить оператора",
 				err,
 			))
@@ -160,7 +160,7 @@ func (d Data) DeleteOperators(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.DeleteOperators: GetOperators")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не удалось получить список операторов",
 				err,
 			))
@@ -177,7 +177,7 @@ func (d Data) DeleteOwners(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.DeleteOwners: Bind")
 		d.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не правильный формат запроса на удаление владельца",
 				err,
 			))
@@ -188,7 +188,7 @@ func (d Data) DeleteOwners(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.DeleteOwners: DeleteOwner")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: невозможно удалить владельца",
 				err,
 			))
@@ -200,7 +200,7 @@ func (d Data) DeleteOwners(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.DeleteOwners: GetOwners")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не удалось получить список владельцев",
 				err,
 			))
@@ -217,7 +217,7 @@ func (d Data) DeleteReference(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.DeleteReference: Bind")
 		d.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не правильный формат запроса на удаление образцового прибора",
 				err,
 			))
@@ -227,7 +227,7 @@ func (d Data) DeleteReference(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.DeleteReference: DeleteReference")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: невозможно удалить образцовый прибор",
 				err,
 			))
@@ -239,7 +239,7 @@ func (d Data) DeleteReference(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.DeleteReference: GetOwners")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не удалось получить список образцовых приборов",
 				err,
 			))

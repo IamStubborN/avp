@@ -15,7 +15,7 @@ func (d Data) SaveSPMKLatest(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.SaveSPMKLatest: Bind")
 		d.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Не правильный формат запроса на сохранение значений окружающей среды",
 				err,
 			))
@@ -26,7 +26,7 @@ func (d Data) SaveSPMKLatest(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.SaveSPMKLatest: Validate")
 		d.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Не удалось сохранить значения окружающей среды",
 				err,
 			))
@@ -37,7 +37,7 @@ func (d Data) SaveSPMKLatest(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.SaveSPMKLatest: SaveSPMKLatest")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: невозможно сохранить значения окружающей среды",
 				err,
 			))
@@ -53,7 +53,7 @@ func (d Data) GetSPMKLatest(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.SPMK.GetSPMKLatest: GetSPMKLatest")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Не удалось загрузить последние значения окружающей среды",
 				err,
 			))

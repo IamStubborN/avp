@@ -17,9 +17,14 @@ export default {
     return {
       list: [
         {
-          icon: "mdi-alpha-s-box",
-          name: "SPMK-700",
-          path: "/spmk",
+          icon: "mdi-gauge",
+          name: "Манометры",
+          path: "/manometers",
+        },
+        {
+          icon: "mdi-golf-tee",
+          name: "Сафиры",
+          path: "/sapphires",
         },
         {
           icon: "mdi-account-cog",

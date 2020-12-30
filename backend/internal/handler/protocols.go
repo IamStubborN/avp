@@ -46,7 +46,7 @@ func (h Protocols) Autocompletes(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Protocols.Autocompletes: Autocompletes")
 		h.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Не удалось получить данный для автоподстановки",
 				err,
 			))
@@ -67,7 +67,7 @@ func (h Protocols) Counts(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Protocols.Counts: Counts")
 		h.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Не удалось получить количество протоколов",
 				err,
 			))
@@ -88,7 +88,7 @@ func (h Protocols) Save(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Protocols.SaveSPMK: Bind")
 		h.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Не правильный формат запроса на сохранение протоколов калибровки",
 				err,
 			))
@@ -99,7 +99,7 @@ func (h Protocols) Save(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Protocols.SaveSPMK: validate")
 		h.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Не правильный формат запроса на сохранение протоколов калибровки",
 				err,
 			))
@@ -111,7 +111,7 @@ func (h Protocols) Save(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Protocols.SaveSPMK: GetOperators")
 		h.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Невозможно получить список операторов",
 				err,
 			))
@@ -125,7 +125,7 @@ func (h Protocols) Save(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Protocols.SaveSPMK: SaveSPMK")
 		h.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Не удалось сохранить протоколы калибровки",
 				err,
 			))
@@ -141,7 +141,7 @@ func (h Protocols) GetAll(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Protocols.GetAll: Bind")
 		h.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Не правильный формат запроса на получение протоколов",
 				err,
 			))
@@ -152,7 +152,7 @@ func (h Protocols) GetAll(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Protocols.GetAll: validate")
 		h.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Не правильный формат запроса на получение протоколов",
 				err,
 			))
@@ -164,7 +164,7 @@ func (h Protocols) GetAll(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Protocols.GetAll: validate")
 		h.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Не удалось получить протоколы",
 				err,
 			))
@@ -190,7 +190,7 @@ func (h Protocols) ExcelFull(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Protocols.ExcelFull: Param")
 		h.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Не правильный формат запроса на формирование протокола в Excel",
 				err,
 			))
@@ -202,7 +202,7 @@ func (h Protocols) ExcelFull(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Protocols.ExcelFull: validate")
 		h.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Не правильный формат запроса на формирование протокола в Excel",
 				err,
 			))
@@ -213,7 +213,7 @@ func (h Protocols) ExcelFull(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Protocols.ExcelFull: FullProtocol")
 		h.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Не удалось сформировать протокол",
 				err,
 			))
@@ -230,7 +230,7 @@ func (h Protocols) Find(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Protocols.Find: validate")
 		h.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Не правильный формат запроса на получение протоколов",
 				err,
 			))
@@ -242,7 +242,7 @@ func (h Protocols) Find(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Protocols.Find: validate")
 		h.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Не правильный формат запроса на получение данных протокола",
 				err,
 			))

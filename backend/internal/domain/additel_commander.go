@@ -1,0 +1,329 @@
+package domain
+
+import (
+	"fmt"
+	"strconv"
+	"strings"
+
+	"github.com/pkg/errors"
+	"github.com/sirupsen/logrus"
+)
+
+const (
+	GetCurrentPressure = iota + 1
+	GetInternalPressure
+	GetExternalPressure
+	GetPlusPressure
+	GetMinusPressure
+	GetAtmospherePressure
+)
+
+const (
+	CheckProduct = "*idn?"           // '822190C0003',MPC-HOST 1.1.4.1
+	CheckVersion = "system:version?" // 1999.0
+	CheckError   = "system:error?"   // 0,"No error"; -110,"Command header error;sense
+
+	Clear = "*cls" // EOF
+
+	GetUpperLimit = "calculate:limit:upper?" // 1,KGF
+	SetUpperLimit = "calculate:limit:upper " // EOF; value [1...n]
+
+	GetLowerLimit = "calculate:limit:lower?" // 0,KGF
+	SetLowerLimit = "calculate:limit:lower " // EOF; value [1...n]
+
+	GetReferenceUpperLimit = "sense:range:upper?" // 20.39432,KGF
+	GetReferenceLowerLimit = "sense:range:lower?" // 0,KGF
+
+	GetDigits = "sense:digit?"  // 5
+	SetDigits = "sense:digit 5" // EOF; value [4...6, minimum, maximum]
+
+	// 1 - current pressure; 								0.001784242,KGF
+	// 2 - internal current pressure ? probably like 1		0.002130162,KGF
+	// 3 - external current pressure ? probably like 1		0.001846238,KGF
+	// 4 - plus pressure from in							1.385815,KGF
+	// 5 - minus pressure from in							0.006697106,KGF
+	// 6 - atmosphere pressure (in HPA)						990.6201,HPA
+	GetMeasurePressure = "measure:pressure%s?"
+
+	GetOutputStable = "output:stable?" // pressure is stable or not; [0, 1]
+
+	GetPressurePoint = "pressure?" // current pressure point
+	SetPressurePoint = "pressure " // EOF; value [1...n]
+
+	GetPressureSpeed = "pressure:slew?" // 10.19716,KGF
+	SetPressureSpeed = "pressure:slew " // EOF; value 0.120 KGF - 10.19716 KGF
+
+	GetPressureMode = "sense:mode?" // GAUGE
+	SetPressureMode = "mode: "      // EOF; value [absolute, gauge]
+
+	GetTurnLimit = "calculate:limit:state?"
+	SetTurnLimit = "calculate:limit:state " // EOF; value [on, off]
+
+	GetUnit = "unit?" // KGF
+	SetUnit = "unit " // EOF; value [unit_id]
+)
+
+type (
+	AdditelUnit string
+
+	AdditelCommander struct {
+		logger *logrus.Entry
+	}
+
+	AdditelStable struct {
+		IsStable bool
+	}
+
+	AdditelError struct {
+		Code    string
+		Message string
+	}
+
+	AdditelProduct struct {
+		Number string
+		Host   string
+	}
+
+	AdditelPressure struct {
+		Value float64
+		Unit  AdditelUnit
+	}
+)
+
+func NewAdditelCommander(logger *logrus.Logger) *AdditelCommander {
+	return &AdditelCommander{logger: logger.WithFields(logrus.Fields{"component": "spmk_additel"})}
+}
+
+func (ac AdditelCommander) CheckProductRequest() []byte {
+	return []byte(CheckProduct)
+}
+
+func (ac AdditelCommander) CheckProductResponse(response []byte) (*AdditelProduct, error) {
+	var product AdditelProduct
+
+	split := strings.Split(string(response), ",")
+
+	if len(split) != 2 {
+		return nil, errors.New("empty response CheckProductResponse")
+	}
+
+	product.Number, product.Host = split[0], split[1]
+
+	return &product, nil
+}
+
+func (ac AdditelCommander) CheckErrorRequest() []byte {
+	return []byte(CheckError)
+}
+
+func (ac AdditelCommander) CheckErrorResponse(response []byte) (*AdditelError, error) {
+	var err AdditelError
+
+	split := strings.Split(string(response), ",")
+
+	if len(split) != 2 {
+		return nil, errors.New("invalid response for CheckErrorResponse")
+	}
+
+	err.Code, err.Message = split[0], split[1]
+
+	return &err, nil
+}
+
+func (ac AdditelCommander) GetReferenceUpperLimitRequest() []byte {
+	return []byte(GetReferenceUpperLimit)
+}
+
+func (ac AdditelCommander) GetReferenceUpperLimitResponse(response []byte) (*AdditelPressure, error) {
+	var resp AdditelPressure
+	var err error
+
+	split := strings.Split(string(response), ",")
+
+	if len(split) != 2 {
+		return nil, errors.New("invalid response for GetReferenceUpperLimitResponse")
+	}
+
+	resp.Value, err = strconv.ParseFloat(split[0], 64)
+	if err != nil {
+		return nil, errors.WithMessage(err, "invalid response for GetReferenceUpperLimitResponse")
+	}
+
+	// TODO: Check units
+	resp.Unit = AdditelUnit(split[1])
+
+	return &resp, nil
+}
+
+func (ac AdditelCommander) GetReferenceLowerLimitRequest() []byte {
+	return []byte(GetReferenceLowerLimit)
+}
+
+func (ac AdditelCommander) GetReferenceLowerLimitResponse(response []byte) (*AdditelPressure, error) {
+	var resp AdditelPressure
+	var err error
+
+	split := strings.Split(string(response), ",")
+
+	if len(split) != 2 {
+		return nil, errors.New("invalid response for GetReferenceLowerLimitResponse")
+	}
+
+	resp.Value, err = strconv.ParseFloat(split[0], 64)
+	if err != nil {
+		return nil, errors.WithMessage(err, "invalid response for GetReferenceLowerLimitResponse")
+	}
+
+	// TODO: Check units
+	resp.Unit = AdditelUnit(split[1])
+
+	return &resp, nil
+}
+
+func (ac AdditelCommander) GetUpperLimitRequest() []byte {
+	return []byte(GetUpperLimit)
+}
+
+func (ac AdditelCommander) GetUpperLimitResponse(response []byte) (*AdditelPressure, error) {
+	var resp AdditelPressure
+	var err error
+
+	split := strings.Split(string(response), ",")
+
+	if len(split) != 2 {
+		return nil, errors.New("invalid response for GetUpperLimitResponse")
+	}
+
+	resp.Value, err = strconv.ParseFloat(split[0], 64)
+	if err != nil {
+		return nil, errors.WithMessage(err, "invalid response for GetUpperLimitResponse")
+	}
+
+	// TODO: Check units
+	resp.Unit = AdditelUnit(split[1])
+
+	return &resp, nil
+}
+
+func (ac AdditelCommander) GetLowerLimitRequest() []byte {
+	return []byte(GetLowerLimit)
+}
+
+func (ac AdditelCommander) GetLowerLimitResponse(response []byte) (*AdditelPressure, error) {
+	var resp AdditelPressure
+	var err error
+
+	split := strings.Split(string(response), ",")
+
+	if len(split) != 2 {
+		return nil, errors.New("invalid response for GetUpperLimitResponse")
+	}
+
+	resp.Value, err = strconv.ParseFloat(split[0], 64)
+	if err != nil {
+		return nil, errors.WithMessage(err, "invalid response for GetUpperLimitResponse")
+	}
+
+	// TODO: Check units
+	resp.Unit = AdditelUnit(split[1])
+
+	return &resp, nil
+}
+
+func (ac AdditelCommander) SetUpperLimit(value float64) []byte {
+	return []byte(SetUpperLimit + strconv.FormatFloat(value, 'f', 5, 64))
+}
+
+func (ac AdditelCommander) SetLowerLimit(value float64) []byte {
+	return []byte(SetLowerLimit + strconv.FormatFloat(value, 'f', 5, 64))
+}
+
+func (ac AdditelCommander) GetPressureRequest(value int64) []byte {
+	return []byte(fmt.Sprintf(GetMeasurePressure, strconv.FormatInt(value, 64)))
+}
+
+func (ac AdditelCommander) GetPressureResponse(response []byte) (*AdditelPressure, error) {
+	var resp AdditelPressure
+	var err error
+
+	split := strings.Split(string(response), ",")
+
+	if len(split) != 2 {
+		return nil, errors.New("invalid response for GetPressureResponse")
+	}
+
+	resp.Value, err = strconv.ParseFloat(split[0], 64)
+	if err != nil {
+		return nil, errors.WithMessage(err, "invalid response for GetPressureResponse")
+	}
+
+	// TODO: Check units
+	resp.Unit = AdditelUnit(split[1])
+
+	return &resp, nil
+}
+
+func (ac AdditelCommander) GetPressureStableRequest() []byte {
+	return []byte(GetOutputStable)
+}
+
+func (ac AdditelCommander) GetPressureStableResponse(response []byte) (*AdditelStable, error) {
+	isStable, err := strconv.ParseBool(string(response))
+	if err != nil {
+		return nil, errors.WithMessage(err, "invalid response for GetPressureStableResponse")
+	}
+
+	return &AdditelStable{IsStable: isStable}, err
+}
+
+func (ac AdditelCommander) GetPressurePointRequest() []byte {
+	return []byte(GetPressurePoint)
+}
+
+func (ac AdditelCommander) GetPressurePointResponse(response []byte) (*AdditelPressure, error) {
+	var resp AdditelPressure
+	var err error
+
+	split := strings.Split(string(response), ",")
+
+	if len(split) != 2 {
+		return nil, errors.New("invalid response for GetPressurePointResponse")
+	}
+
+	resp.Value, err = strconv.ParseFloat(split[0], 64)
+	if err != nil {
+		return nil, errors.WithMessage(err, "invalid response for GetPressurePointResponse")
+	}
+
+	// TODO: Check units
+	resp.Unit = AdditelUnit(split[1])
+
+	return &resp, nil
+}
+
+func (ac AdditelCommander) SetPressurePoint(value float64) []byte {
+	return []byte(SetPressurePoint + strconv.FormatFloat(value, 'f', 5, 64))
+}
+
+func (ac AdditelCommander) SetUnit(value int) []byte {
+	return []byte(SetUnit + strconv.FormatInt(int64(value), 64))
+}
+
+func (ac AdditelCommander) GetUnitRequest() []byte {
+	return []byte(GetUnit)
+}
+
+func (ac AdditelCommander) GetUnitResponse(response []byte) (AdditelUnit, error) {
+	u := AdditelUnit(response)
+
+	if err := u.Validate(); err != nil {
+		return "", err
+	}
+
+	return u, nil
+}
+
+func (u AdditelUnit) Validate() error {
+	// TODO: Check units
+	return nil
+}

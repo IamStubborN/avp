@@ -89,9 +89,9 @@ func main() {
 		}()
 	}
 
-	if err := opener.Browser(cfg.Web.Address); err != nil {
-		l.Fatalf("failed to open browser: %v", err)
-	}
+	// if err := opener.Browser(cfg.Web.Address); err != nil {
+	// 	l.Fatalf("failed to open browser: %v", err)
+	// }
 
 	wg.Wait()
 }
@@ -105,7 +105,7 @@ func bindDependencies(
 ) *internal.API {
 	db := openDB(cfg.Database, migrations, logger)
 
-	spmkRepository := repository.NewSPMKRepository(cfg.SPMK, domain.NewCommander(logger), logger)
+	spmkRepository := repository.NewSPMKRepository(cfg.SPMK, domain.NewSPMKCommander(logger), logger)
 	settingsRepository := repository.NewSettingsRepository(db)
 	dataRepository := repository.NewDataRepository(db)
 	protocolsRepository := repository.NewProtocolsRepository(db)

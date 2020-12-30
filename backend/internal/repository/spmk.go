@@ -18,13 +18,13 @@ type (
 	SPMK struct {
 		mutex     sync.Mutex
 		timeout   time.Duration
-		commander *domain.Commander
+		commander *domain.SPMKCommander
 		conn      io.ReadWriteCloser
 		logger    *logrus.Entry
 	}
 )
 
-func NewSPMKRepository(cfg config.SPMKConfig, commander *domain.Commander, logger *logrus.Logger) *SPMK {
+func NewSPMKRepository(cfg config.SPMKConfig, commander *domain.SPMKCommander, logger *logrus.Logger) *SPMK {
 	return &SPMK{
 		mutex:     sync.Mutex{},
 		timeout:   cfg.Timeout,

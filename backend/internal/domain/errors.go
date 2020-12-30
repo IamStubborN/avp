@@ -1,14 +1,14 @@
 package domain
 
 type (
-	Error struct {
+	DeliveryError struct {
 		Message string `json:"message"`
 		Err     string `json:"err"`
 	}
 )
 
-func NewError(message string, err error) *Error {
-	return &Error{
+func NewDeliveryError(message string, err error) *DeliveryError {
+	return &DeliveryError{
 		Message: message,
 		Err:     err.Error(),
 	}

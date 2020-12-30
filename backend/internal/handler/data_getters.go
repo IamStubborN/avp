@@ -34,7 +34,7 @@ func (d Data) GetAll(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.GetAll")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не загрузить классы точности",
 				err,
 			))
@@ -46,7 +46,7 @@ func (d Data) GetAll(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.GetAll")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не загрузить пределы измерений",
 				err,
 			))
@@ -58,7 +58,7 @@ func (d Data) GetAll(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.GetAll")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не загрузить владельцев",
 				err,
 			))
@@ -70,7 +70,7 @@ func (d Data) GetAll(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.GetAll")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не загрузить операторов",
 				err,
 			))
@@ -82,7 +82,7 @@ func (d Data) GetAll(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.GetAll")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не загрузить образовые приборы",
 				err,
 			))
@@ -94,7 +94,7 @@ func (d Data) GetAll(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Data.GetAll")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не загрузить наименования приборов",
 				err,
 			))

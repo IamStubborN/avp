@@ -44,8 +44,11 @@
           В текущем месяце нету СИТ с просроченной поверкой.
         </h2>
         <v-col class="justify-space-around mt-md-15 align-end">
-          <v-btn bottom class="green col-xs-12 ma-3" x-large to="/spmk"
-            >Старт с SPMK-700</v-btn
+          <v-btn bottom class="green col-xs-12 ma-3" x-large to="/manometers"
+            >Манометры</v-btn
+          >
+          <v-btn bottom class="green col-xs-12 ma-3" x-large to="/sapphires"
+            >Сафиры</v-btn
           >
           <v-btn bottom class="primary col-xs-12 ml-3" x-large to="/settings"
             >Настройки</v-btn

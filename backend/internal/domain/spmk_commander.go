@@ -22,10 +22,17 @@ const (
 	kgcm2 unit = iota + 2
 )
 
+var (
+	confirmCommand    = []byte{0x10, 0x01}
+	pressureCommand   = []byte{0x30, 0x60}
+	setZeroCommand    = []byte{0x20, 0x0C}
+	changeUnitCommand = []byte{0x20, 0x06}
+)
+
 type (
 	unit uint8
 
-	Commander struct {
+	SPMKCommander struct {
 		address byte
 		logger  *logrus.Entry
 	}
@@ -88,34 +95,27 @@ func (u unit) String() string {
 	return ""
 }
 
-func NewCommander(logger *logrus.Logger) *Commander {
-	return &Commander{logger: logger.WithFields(logrus.Fields{"component": "commander"})}
+func NewSPMKCommander(logger *logrus.Logger) *SPMKCommander {
+	return &SPMKCommander{logger: logger.WithFields(logrus.Fields{"component": "spmk_commander"})}
 }
 
-var (
-	confirmCommand    = []byte{0x10, 0x01}
-	pressureCommand   = []byte{0x30, 0x60}
-	setZeroCommand    = []byte{0x20, 0x0C}
-	changeUnitCommand = []byte{0x20, 0x06}
-)
-
-func (c Commander) ConfirmRequest() []byte {
+func (c SPMKCommander) ConfirmRequest() []byte {
 	return c.CreateRequest(c.address, 0x03, confirmCommand, 0x01)
 }
 
-func (c Commander) PressureRequest() []byte {
+func (c SPMKCommander) PressureRequest() []byte {
 	return c.CreateRequest(c.address, 0x03, pressureCommand, 0x01)
 }
 
-func (c Commander) SetZeroRequest() []byte {
+func (c SPMKCommander) SetZeroRequest() []byte {
 	return c.CreateRequest(c.address, 0x03, setZeroCommand, 0x00)
 }
 
-func (c Commander) ChangeUnitRequest(unit string) []byte {
+func (c SPMKCommander) ChangeUnitRequest(unit string) []byte {
 	return c.CreateRequest(c.address, 0x04, changeUnitCommand, 0x00, byte(toByte(unit)))
 }
 
-func (c Commander) ChangeUnitResponse(data []byte) error {
+func (c SPMKCommander) ChangeUnitResponse(data []byte) error {
 	var resp confirmResponse
 	if err := binary.Read(bytes.NewBuffer(data), binary.BigEndian, &resp); err != nil {
 		return errors.WithMessage(err, "can't binary read to struct")
@@ -130,7 +130,7 @@ func (c Commander) ChangeUnitResponse(data []byte) error {
 	return nil
 }
 
-func (c Commander) ConfirmResponse(data []byte) error {
+func (c SPMKCommander) ConfirmResponse(data []byte) error {
 	var resp confirmResponse
 	if err := binary.Read(bytes.NewBuffer(data), binary.BigEndian, &resp); err != nil {
 		return errors.WithMessage(err, "can't binary read to struct")
@@ -145,7 +145,7 @@ func (c Commander) ConfirmResponse(data []byte) error {
 	return nil
 }
 
-func (c Commander) SetZeroResponse(data []byte) error {
+func (c SPMKCommander) SetZeroResponse(data []byte) error {
 	var resp confirmResponse
 	if err := binary.Read(bytes.NewBuffer(data), binary.BigEndian, &resp); err != nil {
 		return errors.WithMessage(err, "can't binary read to struct")
@@ -160,7 +160,7 @@ func (c Commander) SetZeroResponse(data []byte) error {
 	return nil
 }
 
-func (c Commander) PressureResponse(data []byte) (*PressureResult, error) {
+func (c SPMKCommander) PressureResponse(data []byte) (*PressureResult, error) {
 	var resp pressureResponse
 	if err := binary.Read(bytes.NewBuffer(data), binary.BigEndian, &resp); err != nil {
 		return nil, errors.WithMessage(err, "can't binary read to struct")
@@ -181,7 +181,7 @@ func (c Commander) PressureResponse(data []byte) (*PressureResult, error) {
 	}, nil
 }
 
-func (c Commander) CreateRequest(address, length byte, command []byte, typ ...byte) []byte {
+func (c SPMKCommander) CreateRequest(address, length byte, command []byte, typ ...byte) []byte {
 	result := []byte{0x55, 0x55}
 
 	args := []byte{address, length}
@@ -200,7 +200,7 @@ func (c Commander) CreateRequest(address, length byte, command []byte, typ ...by
 	return result
 }
 
-func (c *Commander) SetAddress(address byte) {
+func (c *SPMKCommander) SetAddress(address byte) {
 	c.address = address
 }
 

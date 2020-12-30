@@ -16,8 +16,14 @@ const routes = [
   },
 
   {
-    path: "/spmk",
-    name: "SPMK",
+    path: "/manometers",
+    name: "Manometers",
+    component: SPMK,
+  },
+
+  {
+    path: "/sapphires",
+    name: "Sapphires",
     component: SPMK,
   },
 

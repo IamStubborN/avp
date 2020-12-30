@@ -35,7 +35,7 @@ func (s Settings) AvailablePorts(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Settings.AvailablePorts: GetAvailablePorts")
 		s.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не удалось найти порты",
 				err,
 			))
@@ -55,7 +55,7 @@ func (s Settings) Load(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Settings.RestoreSettings")
 		s.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не удалось загрузить данные настроек",
 				err,
 			))
@@ -77,7 +77,7 @@ func (s Settings) Save(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Settings.Save: Bind")
 		s.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не правильный формат запроса на сохранение настроек",
 				err,
 			))
@@ -90,7 +90,7 @@ func (s Settings) Save(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Settings.Save: Validate")
 		s.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: не валидные данные для сохранения настроек "+domain.ParseType(req.Type),
 				err,
 			))
@@ -107,7 +107,7 @@ func (s Settings) Save(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.Settings.Save: SaveSettings")
 		s.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Внутренняя ошибка: невозможно сохранить настройки",
 				err,
 			))

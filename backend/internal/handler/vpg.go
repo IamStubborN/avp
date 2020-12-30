@@ -36,7 +36,7 @@ func (s VPG) CheckConnection(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.VPG.CheckConnection: Bind")
 		s.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Не удалось подключиться к прибору",
 				err,
 			))
@@ -47,7 +47,7 @@ func (s VPG) CheckConnection(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.VPG.CheckConnection: Validate")
 		s.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Не удалось подключиться к прибору",
 				err,
 			))
@@ -58,7 +58,7 @@ func (s VPG) CheckConnection(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.VPG.CheckConnection")
 		s.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Не удалось подключиться к прибору",
 				err,
 			))
@@ -80,7 +80,7 @@ func (s VPG) Disconnect(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.VPG.Disconnect: Disconnect")
 		s.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError(
+			domain.NewDeliveryError(
 				"Нет соединения с прибором",
 				err,
 			))
@@ -102,7 +102,7 @@ func (s VPG) GetParameters(c *gin.Context) {
 		err := errors.WithMessage(err, "handler.VPG.GetPressure: GetPressure")
 		s.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
-			domain.NewError("Нет соединения с ВПЖ-117", err))
+			domain.NewDeliveryError("Нет соединения с ВПЖ-117", err))
 		return
 	}
 
@@ -111,13 +111,13 @@ func (s VPG) GetParameters(c *gin.Context) {
 	c.JSON(http.StatusOK, parameters)
 }
 
-func (s VPG) safe() *domain.Error {
+func (s VPG) safe() *domain.DeliveryError {
 	if !s.VPGRepo.Connected() {
 		settings, err := s.settingsRepo.RestoreSettings(domain.TypeVPG117)
 		if err != nil {
 			err := errors.WithMessage(err, "handler.VPG.safe: RestoreSettings")
 			s.logger.Error(err)
-			return domain.NewError(
+			return domain.NewDeliveryError(
 				"Нет соединения с ВПЖ-117",
 				err,
 			)
@@ -126,7 +126,7 @@ func (s VPG) safe() *domain.Error {
 		if settings == nil {
 			err := errors.New("handler.VPG.safe: empty settings")
 			s.logger.Error(err)
-			return domain.NewError(
+			return domain.NewDeliveryError(
 				"Нет соединения с ВПЖ-117",
 				err,
 			)
@@ -135,7 +135,7 @@ func (s VPG) safe() *domain.Error {
 		if err := s.VPGRepo.CheckConnection(settings.Address, settings.Port, settings.BaudRate); err != nil {
 			err := errors.WithMessage(err, "handler.VPG.safe: CheckConnection")
 			s.logger.Error(err)
-			return domain.NewError(
+			return domain.NewDeliveryError(
 				"Нет соединения с ВПЖ-117",
 				err,
 			)
