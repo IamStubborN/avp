@@ -26,6 +26,7 @@ type (
 		Temperature string       `json:"temperature" validation:"required"`
 		Reference   string       `json:"reference" validation:"required"`
 		Date        time.Time    `json:"date" validation:"required"`
+		Type        string       `json:"type" validation:"required"`
 		Devices     []DeviceInfo `json:"devices" validation:"required"`
 	}
 

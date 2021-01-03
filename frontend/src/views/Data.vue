@@ -14,14 +14,29 @@
               <v-select
                 v-if="key === 'unit'"
                 autocomplete="off"
-                :label="GET_EDITED_ITEM.meta.fields[idx]"
+                :label="GET_EDITED_ITEM.item.meta.fields[idx]"
                 v-model="GET_EDITED_ITEM.item.item[key]"
-                :items="['kg/cm²', 'KPa', 'bar', 'MPa']"
+                :items="['kg/cm²', 'KPa', 'bar', 'MPa', 'mA']"
                 :rules="
                   idx === 0
                     ? null
                     : GET_RULES[
-                        GET_DEFAULT_ITEM.meta.default.fields[idx - 1].rule
+                        GET_EDITED_ITEM.item.meta.default.fields[idx - 1].rule
+                      ]
+                "
+                outlined
+              ></v-select>
+              <v-select
+                v-if="key === 'type'"
+                autocomplete="off"
+                :label="GET_EDITED_ITEM.item.meta.fields[idx]"
+                v-model="GET_EDITED_ITEM.item.item[key]"
+                :items="['Манометр', 'Сафир']"
+                :rules="
+                  idx === 0
+                    ? null
+                    : GET_RULES[
+                        GET_EDITED_ITEM.item.meta.default.fields[idx - 1].rule
                       ]
                 "
                 outlined
@@ -32,12 +47,12 @@
                   idx === 0
                     ? null
                     : GET_RULES[
-                        GET_DEFAULT_ITEM.meta.default.fields[idx - 1].rule
+                        GET_EDITED_ITEM.item.meta.default.fields[idx - 1].rule
                       ]
                 "
                 v-model="GET_EDITED_ITEM.item.item[key]"
-                v-if="key !== 'id' && key !== 'unit'"
-                :label="GET_EDITED_ITEM.meta.fields[idx]"
+                v-if="key !== 'id' && key !== 'unit' && key !== 'type'"
+                :label="GET_EDITED_ITEM.item.meta.fields[idx]"
                 outlined
               >
               </v-text-field>
@@ -71,7 +86,6 @@
               Добавить
             </v-card-title>
             <v-col
-              class="mt-5"
               v-for="(obj, idx) in GET_DEFAULT_ITEM.meta.default.fields"
               :key="idx"
             >
@@ -80,7 +94,16 @@
                 :label="obj.label"
                 autocomplete="off"
                 v-model.trim.lazy="obj.value"
-                :items="['kg/cm²', 'KPa', 'bar', 'MPa']"
+                :items="['kg/cm²', 'KPa', 'bar', 'MPa', 'mA']"
+                :rules="GET_RULES[obj.rule]"
+                outlined
+              ></v-select>
+              <v-select
+                v-else-if="obj.key === 'type'"
+                autocomplete="off"
+                :label="obj.label"
+                v-model.trim.lazy="obj.value"
+                :items="['Манометр', 'Сафир']"
                 :rules="GET_RULES[obj.rule]"
                 outlined
               ></v-select>
@@ -94,7 +117,6 @@
               >
               </v-text-field>
             </v-col>
-
             <v-divider></v-divider>
             <v-card-actions>
               <v-spacer></v-spacer>

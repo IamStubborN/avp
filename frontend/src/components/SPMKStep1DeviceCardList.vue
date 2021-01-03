@@ -3,7 +3,7 @@
     <v-card elevation="7" class="pa-2">
       <v-tabs :value="GET_CURRENT_TAB" background-color="white" light>
         <v-tab
-          v-for="item in devices"
+          v-for="item in GET_DEVICE_LIST"
           @click="SET_CURRENT_TAB(item.id)"
           :key="item.id"
         >
@@ -13,7 +13,7 @@
 
       <v-tabs-items :value="GET_CURRENT_TAB">
         <SPMKStep1DeviceCard
-          v-for="item in devices"
+          v-for="item in GET_DEVICE_LIST"
           :item="item"
           :key="item.id"
         />
@@ -30,13 +30,8 @@ export default {
   mounted() {
     this.SET_CURRENT_TAB(0)
   },
-
-  props: {
-    devices: Array,
-  },
-
   computed: {
-    ...mapGetters(["GET_DEVICE_COUNT", "GET_CURRENT_TAB"]),
+    ...mapGetters(["GET_DEVICE_COUNT", "GET_DEVICE_LIST", "GET_CURRENT_TAB"]),
   },
 
   methods: {

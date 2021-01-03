@@ -1,5 +1,10 @@
 package domain
 
+const (
+	DeviceTypeManometer = "manometer"
+	DeviceTypeSapphire  = "sapphire"
+)
+
 type (
 	Accuracy struct {
 		ID   int    `json:"id,omitempty"`
@@ -25,12 +30,14 @@ type (
 	Device struct {
 		ID   int    `json:"id,omitempty"`
 		Name string `json:"name"`
+		Type string `json:"type"`
 	}
 
 	Reference struct {
 		ID       int    `json:"id,omitempty"`
 		Number   string `json:"number"`
 		Name     string `json:"name"`
+		Type     string `json:"type"`
 		Limit    string `json:"limit"`
 		Unit     string `json:"unit"`
 		Accuracy string `json:"accuracy"`
@@ -39,6 +46,7 @@ type (
 	LatestSMPKData struct {
 		ReferenceNumber string `json:"reference_number" validate:"required"`
 		ReferenceLimit  string `json:"reference_limit" validate:"required"`
+		ReferenceUnit   string `json:"reference_unit" validate:"required"`
 		Operator        string `json:"operator" validate:"required"`
 		Temperature     string `json:"temperature" validate:"required"`
 		Pressure        string `json:"pressure" validate:"required"`

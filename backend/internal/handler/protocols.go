@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"fmt"
 	"net/http"
 	"strconv"
 
@@ -41,7 +40,7 @@ func NewProtocolsHandler(
 }
 
 func (h Protocols) Autocompletes(c *gin.Context) {
-	results, err := h.protocols.Autocompletes(c)
+	manometers, err := h.protocols.Autocompletes(c, domain.DeviceTypeManometer)
 	if err != nil {
 		err := errors.WithMessage(err, "handler.Protocols.Autocompletes: Autocompletes")
 		h.logger.Error(err)
@@ -53,12 +52,27 @@ func (h Protocols) Autocompletes(c *gin.Context) {
 		return
 	}
 
-	if len(results) == 0 {
+	sapphires, err := h.protocols.Autocompletes(c, domain.DeviceTypeSapphire)
+	if err != nil {
+		err := errors.WithMessage(err, "handler.Protocols.Autocompletes: Autocompletes")
+		h.logger.Error(err)
+		c.JSON(http.StatusInternalServerError,
+			domain.NewDeliveryError(
+				"Не удалось получить данный для автоподстановки",
+				err,
+			))
+		return
+	}
+
+	if len(manometers) == 0 && len(sapphires) == 0 {
 		c.Status(http.StatusNoContent)
 		return
 	}
 
-	c.JSON(http.StatusOK, results)
+	c.JSON(http.StatusOK, gin.H{
+		domain.DeviceTypeSapphire:  sapphires,
+		domain.DeviceTypeManometer: manometers,
+	})
 }
 
 func (h Protocols) Counts(c *gin.Context) {
@@ -224,8 +238,7 @@ func (h Protocols) ExcelFull(c *gin.Context) {
 }
 
 func (h Protocols) Find(c *gin.Context) {
-	req := byNumberRequest{Number: c.Param("number")}
-	fmt.Println(req)
+	req := byNumberRequest{Number: c.Param("number"), Type: c.Query("type")}
 	if err := h.validator.Struct(req); err != nil {
 		err := errors.WithMessage(err, "handler.Protocols.Find: validate")
 		h.logger.Error(err)
@@ -237,7 +250,7 @@ func (h Protocols) Find(c *gin.Context) {
 		return
 	}
 
-	protocol, err := h.protocols.ByNumber(c, req.Number)
+	protocol, err := h.protocols.ByNumberAndType(c, req.Number, req.Type)
 	if err != nil {
 		err := errors.WithMessage(err, "handler.Protocols.Find: validate")
 		h.logger.Error(err)

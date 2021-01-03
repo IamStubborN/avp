@@ -76,6 +76,7 @@ export default {
         temperature: parameters.temperature,
         date: parameters.currentDate,
         reference: `SPMK-700: ${calibrationData.spmkNumber}`,
+        type: "manometer",
         devices,
       }
 
@@ -94,12 +95,12 @@ export default {
         })
     },
 
-    async LOAD_LATEST_PROTOCOL_BY_NUMBER({ commit, getters }, number) {
-      if (number === "") {
+    async LOAD_LATEST_PROTOCOL_BY_NUMBER({ commit, getters }, data) {
+      if (data.number === "" || data.type === "") {
         return
       }
       await axios
-        .get(`${BASE_URL}/protocols/find/${number}`)
+        .get(`${BASE_URL}/protocols/find/${data.number}?type=${data.type}`)
         .then(response => {
           if (response.status === 204) {
             return
@@ -164,7 +165,6 @@ export default {
     },
 
     LOAD_LATEST_PROTOCOL_BY_NUMBER(state, data) {
-      console.log(data)
       state.deviceList = state.deviceList.map(item => {
         if (item.number === data.number) {
           item.name = data.name

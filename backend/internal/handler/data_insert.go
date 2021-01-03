@@ -61,6 +61,8 @@ func (d Data) InsertDevices(c *gin.Context) {
 		return
 	}
 
+	req.Type = domain.DeviceTypeManometer
+
 	if err := d.data.InsertDevice(c, req); err != nil {
 		err := errors.WithMessage(err, "handler.Data.InsertDevices: UpdateDevice")
 		d.logger.Error(err)
@@ -75,6 +77,47 @@ func (d Data) InsertDevices(c *gin.Context) {
 	devices, err := d.data.GetDevices(c)
 	if err != nil {
 		err := errors.WithMessage(err, "handler.Data.InsertDevices: GetDevices")
+		d.logger.Error(err)
+		c.JSON(http.StatusInternalServerError,
+			domain.NewDeliveryError(
+				"Внутренняя ошибка: не удалось получить список наименований приборов",
+				err,
+			))
+		return
+	}
+
+	c.JSON(http.StatusOK, devices)
+}
+
+func (d Data) InsertSapphires(c *gin.Context) {
+	var req domain.Device
+	if err := c.BindJSON(&req); err != nil {
+		err := errors.WithMessage(err, "handler.Data.InsertSapphires: Bind")
+		d.logger.Error(err)
+		c.JSON(http.StatusBadRequest,
+			domain.NewDeliveryError(
+				"Внутренняя ошибка: не правильный формат запроса на сохранение наименования прибора",
+				err,
+			))
+		return
+	}
+
+	req.Type = domain.DeviceTypeSapphire
+
+	if err := d.data.InsertDevice(c, req); err != nil {
+		err := errors.WithMessage(err, "handler.Data.InsertSapphires: UpdateDevice")
+		d.logger.Error(err)
+		c.JSON(http.StatusInternalServerError,
+			domain.NewDeliveryError(
+				"Внутренняя ошибка: невозможно сохранить наименование прибора",
+				err,
+			))
+		return
+	}
+
+	devices, err := d.data.GetDevices(c)
+	if err != nil {
+		err := errors.WithMessage(err, "handler.Data.InsertSapphires: GetDevices")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
 			domain.NewDeliveryError(

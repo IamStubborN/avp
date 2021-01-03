@@ -29,8 +29,8 @@ func (p Protocols) Save(ctx context.Context, protocol domain.Protocol) ([]int64,
 	}
 	defer tx.Rollback()
 	queryProtocols := `insert into protocols (name, number, position, owner, accuracy, "limit", unit, points, date, next_calibration, result, 
-                  		     result_id, humidity, pressure, temperature, comment, operator, reference, mark) 
-                       		 values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
+                  		     result_id, humidity, pressure, temperature, comment, operator, reference, mark, type) 
+                       		 values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
 
 	queryPoints := `insert into results (pressures, uppers, downs, variations, errors, allowables, results) 
 						values (?,?,?,?,?,?,?)`
@@ -79,6 +79,7 @@ func (p Protocols) Save(ctx context.Context, protocol domain.Protocol) ([]int64,
 			protocol.Operator,
 			protocol.Reference,
 			protocol.Mark,
+			protocol.Type,
 		); err != nil {
 			return nil, err
 		}
@@ -108,10 +109,10 @@ func (p Protocols) Counts(ctx context.Context) (map[string]int, error) {
 	}, nil
 }
 
-func (p Protocols) Autocompletes(ctx context.Context) (map[string][]string, error) {
-	query := `select distinct number, position from protocols`
+func (p Protocols) Autocompletes(ctx context.Context, typ string) (map[string][]string, error) {
+	query := `select distinct number, position from protocols where type = ?`
 
-	rows, err := p.db.QueryContext(ctx, query)
+	rows, err := p.db.QueryContext(ctx, query, typ)
 	if err != nil {
 		return nil, err
 	}
@@ -137,7 +138,7 @@ func (p Protocols) Autocompletes(ctx context.Context) (map[string][]string, erro
 
 func (p Protocols) ByID(ctx context.Context, id int64) (domain.Protocol, error) {
 	query := `select protocols.id, name, number, position, owner, accuracy, "limit", unit, points, date, next_calibration, result, humidity, pressure, 
-						temperature, comment, operator, reference, pressures, uppers, downs, variations, errors, 
+						temperature, comment, operator, reference, mark, type, pressures, uppers, downs, variations, errors, 
 						allowables, results from protocols
 			inner join results r on protocols.result_id = r.id where protocols.id = ?`
 
@@ -167,6 +168,8 @@ func (p Protocols) ByID(ctx context.Context, id int64) (domain.Protocol, error) 
 		&comment,
 		&protocol.Operator,
 		&protocol.Reference,
+		&protocol.Type,
+		&protocol.Mark,
 		&pressures,
 		&uppers,
 		&downs,
@@ -210,7 +213,7 @@ func (p Protocols) ByID(ctx context.Context, id int64) (domain.Protocol, error) 
 func (p Protocols) ByIDs(ctx context.Context, ids ...int64) ([]domain.Protocol, error) {
 	query := `select protocols.id, name, number, position, owner, accuracy, "limit", unit, 
        					points, date, next_calibration, result, humidity, pressure, 
-						temperature, comment, operator, reference, mark, pressures, uppers, downs, variations, errors, 
+						temperature, comment, operator, reference, mark, type, pressures, uppers, downs, variations, errors, 
 						allowables, results from protocols
 			inner join results r on protocols.result_id = r.id`
 
@@ -262,6 +265,7 @@ func (p Protocols) ByIDs(ctx context.Context, ids ...int64) ([]domain.Protocol, 
 			&protocol.Operator,
 			&protocol.Reference,
 			&protocol.Mark,
+			&protocol.Type,
 			&pressures,
 			&uppers,
 			&downs,
@@ -304,11 +308,11 @@ func (p Protocols) ByIDs(ctx context.Context, ids ...int64) ([]domain.Protocol, 
 	return protocols, nil
 }
 
-func (p Protocols) ByNumber(ctx context.Context, number string) (*domain.Protocol, error) {
+func (p Protocols) ByNumberAndType(ctx context.Context, number, typ string) (*domain.Protocol, error) {
 	query := `select protocols.id, name, number, position, owner, accuracy, "limit", unit, points, date, next_calibration, result, humidity, pressure, 
-						temperature, comment, operator, reference, mark, pressures, uppers, downs, variations, errors, 
+						temperature, comment, operator, reference, mark, type, pressures, uppers, downs, variations, errors, 
 						allowables, results from protocols
-			inner join results r on protocols.result_id = r.id where protocols.number = ? order by date desc limit 1`
+			inner join results r on protocols.result_id = r.id where protocols.number = ? and protocols.type = ? order by date desc limit 1`
 
 	var protocol domain.Protocol
 	var di domain.DeviceInfo
@@ -317,7 +321,7 @@ func (p Protocols) ByNumber(ctx context.Context, number string) (*domain.Protoco
 	var result, date, nextCalibration string
 	var comment sql.NullString
 
-	err := p.db.QueryRowContext(ctx, query, number).Scan(
+	err := p.db.QueryRowContext(ctx, query, number, typ).Scan(
 		&protocol.ID,
 		&di.Name,
 		&di.Number,
@@ -337,6 +341,7 @@ func (p Protocols) ByNumber(ctx context.Context, number string) (*domain.Protoco
 		&protocol.Operator,
 		&protocol.Reference,
 		&protocol.Mark,
+		&protocol.Type,
 		&pressures,
 		&uppers,
 		&downs,
@@ -383,7 +388,7 @@ func (p Protocols) ByNumber(ctx context.Context, number string) (*domain.Protoco
 
 func (p Protocols) GetAll(ctx context.Context, filter domain.Filter) ([]domain.Protocol, int, error) {
 	query := `select protocols.id, name, number, position, owner, accuracy, "limit", unit, points, date, next_calibration, result, humidity, pressure, 
-						temperature, comment, operator, reference, mark, pressures, uppers, downs, variations, errors, 
+						temperature, comment, operator, reference, mark, type, pressures, uppers, downs, variations, errors, 
 						allowables, results from protocols
 			inner join results r on protocols.result_id = r.id`
 
@@ -437,6 +442,7 @@ func (p Protocols) GetAll(ctx context.Context, filter domain.Filter) ([]domain.P
 			&protocol.Operator,
 			&protocol.Reference,
 			&protocol.Mark,
+			&protocol.Type,
 			&pressures,
 			&uppers,
 			&downs,

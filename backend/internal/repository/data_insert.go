@@ -18,9 +18,9 @@ func (d Data) InsertAccuracy(ctx context.Context, accuracy domain.Accuracy) erro
 }
 
 func (d Data) InsertDevice(ctx context.Context, device domain.Device) error {
-	query := `insert into devices (name) values (?)`
+	query := `insert into devices (name, type) values (?,?)`
 
-	_, err := d.db.ExecContext(ctx, query, device.Name)
+	_, err := d.db.ExecContext(ctx, query, device.Name, device.Type)
 	if err != nil {
 		return err
 	}
@@ -62,7 +62,7 @@ func (d Data) InsertOwner(ctx context.Context, owner domain.Owner) error {
 }
 
 func (d Data) InsertReference(ctx context.Context, reference domain.Reference) error {
-	query := `insert into "references" (number, name, "limit", unit, accuracy) VALUES (?, ?, ?, ?, ?)`
+	query := `insert into "references" (number, name, "limit", unit, accuracy, type) VALUES (?, ?, ?, ?, ?, ?)`
 
 	_, err := d.db.ExecContext(
 		ctx,
@@ -72,6 +72,7 @@ func (d Data) InsertReference(ctx context.Context, reference domain.Reference) e
 		reference.Limit,
 		reference.Unit,
 		reference.Accuracy,
+		reference.Type,
 	)
 	if err != nil {
 		return err

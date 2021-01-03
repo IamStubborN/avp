@@ -8,6 +8,13 @@ export default {
       commit("updateCurrentDate")
     },
 
+    SET_CALIBRATION_NUMBER({ commit, getters }, number) {
+      const refs = getters.GET_ALL_DATA.references.data.filter(
+        item => item.number === number,
+      )
+      commit("SET_CALIBRATION_NUMBER", refs[0])
+    },
+
     UPDATE_PARAMETERS({ commit }) {
       axios
         .get(`${BASE_URL}/vpg/parameters`)
@@ -26,7 +33,7 @@ export default {
     },
 
     LOAD_LATEST_PARAMETERS({ commit }) {
-      axios
+      return axios
         .get(`${BASE_URL}/data/latest/spmk`)
         .then(r => {
           if (r.status === 200) {
@@ -41,6 +48,7 @@ export default {
         .post(`${BASE_URL}/data/latest/spmk`, {
           reference_number: state.calibration.spmkNumber,
           reference_limit: state.calibration.spmkLimit,
+          reference_unit: state.calibration.spmkUnit,
           operator: state.calibration.operator,
           temperature: state.parameters.temperature,
           pressure: state.parameters.pressure,
@@ -51,9 +59,16 @@ export default {
     },
   },
   mutations: {
+    SET_CALIBRATION_NUMBER(state, data) {
+      state.calibration.spmkNumber = data.number
+      state.calibration.spmkLimit = data.limit
+      state.calibration.spmkUnit = data.unit
+    },
+
     UPDATE_LATEST_PARAMETERS(state, data) {
       state.calibration.spmkNumber = data.reference_number
       state.calibration.spmkLimit = data.reference_limit
+      state.calibration.spmkUnit = data.reference_unit
       state.calibration.operator = data.operator
       state.parameters.temperature = data.temperature
       state.parameters.pressure = data.pressure
@@ -73,15 +88,16 @@ export default {
   state: {
     calibration: {
       count: 1,
-      spmkNumber: null,
-      spmkLimit: null,
-      operator: null,
+      spmkNumber: "",
+      spmkLimit: "",
+      spmkUnit: "",
+      operator: "",
     },
     parameters: {
       currentDate: new Date(),
-      temperature: null,
-      pressure: null,
-      humidity: null,
+      temperature: "",
+      pressure: "",
+      humidity: "",
     },
   },
   getters: {

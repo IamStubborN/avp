@@ -16,16 +16,18 @@
         v-slot="{ errors }"
       >
         <v-select
-          v-model="data.spmkNumber"
+          v-model="GET_CALIBRATION.spmkNumber"
           :error-messages="errors"
           editable
-          @change="
-            data.spmkLimit = GET_ALL_DATA.references.data.map(item =>
-              item.number === data.spmkNumber ? item.limit : null,
-            )[0]
-          "
+          @change="SET_CALIBRATION_NUMBER(GET_CALIBRATION.spmkNumber)"
           hide-no-data
-          :items="GET_ALL_DATA.references.data.map(item => item.number)"
+          :items="
+            GET_ALL_DATA.references.data
+              .filter(item => item.type === 'Манометр')
+              .map(item => {
+                return item.number
+              })
+          "
           label="Заводской номер SPMK-700"
           outlined
         ></v-select>
@@ -37,12 +39,15 @@
         v-slot="{ errors }"
       >
         <v-select
-          disabled
-          v-model="data.spmkLimit"
+          v-model="GET_CALIBRATION.spmkLimit"
           :error-messages="errors"
           label="Диапазон"
-          suffix="kg/cm²"
-          :items="GET_ALL_DATA.references.data.map(item => item.limit)"
+          :suffix="GET_CALIBRATION.spmkUnit"
+          :items="
+            GET_REFERENCE_DATA_ITEMS(GET_CALIBRATION.spmkNumber).map(
+              item => item.limit,
+            )
+          "
           outlined
         ></v-select>
       </validation-provider>
@@ -53,7 +58,7 @@
         v-slot="{ errors }"
       >
         <v-select
-          v-model="data.operator"
+          v-model="GET_CALIBRATION.operator"
           :error-messages="errors"
           editable
           :items="GET_ALL_DATA.operators.data.map(item => item.name)"
@@ -71,20 +76,27 @@
 import { mapGetters, mapActions } from "vuex"
 
 export default {
-  mounted() {
+  async mounted() {
+    this.LOAD_ALL_DATA()
     this.SET_DEVICE_COUNT(1)
   },
 
-  props: {
-    data: Object,
-  },
-
   computed: {
-    ...mapGetters(["GET_DEVICE_COUNT", "GET_ALL_DATA"]),
+    ...mapGetters([
+      "GET_CALIBRATION",
+      "GET_REFERENCE_DATA_ITEMS",
+      "GET_DEVICE_COUNT",
+      "GET_ALL_DATA",
+    ]),
   },
 
   methods: {
-    ...mapActions(["SET_DEVICE_COUNT", "SET_CURRENT_TAB"]),
+    ...mapActions([
+      "LOAD_ALL_DATA",
+      "SET_CALIBRATION_NUMBER",
+      "SET_DEVICE_COUNT",
+      "SET_CURRENT_TAB",
+    ]),
   },
 }
 </script>

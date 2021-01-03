@@ -62,7 +62,7 @@ func (d Data) UpdateOwner(ctx context.Context, owner domain.Owner) error {
 }
 
 func (d Data) UpdateReference(ctx context.Context, reference domain.Reference) error {
-	query := `update "references" set name = ?, "limit" = ?, unit = ?, accuracy = ? where number = ?`
+	query := `update "references" set name = ?, "limit" = ?, unit = ?, accuracy = ?, type = ? where number = ?`
 
 	_, err := d.db.ExecContext(
 		ctx,
@@ -71,6 +71,7 @@ func (d Data) UpdateReference(ctx context.Context, reference domain.Reference) e
 		reference.Limit,
 		reference.Unit,
 		reference.Accuracy,
+		reference.Type,
 		reference.Number,
 	)
 	if err != nil {

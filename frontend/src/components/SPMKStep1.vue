@@ -4,9 +4,9 @@
       <form>
         <v-row>
           <SPMKStep1Parameters :parameters="GET_PARAMETERS" />
-          <SPMKStep1CalibrationData :data="GET_CALIBRATION" />
+          <SPMKStep1CalibrationData />
           <v-col class="col-12 col-lg-10 order-md-2 order-lg-1">
-            <DeviceCardList :devices="GET_DEVICE_LIST" />
+            <DeviceCardList />
           </v-col>
         </v-row>
 
@@ -101,7 +101,6 @@ export default {
       "GET_PARAMETERS",
       "IS_DEVICE_CONNECTED",
       "GET_CURRENT_TAB",
-      "GET_CALIBRATION",
       "GET_DEVICE_LIST",
       "GET_DEVICE_COUNT",
       "GET_SPMK_OBSERVER",

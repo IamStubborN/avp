@@ -11,10 +11,15 @@
             v-model="item.number"
             class="pa-2 col-12"
             editable
-            :items="GET_AUTOCOMPLETES.numbers"
+            :items="GET_AUTOCOMPLETES.manometer.numbers"
             :error-messages="errors"
             hide-no-data
-            @input="LOAD_LATEST_PROTOCOL_BY_NUMBER"
+            @input="
+              LOAD_LATEST_PROTOCOL_BY_NUMBER({
+                number: $event,
+                type: 'manometer',
+              })
+            "
             validate-on-blur
             no-data-text="Нету совпадений"
             label="Заводской номер"
@@ -46,7 +51,7 @@
             class="pa-2 col-12"
             editable
             validate-on-blur
-            :items="GET_AUTOCOMPLETES.positions"
+            :items="GET_AUTOCOMPLETES.manometer.positions"
             :error-messages="errors"
             hide-no-data
             no-data-text="Нету совпадений"

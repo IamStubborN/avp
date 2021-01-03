@@ -7,5 +7,6 @@ type (
 
 	byNumberRequest struct {
 		Number string `json:"number" validate:"required"`
+		Type   string `json:"type" validate:"required"`
 	}
 )

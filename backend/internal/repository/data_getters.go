@@ -89,7 +89,7 @@ func (d Data) GetOwners(ctx context.Context) ([]domain.Owner, error) {
 }
 
 func (d Data) GetDevices(ctx context.Context) ([]domain.Device, error) {
-	query := `select id, name from devices`
+	query := `select id, name, type from devices`
 
 	rows, err := d.db.QueryContext(ctx, query)
 	if err != nil {
@@ -101,7 +101,7 @@ func (d Data) GetDevices(ctx context.Context) ([]domain.Device, error) {
 
 	for rows.Next() {
 		var device domain.Device
-		if err := rows.Scan(&device.ID, &device.Name); err != nil {
+		if err := rows.Scan(&device.ID, &device.Name, &device.Type); err != nil {
 			return nil, err
 		}
 
@@ -165,7 +165,7 @@ func (d Data) GetOperatorByName(ctx context.Context, name string) (*domain.Opera
 }
 
 func (d Data) GetReferences(ctx context.Context) ([]domain.Reference, error) {
-	query := `select id, number, name, "limit", unit, accuracy from "references"`
+	query := `select id, number, name, "limit", unit, accuracy, type from "references"`
 
 	rows, err := d.db.QueryContext(ctx, query)
 	if err != nil {
@@ -184,6 +184,7 @@ func (d Data) GetReferences(ctx context.Context) ([]domain.Reference, error) {
 			&reference.Limit,
 			&reference.Unit,
 			&reference.Accuracy,
+			&reference.Type,
 		); err != nil {
 			return nil, err
 		}

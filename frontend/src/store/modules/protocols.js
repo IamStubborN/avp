@@ -8,15 +8,12 @@ export default {
       commit("CLEAR_FILTER")
     },
     GENERATE_EXCEL({ commit }, id) {
-      axios
-        .get(`${BASE_URL}/protocols/excel/full/${id}`)
-        .then(response => console.log(response))
-        .catch(err => {
-          commit("addAlert", {
-            type: "error",
-            message: err.response.data.message,
-          })
+      axios.get(`${BASE_URL}/protocols/excel/full/${id}`).catch(err => {
+        commit("addAlert", {
+          type: "error",
+          message: err.response.data.message,
         })
+      })
     },
     SET_EXPIRATION_FILTER({ commit }) {
       commit("SET_EXPIRATION_FILTER")
@@ -186,7 +183,6 @@ export default {
       const date = new Date()
       const firstDay = new Date(date.getFullYear(), date.getMonth(), 1)
       const lastDay = new Date(date.getFullYear(), date.getMonth() + 1, 0)
-      console.log(firstDay, lastDay)
       state.filter.next_cal_dates = [firstDay, lastDay]
     },
     SET_DEVICE_NUMBERS_FILTER(state, numbers) {
@@ -210,8 +206,8 @@ export default {
     },
 
     LOAD_AUTOCOMPLETES(state, data) {
-      state.autocomplete.positions = data.positions
-      state.autocomplete.numbers = data.numbers
+      state.autocomplete.manometer = data.manometer
+      state.autocomplete.sapphire = data.sapphire
     },
 
     SET_FILTER_DATES(state, dates) {
@@ -251,8 +247,14 @@ export default {
       expiration_count: 0,
     },
     autocomplete: {
-      positions: [],
-      numbers: [],
+      manometer: {
+        positions: [],
+        numbers: [],
+      },
+      sapphire: {
+        positions: [],
+        numbers: [],
+      },
     },
     protocols: [],
     tableProtocols: [],

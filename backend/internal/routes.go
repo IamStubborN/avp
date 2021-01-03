@@ -67,6 +67,7 @@ func (a *API) routes(router *gin.Engine) {
 		gData.GET("latest/spmk", a.data.GetSPMKLatest)
 
 		gData.POST("devices", a.data.InsertDevices)
+		gData.POST("sapphires", a.data.InsertSapphires)
 		gData.POST("accuracies", a.data.InsertAccuracies)
 		gData.POST("limits", a.data.InsertLimits)
 		gData.POST("operators", a.data.InsertOperators)
@@ -74,6 +75,7 @@ func (a *API) routes(router *gin.Engine) {
 		gData.POST("references", a.data.InsertReference)
 
 		gData.PUT("devices", a.data.UpsertDevices)
+		gData.PUT("sapphires", a.data.UpsertSapphires)
 		gData.PUT("accuracies", a.data.UpsertAccuracies)
 		gData.PUT("limits", a.data.UpsertLimits)
 		gData.PUT("operators", a.data.UpsertOperators)
@@ -81,6 +83,7 @@ func (a *API) routes(router *gin.Engine) {
 		gData.PUT("references", a.data.UpsertReference)
 
 		gData.DELETE("devices/:id", a.data.DeleteDevices)
+		gData.DELETE("sapphires/:id", a.data.DeleteDevices)
 		gData.DELETE("accuracies/:id", a.data.DeleteAccuracies)
 		gData.DELETE("limits/:id", a.data.DeleteLimits)
 		gData.DELETE("operators/:id", a.data.DeleteOperators)

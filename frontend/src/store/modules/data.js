@@ -5,7 +5,19 @@ const BASE_URL = "http://localhost:3000/api/v1"
 export default {
   actions: {
     UPDATE_ITEM({ commit }, data) {
-      console.log(data.item)
+      if (data.item.hasOwnProperty("type")) {
+        switch (data.item.type) {
+          case "Манометр":
+            data.item.type = "manometer"
+            break
+          case "Сафир":
+            data.item.type = "sapphire"
+            break
+          default:
+            break
+        }
+      }
+
       return axios
         .put(`${BASE_URL}/data/${data.type}`, data.item)
         .then(r => {
@@ -32,11 +44,23 @@ export default {
         value.value = ""
       }
 
+      if (item.hasOwnProperty("type")) {
+        switch (item.type) {
+          case "Манометр":
+            item.type = "manometer"
+            break
+          case "Сафир":
+            item.type = "sapphire"
+            break
+          default:
+            break
+        }
+      }
+
       return axios
         .post(`${BASE_URL}/data/${selector.type}`, item)
         .then(r => {
           if (r.status === 200) {
-            console.log(r.data)
             commit("UPDATE_LIST", {
               data: r.data,
               type: selector.type,
@@ -100,7 +124,17 @@ export default {
     },
 
     UPDATE_LIST(state, data) {
-      state[data.type].data = data.data
+      if (data.type === "sapphires") {
+        state[data.type].data = data.data
+          .filter(item => item.type === "sapphire")
+          .map(item => ({ id: item.id, name: item.name }))
+      } else if (data.type === "devices") {
+        state[data.type].data = data.data
+          .filter(item => item.type === "manometer")
+          .map(item => ({ id: item.id, name: item.name }))
+      } else {
+        state[data.type].data = data.data
+      }
     },
 
     SET_EDITED_ITEM(state, item) {
@@ -108,12 +142,28 @@ export default {
     },
 
     LOAD_ALL_DATA(state, data) {
-      state.devices.data = data.devices
       state.accuracies.data = data.accuracies
       state.limits.data = data.limits
       state.references.data = data.references
       state.owners.data = data.owners
       state.operators.data = data.operators
+      state.references.data = state.references.data.map(item => ({
+        id: item.id,
+        number: item.number,
+        name: item.name,
+        limit: item.limit,
+        unit: item.unit,
+        accuracy: item.accuracy,
+        type: item.type,
+      }))
+
+      state.sapphires.data = data.devices
+        .filter(item => item.type === "sapphire")
+        .map(item => ({ id: item.id, name: item.name }))
+
+      state.devices.data = data.devices
+        .filter(item => item.type === "manometer")
+        .map(item => ({ id: item.id, name: item.name }))
     },
   },
   state: {
@@ -164,9 +214,29 @@ export default {
             },
           ],
         },
-        name: "Наименования приборов",
+        name: "Манометры",
         selector: "devices",
-        icon: "mdi-comment-edit",
+        icon: "mdi-gauge",
+      },
+      data: [],
+    },
+    sapphires: {
+      valid: false,
+      meta: {
+        fields: ["#", "Наименование"],
+        default: {
+          fields: [
+            {
+              label: "Наименование",
+              key: "name",
+              rule: "name",
+              value: "",
+            },
+          ],
+        },
+        name: "Сафиры",
+        selector: "sapphires",
+        icon: "mdi-golf-tee",
       },
       data: [],
     },
@@ -220,6 +290,7 @@ export default {
           "Предел",
           "Единицы",
           "Класс точности",
+          "Стенд",
         ],
         default: {
           fields: [
@@ -251,6 +322,12 @@ export default {
               label: "Класс точности",
               key: "accuracy",
               rule: "accuracy",
+              value: "",
+            },
+            {
+              label: "Стенд",
+              key: "type",
+              rule: "name",
               value: "",
             },
           ],
@@ -311,11 +388,38 @@ export default {
 
   getters: {
     GET_ALL_DATA(state) {
+      const refs = state.references
+      refs.data = refs.data.map(item => {
+        let type
+
+        switch (item.type) {
+          case "sapphire":
+            type = "Сафир"
+            break
+          case "manometer":
+            type = "Манометр"
+            break
+          default:
+            type = ""
+        }
+
+        return {
+          id: item.id,
+          number: item.number,
+          name: item.name,
+          limit: item.limit,
+          unit: item.unit,
+          accuracy: item.accuracy,
+          type,
+        }
+      })
+
       return {
         devices: state.devices,
+        sapphires: state.sapphires,
         accuracies: state.accuracies,
         limits: state.limits,
-        references: state.references,
+        references: refs,
         owners: state.owners,
         operators: state.operators,
       }
@@ -327,6 +431,9 @@ export default {
     GET_DEFAULT_ITEM(state) {
       return state[state.selector]
     },
+
+    GET_REFERENCE_DATA_ITEMS: state => number =>
+      state.references.data.filter(item => item.number === number),
 
     GET_RULES(state) {
       return state.rules
