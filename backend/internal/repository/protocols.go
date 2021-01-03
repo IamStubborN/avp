@@ -91,12 +91,12 @@ func (p Protocols) Save(ctx context.Context, protocol domain.Protocol) ([]int64,
 }
 
 func (p Protocols) Counts(ctx context.Context) (map[string]int, error) {
-	query := `select count(*), 
-       (select count() from protocols 
-       		where next_calibration 
-       		between date('now','start of month') 
-       		    and date('now','start of month','+1 month','-1 day')) 
-		from protocols`
+	query := `select count(*) as protocols,
+       (select count() from (select number from protocols
+        group by number
+        having max(next_calibration) between date('now','start of month')
+           and date('now','start of month','+1 month','-1 day'))) as expiration
+		from protocols;`
 
 	var count, exp int
 	if err := p.db.QueryRowContext(ctx, query).Scan(&count, &exp); err != nil {

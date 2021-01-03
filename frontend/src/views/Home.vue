@@ -36,7 +36,7 @@
             <v-icon left>
               mdi-fire
             </v-icon>
-            {{ GET_COUNTS.overall }}
+            {{ GET_COUNTS.expiration_count }}
           </v-chip>
           СИТ закончится поверка в этом месяце.
         </h2>
