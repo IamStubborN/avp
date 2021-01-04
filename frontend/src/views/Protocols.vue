@@ -162,6 +162,11 @@
               mdi-file-excel-outline
             </v-icon>
           </v-btn>
+          <v-btn v-if="item.result" icon @click="PRINT_TAG(item.id)">
+            <v-icon color="grey darken-3">
+              mdi-printer
+            </v-icon>
+          </v-btn>
         </template>
         <template v-slot:item.result="{ item }">
           <v-icon color="green" v-if="item.result">
@@ -229,6 +234,7 @@ export default {
       "GENERATE_EXCEL",
       "RESET_PAGE",
       "SET_FILTER_NEXT_CAL_DATES",
+      "PRINT_TAG",
     ]),
   },
   data() {

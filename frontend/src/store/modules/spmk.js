@@ -55,6 +55,19 @@ export default {
         })
     },
 
+    PRINT_TAG({ commit }, id) {
+      axios
+        .post(`${BASE_URL}/rongta/print`, {
+          ids: [id],
+        })
+        .catch(err => {
+          commit("addAlert", {
+            type: "error",
+            message: err.response.data.message,
+          })
+        })
+    },
+
     SAVE_CALIBRATION({ commit, getters }) {
       const calibrationData = getters.GET_CALIBRATION
       const parameters = getters.GET_PARAMETERS

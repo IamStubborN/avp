@@ -65,7 +65,7 @@ export default {
         if (this.IS_DEVICE_CONNECTED("vpg")) {
           this.UPDATE_PARAMETERS()
         }
-      }, 50000)
+      }, 5000)
     },
   },
 

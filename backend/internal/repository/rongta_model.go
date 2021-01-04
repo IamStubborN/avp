@@ -27,6 +27,10 @@ func toPrintProtocols(protocols ...domain.Protocol) []PrintProtocol {
 	prints := make([]PrintProtocol, 0, len(protocols))
 
 	for _, p := range protocols {
+		if !p.Devices[0].Result {
+			continue
+		}
+
 		year := p.Date.Format("06")
 
 		quarter := getQuarter(int(p.Date.Month()))

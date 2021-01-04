@@ -274,7 +274,14 @@ export default {
     },
 
     GET_AUTOCOMPLETES(state) {
-      return state.autocomplete
+      return {
+        numbers: state.autocomplete.manometer.numbers.concat(
+          state.autocomplete.sapphire.numbers,
+        ),
+        positions: state.autocomplete.manometer.positions.concat(
+          state.autocomplete.sapphire.positions,
+        ),
+      }
     },
 
     GET_FILTER(state) {
