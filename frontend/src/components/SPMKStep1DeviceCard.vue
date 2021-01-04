@@ -11,7 +11,7 @@
             v-model="item.number"
             class="pa-2 col-12"
             editable
-            :items="GET_AUTOCOMPLETES.manometer.numbers"
+            :items="FILTER_AUTOCOMPLETES('manometer').numbers"
             :error-messages="errors"
             hide-no-data
             @input="
@@ -51,7 +51,7 @@
             class="pa-2 col-12"
             editable
             validate-on-blur
-            :items="GET_AUTOCOMPLETES.manometer.positions"
+            :items="FILTER_AUTOCOMPLETES('manometer').positions"
             :error-messages="errors"
             hide-no-data
             no-data-text="Нету совпадений"
@@ -206,7 +206,7 @@ export default {
   },
 
   computed: {
-    ...mapGetters(["GET_ALL_DATA", "GET_AUTOCOMPLETES"]),
+    ...mapGetters(["GET_ALL_DATA", "FILTER_AUTOCOMPLETES"]),
   },
 }
 </script>

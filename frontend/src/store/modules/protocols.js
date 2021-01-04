@@ -284,6 +284,8 @@ export default {
       }
     },
 
+    FILTER_AUTOCOMPLETES: state => type => state.autocomplete[type],
+
     GET_FILTER(state) {
       state.filter.dates.sort((a, b) => new Date(a) - new Date(b))
       return state.filter
