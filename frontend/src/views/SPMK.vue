@@ -40,6 +40,7 @@ export default {
     this.LOAD_ALL_DATA()
     this.CHECK_SETTINGS_SILENT("spmk")
     this.CHECK_SETTINGS_SILENT("vpg")
+    this.CHECK_SETTINGS_SILENT("rongta")
     this.LOAD_AUTOCOMPLETES()
   },
   computed: {

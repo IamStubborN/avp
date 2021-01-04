@@ -5,7 +5,7 @@
       :loading="IS_DEVICE_CHECKING('spmk')"
       label
       @click="connect('spmk')"
-      :color="SET_SPMK_COLOR"
+      :color="this.IS_DEVICE_CONNECTED('spmk') ? 'green' : 'warning'"
       class="mr-5"
       text-color="black"
     >
@@ -18,10 +18,22 @@
       text-color="white"
       :loading="IS_DEVICE_CHECKING('vpg')"
       @click="connect('vpg')"
-      :color="SET_VPG_COLOR"
+      class="mr-5"
+      :color="this.IS_DEVICE_CONNECTED('vpg') ? 'green' : 'warning'"
     >
       <v-icon>mdi-alpha-b-box</v-icon>
       ВПЖ-117
+    </v-btn>
+    <v-btn
+      large
+      label
+      text-color="white"
+      :loading="IS_DEVICE_CHECKING('rongta')"
+      @click="connect('rongta')"
+      :color="this.IS_DEVICE_CONNECTED('rongta') ? 'green' : 'warning'"
+    >
+      <v-icon>mdi-alpha-r-box</v-icon>
+      Rongta RP 500
     </v-btn>
   </v-col>
 </template>
@@ -43,21 +55,6 @@ export default {
 
   computed: {
     ...mapGetters(["IS_DEVICE_CONNECTED", "IS_DEVICE_CHECKING"]),
-    SET_SPMK_COLOR() {
-      if (this.IS_DEVICE_CONNECTED("spmk")) {
-        return "green"
-      }
-
-      return "warning"
-    },
-
-    SET_VPG_COLOR() {
-      if (this.IS_DEVICE_CONNECTED("vpg")) {
-        return "green"
-      }
-
-      return "warning"
-    },
   },
 }
 </script>
