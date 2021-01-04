@@ -36,6 +36,19 @@ func (a *API) routes(router *gin.Engine) {
 		gVPG.POST("disconnect", a.vpg.Disconnect)
 	}
 
+	gAdditel := v1.Group("additel")
+	{
+		gAdditel.POST("check", a.additel.CheckConnection)
+		gAdditel.POST("disconnect", a.additel.Disconnect)
+	}
+
+	gEK := v1.Group("ek")
+	{
+		gEK.POST("check", a.ek.CheckConnection)
+		gEK.POST("measures", a.ek.GetMeasures)
+		gEK.POST("disconnect", a.ek.Disconnect)
+	}
+
 	gRongta := v1.Group("rongta")
 	{
 		gRongta.POST("check", a.rongta.CheckConnection)

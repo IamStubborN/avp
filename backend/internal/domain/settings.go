@@ -4,10 +4,14 @@ const (
 	TypeSPMK700 = "SPMK-700"
 	TypeVPG117  = "ВПЖ-117"
 	TypeRongta  = "Rongta RP500"
+	TypeAdditel = "Additel ADT780"
+	TypeEK04    = "EK-04-USB"
 
-	tSPMK   = "spmk"
-	tVPG    = "vpg"
-	tRongta = "rongta"
+	tSPMK    = "spmk"
+	tVPG     = "vpg"
+	tRongta  = "rongta"
+	tAdditel = "additel"
+	tEK      = "ek"
 )
 
 type (
@@ -27,6 +31,10 @@ func ParseType(typ string) string {
 		return TypeVPG117
 	case tRongta:
 		return TypeRongta
+	case tAdditel:
+		return TypeAdditel
+	case tEK:
+		return TypeEK04
 	default:
 		return ""
 	}

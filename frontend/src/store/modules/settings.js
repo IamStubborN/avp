@@ -255,6 +255,8 @@ export default {
       state.settings.spmk.comPort.list = list
       state.settings.vpg.comPort.list = list
       state.settings.rongta.comPort.list = list
+      state.settings.additel.comPort.list = list
+      state.settings.ek.comPort.list = list
     },
   },
   state: {
@@ -268,6 +270,14 @@ export default {
         isConnected: false,
       },
       rongta: {
+        loading: false,
+        isConnected: false,
+      },
+      additel: {
+        loading: false,
+        isConnected: false,
+      },
+      ek: {
         loading: false,
         isConnected: false,
       },
@@ -330,6 +340,34 @@ export default {
           label: "Формат бумаги",
           list: ["40 x 25 мм"],
           placeholder: "40 x 25 мм",
+          value: null,
+        },
+      },
+      additel: {
+        comPort: {
+          label: "COM-Порт",
+          list: [],
+          placeholder: "COM3",
+          value: null,
+        },
+        baudRate: {
+          label: "Скорость соединения",
+          list: baudRates,
+          placeholder: "9600",
+          value: null,
+        },
+      },
+      ek: {
+        comPort: {
+          label: "COM-Порт",
+          list: [],
+          placeholder: "COM3",
+          value: null,
+        },
+        baudRate: {
+          label: "Скорость соединения",
+          list: baudRates,
+          placeholder: "9600",
           value: null,
         },
       },

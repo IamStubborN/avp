@@ -16,6 +16,15 @@
           Rongta RP500
           <v-icon>mdi-alpha-r-box</v-icon>
         </v-tab>
+
+        <v-tab href="#tab-4">
+          Additel ADT780
+          <v-icon>mdi-alpha-a-box</v-icon>
+        </v-tab>
+        <v-tab href="#tab-5">
+          EK-04-USB
+          <v-icon>mdi-alpha-e-box</v-icon>
+        </v-tab>
       </v-tabs>
       <v-tabs-items class="mt-8" v-model="tab">
         <v-tab-item

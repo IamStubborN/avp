@@ -31,11 +31,11 @@ func NewAdditelHandler(additel *repository.Additel, settings *repository.Setting
 	}
 }
 
-func (s Additel) CheckConnection(c *gin.Context) {
+func (a Additel) CheckConnection(c *gin.Context) {
 	var req serialPortConnectionRequest
 	if err := c.BindJSON(&req); err != nil {
 		err := errors.WithMessage(err, "handler.Additel.CheckConnection: Bind")
-		s.logger.Error(err)
+		a.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
 			domain.NewDeliveryError(
 				"Не удалось подключиться к прибору",
@@ -44,9 +44,9 @@ func (s Additel) CheckConnection(c *gin.Context) {
 		return
 	}
 
-	if err := s.validator.Struct(req); err != nil {
+	if err := a.validator.Struct(req); err != nil {
 		err := errors.WithMessage(err, "handler.Additel.CheckConnection: Validate")
-		s.logger.Error(err)
+		a.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
 			domain.NewDeliveryError(
 				"Не удалось подключиться к прибору",
@@ -55,9 +55,9 @@ func (s Additel) CheckConnection(c *gin.Context) {
 		return
 	}
 
-	if err := s.additel.CheckConnection(req.Port, req.BaudRate); err != nil {
+	if err := a.additel.CheckConnection(req.Port, req.BaudRate); err != nil {
 		err := errors.WithMessage(err, "handler.Additel.CheckConnection")
-		s.logger.Error(err)
+		a.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
 			domain.NewDeliveryError(
 				"Не удалось подключиться к прибору",
@@ -66,20 +66,20 @@ func (s Additel) CheckConnection(c *gin.Context) {
 		return
 	}
 
-	s.logger.Info("connection with Additel ADT780 established")
+	a.logger.Info("connection with Additel ADT780 established")
 
 	c.Status(http.StatusOK)
 }
 
-func (s Additel) Disconnect(c *gin.Context) {
-	if !s.additel.Connected() {
+func (a Additel) Disconnect(c *gin.Context) {
+	if !a.additel.Connected() {
 		c.Status(http.StatusOK)
 		return
 	}
 
-	if err := s.additel.Disconnect(); err != nil {
+	if err := a.additel.Disconnect(); err != nil {
 		err := errors.WithMessage(err, "handler.Additel.Disconnect: Disconnect")
-		s.logger.Error(err)
+		a.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
 			domain.NewDeliveryError(
 				"Нет соединения с прибором",
@@ -88,16 +88,16 @@ func (s Additel) Disconnect(c *gin.Context) {
 		return
 	}
 
-	s.logger.Info("disconnected from Additel ADT780")
+	a.logger.Info("disconnected from Additel ADT780")
 	c.Status(http.StatusOK)
 }
 
-func (s Additel) safe() *domain.DeliveryError {
-	if !s.additel.Connected() {
-		settings, err := s.settings.RestoreSettings(domain.TypeSPMK700)
+func (a Additel) safe() *domain.DeliveryError {
+	if !a.additel.Connected() {
+		settings, err := a.settings.RestoreSettings(domain.TypeAdditel)
 		if err != nil {
 			err := errors.WithMessage(err, "handler.Additel.safe: RestoreSettings")
-			s.logger.Error(err)
+			a.logger.Error(err)
 			return domain.NewDeliveryError(
 				"Нет соединения с Additel ADT780",
 				err,
@@ -106,16 +106,16 @@ func (s Additel) safe() *domain.DeliveryError {
 
 		if settings == nil {
 			err := errors.New("handler.Additel.safe: empty settings")
-			s.logger.Error(err)
+			a.logger.Error(err)
 			return domain.NewDeliveryError(
 				"Нет соединения с Additel ADT780",
 				err,
 			)
 		}
 
-		if err := s.additel.CheckConnection(settings.Port, settings.BaudRate); err != nil {
+		if err := a.additel.CheckConnection(settings.Port, settings.BaudRate); err != nil {
 			err := errors.WithMessage(err, "handler.Additel.safe: CheckConnection")
-			s.logger.Error(err)
+			a.logger.Error(err)
 			return domain.NewDeliveryError(
 				"Нет соединения с Additel ADT780",
 				err,

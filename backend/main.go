@@ -112,6 +112,8 @@ func bindDependencies(
 	excelRepository := repository.NewExcelRepository(opener, xlsTemplate)
 	vpgRepository := repository.NewVPGRepository(logger)
 	rongtaRepository := repository.NewRongtaRepository(cfg.SPMK, template4025, logger)
+	additelRepository := repository.NewAdditelRepository(cfg.SPMK, domain.NewAdditelCommander(logger), logger)
+	ekRepository := repository.NewEKRepository(cfg.SPMK, logger)
 
 	spmkHandler := handler.NewSPMKHandler(spmkRepository, settingsRepository, logger)
 	protocolsHandler := handler.NewProtocolsHandler(protocolsRepository, dataRepository, excelRepository, logger)
@@ -119,8 +121,21 @@ func bindDependencies(
 	dataHandler := handler.NewDataHandler(dataRepository, logger)
 	vpgHandler := handler.NewVPGHandler(vpgRepository, settingsRepository, logger)
 	rongtaHandler := handler.NewRongtaHandler(rongtaRepository, settingsRepository, protocolsRepository, logger)
+	additelHandler := handler.NewAdditelHandler(additelRepository, settingsRepository, logger)
+	ekHandler := handler.NewEKHandler(ekRepository, settingsRepository, logger)
 
-	return internal.NewAPI(cfg.API, spmkHandler, settingsHandler, protocolsHandler, dataHandler, vpgHandler, rongtaHandler, logger)
+	return internal.NewAPI(
+		cfg.API,
+		spmkHandler,
+		settingsHandler,
+		protocolsHandler,
+		dataHandler,
+		vpgHandler,
+		rongtaHandler,
+		additelHandler,
+		ekHandler,
+		logger,
+	)
 }
 
 func openDB(cfg config.DatabaseConfig, migrations string, logger *logrus.Logger) *sql.DB {
