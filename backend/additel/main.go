@@ -33,11 +33,11 @@ const (
 	// 4 - plus pressure from in							1.385815,KGF
 	// 5 - minus pressure from in							0.006697106,KGF
 	// 6 - atmosphere pressure (in HPA)						990.6201,HPA
-	GetMeasurePressure = "measure:pressure1?"
+	GetMeasurePressure = "measure:pressure6?"
 
 	GetOutputStable = "output:stable?" // pressure is stable or not; [0, 1]
 
-	GetPressurePoint = "pressure?"  // current pressure point
+	GetPressurePoint = "pressure?" // current pressure point
 	SetPressurePoint = "pressure " // EOF; value [1...n]
 
 	GetPressureSpeed = "pressure:slew?" // 10.19716,KGF
@@ -55,7 +55,7 @@ const (
 
 func main() {
 	cfg := &serial.Config{
-		Name:        "/dev/cu.usbserial-14430",
+		Name:        "/dev/cu.usbserial-14330",
 		Baud:        9600,
 		ReadTimeout: 500 * time.Millisecond,
 	}
@@ -66,7 +66,7 @@ func main() {
 	}
 	defer port.Close()
 
-	payload := []byte(SetPressurePoint + "0" + "\n")
+	payload := []byte(CheckProduct + "\n")
 
 	if _, err := port.Write(payload); err != nil {
 		log.Fatal(err)

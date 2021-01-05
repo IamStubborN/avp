@@ -1,10 +1,10 @@
 package repository
 
 import (
+	"bufio"
 	"bytes"
 	"encoding/binary"
 	"io"
-	"log"
 	"sync"
 	"time"
 
@@ -21,6 +21,7 @@ type (
 		mutex   sync.Mutex
 		timeout time.Duration
 		conn    io.ReadWriteCloser
+		reader  *bufio.Reader
 		logger  *logrus.Entry
 	}
 )
@@ -38,6 +39,7 @@ func (e *EK) CheckConnection(port string, baud int) error {
 	defer e.mutex.Unlock()
 
 	if e.conn != nil {
+		e.reader = nil
 		_ = e.conn.Close()
 	}
 
@@ -50,11 +52,12 @@ func (e *EK) CheckConnection(port string, baud int) error {
 		return errors.WithMessage(err, "failed to open conn")
 	}
 
+	reader := bufio.NewReader(conn)
+
 	var resp domain.EKDevices
+	var b []byte
 	for count := 0; count < 10; count++ {
-		time.Sleep(time.Millisecond * 100)
-		b := make([]byte, 10)
-		_, err = conn.Read(b)
+		b, _, err = reader.ReadLine()
 		if err != nil {
 			if err == io.EOF {
 				err = errors.WithMessage(err, "no connection")
@@ -63,6 +66,10 @@ func (e *EK) CheckConnection(port string, baud int) error {
 
 			err = errors.WithMessage(err, "failed read from serial conn")
 			continue
+		}
+
+		if len(b) > 10 {
+			b = b[len(b)-10:]
 		}
 
 		if err = binary.Read(bytes.NewBuffer(b), binary.BigEndian, &resp); err != nil {
@@ -86,6 +93,7 @@ func (e *EK) CheckConnection(port string, baud int) error {
 	}
 
 	e.conn = conn
+	e.reader = reader
 
 	return nil
 }
@@ -95,10 +103,10 @@ func (e *EK) GetMeasures() (domain.EKDevices, error) {
 	defer e.mutex.Unlock()
 
 	var resp domain.EKDevices
+	var b []byte
+	var err error
 	for count := 0; count < 10; count++ {
-		time.Sleep(time.Millisecond * 100)
-		b := make([]byte, 10)
-		_, err := e.conn.Read(b)
+		b, _, err = e.reader.ReadLine()
 		if err != nil {
 			if err == io.EOF {
 				err = errors.WithMessage(err, "no connection")
@@ -109,8 +117,12 @@ func (e *EK) GetMeasures() (domain.EKDevices, error) {
 			continue
 		}
 
+		if len(b) > 10 {
+			b = b[len(b)-10:]
+		}
+
 		if err = binary.Read(bytes.NewBuffer(b), binary.BigEndian, &resp); err != nil {
-			log.Fatal(err)
+			continue
 		}
 
 		if resp.Code != [2]byte{0xFF, 0xFF} {
@@ -127,7 +139,7 @@ func (e *EK) Connected() bool {
 	e.mutex.Lock()
 	defer e.mutex.Unlock()
 
-	return e.conn != nil
+	return e.conn != nil && e.reader != nil
 }
 
 func (e *EK) Disconnect() error {
@@ -139,5 +151,6 @@ func (e *EK) Disconnect() error {
 	}
 
 	e.conn = nil
+	e.reader = nil
 	return nil
 }

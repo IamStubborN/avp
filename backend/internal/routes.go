@@ -45,7 +45,7 @@ func (a *API) routes(router *gin.Engine) {
 	gEK := v1.Group("ek")
 	{
 		gEK.POST("check", a.ek.CheckConnection)
-		gEK.POST("measures", a.ek.GetMeasures)
+		gEK.GET("measures", a.ek.GetMeasures)
 		gEK.POST("disconnect", a.ek.Disconnect)
 	}
 

@@ -95,7 +95,7 @@ func NewAdditelCommander(logger *logrus.Logger) *AdditelCommander {
 }
 
 func (ac AdditelCommander) CheckProductRequest() []byte {
-	return []byte(CheckProduct)
+	return []byte(CheckProduct + "\n")
 }
 
 func (ac AdditelCommander) CheckProductResponse(response []byte) (*AdditelProduct, error) {
@@ -113,7 +113,7 @@ func (ac AdditelCommander) CheckProductResponse(response []byte) (*AdditelProduc
 }
 
 func (ac AdditelCommander) CheckErrorRequest() []byte {
-	return []byte(CheckError)
+	return []byte(CheckError + "\n")
 }
 
 func (ac AdditelCommander) CheckErrorResponse(response []byte) (*AdditelError, error) {
@@ -131,7 +131,7 @@ func (ac AdditelCommander) CheckErrorResponse(response []byte) (*AdditelError, e
 }
 
 func (ac AdditelCommander) GetReferenceUpperLimitRequest() []byte {
-	return []byte(GetReferenceUpperLimit)
+	return []byte(GetReferenceUpperLimit + "\n")
 }
 
 func (ac AdditelCommander) GetReferenceUpperLimitResponse(response []byte) (*AdditelPressure, error) {
@@ -156,7 +156,7 @@ func (ac AdditelCommander) GetReferenceUpperLimitResponse(response []byte) (*Add
 }
 
 func (ac AdditelCommander) GetReferenceLowerLimitRequest() []byte {
-	return []byte(GetReferenceLowerLimit)
+	return []byte(GetReferenceLowerLimit + "\n")
 }
 
 func (ac AdditelCommander) GetReferenceLowerLimitResponse(response []byte) (*AdditelPressure, error) {
@@ -181,7 +181,7 @@ func (ac AdditelCommander) GetReferenceLowerLimitResponse(response []byte) (*Add
 }
 
 func (ac AdditelCommander) GetUpperLimitRequest() []byte {
-	return []byte(GetUpperLimit)
+	return []byte(GetUpperLimit + "\n")
 }
 
 func (ac AdditelCommander) GetUpperLimitResponse(response []byte) (*AdditelPressure, error) {
@@ -206,7 +206,7 @@ func (ac AdditelCommander) GetUpperLimitResponse(response []byte) (*AdditelPress
 }
 
 func (ac AdditelCommander) GetLowerLimitRequest() []byte {
-	return []byte(GetLowerLimit)
+	return []byte(GetLowerLimit + "\n")
 }
 
 func (ac AdditelCommander) GetLowerLimitResponse(response []byte) (*AdditelPressure, error) {
@@ -231,15 +231,15 @@ func (ac AdditelCommander) GetLowerLimitResponse(response []byte) (*AdditelPress
 }
 
 func (ac AdditelCommander) SetUpperLimit(value float64) []byte {
-	return []byte(SetUpperLimit + strconv.FormatFloat(value, 'f', 5, 64))
+	return []byte(SetUpperLimit + strconv.FormatFloat(value, 'f', 5, 64) + "\n")
 }
 
 func (ac AdditelCommander) SetLowerLimit(value float64) []byte {
-	return []byte(SetLowerLimit + strconv.FormatFloat(value, 'f', 5, 64))
+	return []byte(SetLowerLimit + strconv.FormatFloat(value, 'f', 5, 64) + "\n")
 }
 
 func (ac AdditelCommander) GetPressureRequest(value int64) []byte {
-	return []byte(fmt.Sprintf(GetMeasurePressure, strconv.FormatInt(value, 64)))
+	return []byte(fmt.Sprintf(GetMeasurePressure, strconv.FormatInt(value, 64)) + "\n")
 }
 
 func (ac AdditelCommander) GetPressureResponse(response []byte) (*AdditelPressure, error) {
@@ -264,7 +264,7 @@ func (ac AdditelCommander) GetPressureResponse(response []byte) (*AdditelPressur
 }
 
 func (ac AdditelCommander) GetPressureStableRequest() []byte {
-	return []byte(GetOutputStable)
+	return []byte(GetOutputStable + "\n")
 }
 
 func (ac AdditelCommander) GetPressureStableResponse(response []byte) (*AdditelStable, error) {
@@ -277,7 +277,7 @@ func (ac AdditelCommander) GetPressureStableResponse(response []byte) (*AdditelS
 }
 
 func (ac AdditelCommander) GetPressurePointRequest() []byte {
-	return []byte(GetPressurePoint)
+	return []byte(GetPressurePoint + "\n")
 }
 
 func (ac AdditelCommander) GetPressurePointResponse(response []byte) (*AdditelPressure, error) {
@@ -302,15 +302,15 @@ func (ac AdditelCommander) GetPressurePointResponse(response []byte) (*AdditelPr
 }
 
 func (ac AdditelCommander) SetPressurePoint(value float64) []byte {
-	return []byte(SetPressurePoint + strconv.FormatFloat(value, 'f', 5, 64))
+	return []byte(SetPressurePoint + strconv.FormatFloat(value, 'f', 5, 64) + "\n")
 }
 
 func (ac AdditelCommander) SetUnit(value int) []byte {
-	return []byte(SetUnit + strconv.FormatInt(int64(value), 64))
+	return []byte(SetUnit + strconv.FormatInt(int64(value), 64) + "\n")
 }
 
 func (ac AdditelCommander) GetUnitRequest() []byte {
-	return []byte(GetUnit)
+	return []byte(GetUnit + "\n")
 }
 
 func (ac AdditelCommander) GetUnitResponse(response []byte) (AdditelUnit, error) {

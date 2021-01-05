@@ -2,26 +2,26 @@
   <v-row justify="center">
     <v-col class="col-xs-12 col-md-8 col-lg-6">
       <v-tabs v-model="tab" centered icons-and-text>
-        <v-tab href="#tab-1">
+        <v-tab href="#tab-0">
           SPMK-700
           <v-icon>mdi-alpha-s-box</v-icon>
         </v-tab>
 
-        <v-tab href="#tab-2">
+        <v-tab href="#tab-1">
           ВПЖ-117
           <v-icon>mdi-alpha-b-box</v-icon>
         </v-tab>
 
-        <v-tab href="#tab-3">
+        <v-tab href="#tab-2">
           Rongta RP500
           <v-icon>mdi-alpha-r-box</v-icon>
         </v-tab>
 
-        <v-tab href="#tab-4">
+        <v-tab href="#tab-3">
           Additel ADT780
           <v-icon>mdi-alpha-a-box</v-icon>
         </v-tab>
-        <v-tab href="#tab-5">
+        <v-tab href="#tab-4">
           EK-04-USB
           <v-icon>mdi-alpha-e-box</v-icon>
         </v-tab>
@@ -30,7 +30,7 @@
         <v-tab-item
           v-for="(item, type, index) in getSettings"
           :key="index"
-          :value="'tab-' + (index + 1)"
+          :value="'tab-' + index"
         >
           <v-col>
             <v-card flat>
@@ -77,6 +77,8 @@ export default {
     this.LOAD_SETTINGS("spmk")
     this.LOAD_SETTINGS("vpg")
     this.LOAD_SETTINGS("rongta")
+    this.LOAD_SETTINGS("additel")
+    this.LOAD_SETTINGS("ek")
   },
 
   methods: {
