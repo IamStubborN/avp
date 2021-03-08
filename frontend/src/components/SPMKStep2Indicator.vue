@@ -8,7 +8,7 @@
             v-model="GET_CURRENT_PRESSURE"
             readonly
             append-icon="mdi-sync"
-            @click:append="SET_ZERO"
+            @click:append="SET_ZERO('spmk')"
             @click="this.revertPolling"
             :loading="this.polling !== null"
             label="Измерение"

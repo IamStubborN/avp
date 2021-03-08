@@ -5,6 +5,7 @@ import appBar from "./modules/app-bar"
 import settings from "./modules/settings"
 import app from "./modules/app"
 import spmk from "./modules/spmk"
+import sapphires from "./modules/sapphires"
 import parameters from "./modules/parameters"
 import indicator from "./modules/indicator"
 import data from "./modules/data"
@@ -18,6 +19,7 @@ export default new Vuex.Store({
     settings,
     app,
     spmk,
+    sapphires,
     parameters,
     indicator,
     data,

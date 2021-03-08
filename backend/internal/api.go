@@ -81,12 +81,16 @@ func (a *API) Run(ctx context.Context) {
 		defer cancel()
 
 		if err := s.Shutdown(shutdown); err != nil {
+			if err != http.ErrServerClosed {
+				a.logger.Fatalf("failed to start server: %v", err)
+			}
+
 			a.logger.Info("gin server shutdown: %v", err)
 		}
 	}()
 
 	a.logger.Infof("Starting gin server on %s", a.address)
-	// Starting server
+
 	if err := s.ListenAndServe(); err != nil {
 		a.logger.Info(err)
 	}

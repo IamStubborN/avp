@@ -31,11 +31,11 @@ func NewEKHandler(ek *repository.EK, settings *repository.Settings, logger *logr
 	}
 }
 
-func (s EK) CheckConnection(c *gin.Context) {
+func (ek EK) CheckConnection(c *gin.Context) {
 	var req serialPortConnectionRequest
 	if err := c.BindJSON(&req); err != nil {
 		err := errors.WithMessage(err, "handler.EK.CheckConnection: Bind")
-		s.logger.Error(err)
+		ek.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
 			domain.NewDeliveryError(
 				"Не удалось подключиться к прибору",
@@ -44,9 +44,9 @@ func (s EK) CheckConnection(c *gin.Context) {
 		return
 	}
 
-	if err := s.validator.Struct(req); err != nil {
+	if err := ek.validator.Struct(req); err != nil {
 		err := errors.WithMessage(err, "handler.EK.CheckConnection: Validate")
-		s.logger.Error(err)
+		ek.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
 			domain.NewDeliveryError(
 				"Не удалось подключиться к прибору",
@@ -55,9 +55,9 @@ func (s EK) CheckConnection(c *gin.Context) {
 		return
 	}
 
-	if err := s.ek.CheckConnection(req.Port, req.BaudRate); err != nil {
+	if err := ek.ek.CheckConnection(req.Port, req.BaudRate); err != nil {
 		err := errors.WithMessage(err, "handler.EK.CheckConnection")
-		s.logger.Error(err)
+		ek.logger.Error(err)
 		c.JSON(http.StatusBadRequest,
 			domain.NewDeliveryError(
 				"Не удалось подключиться к прибору",
@@ -66,38 +66,38 @@ func (s EK) CheckConnection(c *gin.Context) {
 		return
 	}
 
-	s.logger.Info("connection with EK-04-USB established")
+	ek.logger.Info("connection with EK-04-USB established")
 
 	c.Status(http.StatusOK)
 }
 
-func (s EK) GetMeasures(c *gin.Context) {
-	if err := s.safe(); err != nil {
+func (ek EK) GetMeasures(c *gin.Context) {
+	if err := ek.safe(); err != nil {
 		c.JSON(http.StatusInternalServerError, err)
 		return
 	}
 
-	pressure, err := s.ek.GetMeasures()
+	data, err := ek.ek.GetMeasures()
 	if err != nil {
-		err := errors.WithMessage(err, "handler.EK.GetPressure: GetPressure")
-		s.logger.Error(err)
+		err := errors.WithMessage(err, "handler.EK.GetMeasures: GetMeasures")
+		ek.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
 			domain.NewDeliveryError("Нет соединения с EK-04-USB", err))
 		return
 	}
 
-	c.JSON(http.StatusOK, pressure)
+	c.JSON(http.StatusOK, []uint16{data.Device1, data.Device2, data.Device3, data.Device4})
 }
 
-func (s EK) Disconnect(c *gin.Context) {
-	if !s.ek.Connected() {
+func (ek EK) Disconnect(c *gin.Context) {
+	if !ek.ek.Connected() {
 		c.Status(http.StatusOK)
 		return
 	}
 
-	if err := s.ek.Disconnect(); err != nil {
+	if err := ek.ek.Disconnect(); err != nil {
 		err := errors.WithMessage(err, "handler.EK.Disconnect: Disconnect")
-		s.logger.Error(err)
+		ek.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
 			domain.NewDeliveryError(
 				"Нет соединения с прибором",
@@ -106,16 +106,16 @@ func (s EK) Disconnect(c *gin.Context) {
 		return
 	}
 
-	s.logger.Info("disconnected from " + domain.TypeEK04)
+	ek.logger.Info("disconnected from " + domain.TypeEK04)
 	c.Status(http.StatusOK)
 }
 
-func (s EK) safe() *domain.DeliveryError {
-	if !s.ek.Connected() {
-		settings, err := s.settings.RestoreSettings(domain.TypeEK04)
+func (ek EK) safe() *domain.DeliveryError {
+	if !ek.ek.Connected() {
+		settings, err := ek.settings.RestoreSettings(domain.TypeEK04)
 		if err != nil {
 			err := errors.WithMessage(err, "handler.EK.safe: RestoreSettings")
-			s.logger.Error(err)
+			ek.logger.Error(err)
 			return domain.NewDeliveryError(
 				"Нет соединения с "+domain.TypeEK04,
 				err,
@@ -124,16 +124,16 @@ func (s EK) safe() *domain.DeliveryError {
 
 		if settings == nil {
 			err := errors.New("handler.EK.safe: empty settings")
-			s.logger.Error(err)
+			ek.logger.Error(err)
 			return domain.NewDeliveryError(
 				"Нет соединения с "+domain.TypeEK04,
 				err,
 			)
 		}
 
-		if err := s.ek.CheckConnection(settings.Port, settings.BaudRate); err != nil {
+		if err := ek.ek.CheckConnection(settings.Port, settings.BaudRate); err != nil {
 			err := errors.WithMessage(err, "handler.EK.safe: CheckConnection")
-			s.logger.Error(err)
+			ek.logger.Error(err)
 			return domain.NewDeliveryError(
 				"Нет соединения с "+domain.TypeEK04,
 				err,

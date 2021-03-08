@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"unicode"
 
 	"github.com/pkg/errors"
 	"github.com/sirupsen/logrus"
@@ -50,6 +51,8 @@ const (
 	GetPressurePoint = "pressure?" // current pressure point
 	SetPressurePoint = "pressure " // EOF; value [1...n]
 
+	SetZero = "sense:pressure:zero"
+
 	GetPressureSpeed = "pressure:slew?" // 10.19716,KGF
 	SetPressureSpeed = "pressure:slew " // EOF; value 0.120 KGF - 10.19716 KGF
 
@@ -61,6 +64,10 @@ const (
 
 	GetUnit = "unit?" // KGF
 	SetUnit = "unit " // EOF; value [unit_id]
+)
+
+const (
+	KGF = "KGF"
 )
 
 type (
@@ -85,8 +92,8 @@ type (
 	}
 
 	AdditelPressure struct {
-		Value float64
-		Unit  AdditelUnit
+		Value float64 `json:"value"`
+		Unit  string  `json:"unit"`
 	}
 )
 
@@ -149,14 +156,22 @@ func (ac AdditelCommander) GetReferenceUpperLimitResponse(response []byte) (*Add
 		return nil, errors.WithMessage(err, "invalid response for GetReferenceUpperLimitResponse")
 	}
 
-	// TODO: Check units
-	resp.Unit = AdditelUnit(split[1])
+	u := AdditelUnit(split[1])
+	if err := u.Validate(); err != nil {
+		return nil, err
+	}
+
+	resp.Unit = u.clear().response()
 
 	return &resp, nil
 }
 
 func (ac AdditelCommander) GetReferenceLowerLimitRequest() []byte {
 	return []byte(GetReferenceLowerLimit + "\n")
+}
+
+func (ac AdditelCommander) SetZeroRequest() []byte {
+	return []byte(SetZero + "\n")
 }
 
 func (ac AdditelCommander) GetReferenceLowerLimitResponse(response []byte) (*AdditelPressure, error) {
@@ -174,8 +189,12 @@ func (ac AdditelCommander) GetReferenceLowerLimitResponse(response []byte) (*Add
 		return nil, errors.WithMessage(err, "invalid response for GetReferenceLowerLimitResponse")
 	}
 
-	// TODO: Check units
-	resp.Unit = AdditelUnit(split[1])
+	u := AdditelUnit(split[1])
+	if err := u.Validate(); err != nil {
+		return nil, err
+	}
+
+	resp.Unit = u.clear().response()
 
 	return &resp, nil
 }
@@ -199,8 +218,12 @@ func (ac AdditelCommander) GetUpperLimitResponse(response []byte) (*AdditelPress
 		return nil, errors.WithMessage(err, "invalid response for GetUpperLimitResponse")
 	}
 
-	// TODO: Check units
-	resp.Unit = AdditelUnit(split[1])
+	u := AdditelUnit(split[1])
+	if err := u.Validate(); err != nil {
+		return nil, err
+	}
+
+	resp.Unit = u.clear().response()
 
 	return &resp, nil
 }
@@ -224,8 +247,12 @@ func (ac AdditelCommander) GetLowerLimitResponse(response []byte) (*AdditelPress
 		return nil, errors.WithMessage(err, "invalid response for GetUpperLimitResponse")
 	}
 
-	// TODO: Check units
-	resp.Unit = AdditelUnit(split[1])
+	u := AdditelUnit(split[1])
+	if err := u.Validate(); err != nil {
+		return nil, err
+	}
+
+	resp.Unit = u.clear().response()
 
 	return &resp, nil
 }
@@ -239,7 +266,7 @@ func (ac AdditelCommander) SetLowerLimit(value float64) []byte {
 }
 
 func (ac AdditelCommander) GetPressureRequest(value int64) []byte {
-	return []byte(fmt.Sprintf(GetMeasurePressure, strconv.FormatInt(value, 64)) + "\n")
+	return []byte(fmt.Sprintf(GetMeasurePressure, strconv.FormatInt(value, 10)) + "\n")
 }
 
 func (ac AdditelCommander) GetPressureResponse(response []byte) (*AdditelPressure, error) {
@@ -257,8 +284,12 @@ func (ac AdditelCommander) GetPressureResponse(response []byte) (*AdditelPressur
 		return nil, errors.WithMessage(err, "invalid response for GetPressureResponse")
 	}
 
-	// TODO: Check units
-	resp.Unit = AdditelUnit(split[1])
+	u := AdditelUnit(split[1])
+	if err := u.Validate(); err != nil {
+		return nil, err
+	}
+
+	resp.Unit = u.clear().response()
 
 	return &resp, nil
 }
@@ -295,8 +326,16 @@ func (ac AdditelCommander) GetPressurePointResponse(response []byte) (*AdditelPr
 		return nil, errors.WithMessage(err, "invalid response for GetPressurePointResponse")
 	}
 
-	// TODO: Check units
-	resp.Unit = AdditelUnit(split[1])
+	u := AdditelUnit(split[1])
+	if err := u.Validate(); err != nil {
+		return nil, err
+	}
+
+	fmt.Println(u)
+
+	resp.Unit = u.clear().response()
+
+	fmt.Println(resp.Unit)
 
 	return &resp, nil
 }
@@ -323,7 +362,34 @@ func (ac AdditelCommander) GetUnitResponse(response []byte) (AdditelUnit, error)
 	return u, nil
 }
 
-func (u AdditelUnit) Validate() error {
-	// TODO: Check units
+func (au AdditelUnit) Validate() error {
+	if au == "" {
+		return errors.New("empty response for additel unit")
+	}
+
 	return nil
+}
+
+func (au AdditelUnit) response() string {
+	switch au {
+	case KGF:
+		return kgcm2.String()
+	}
+
+	return ""
+}
+
+func (au AdditelUnit) clear() AdditelUnit {
+	var u []byte
+
+	for _, c := range string(au) {
+		if unicode.IsLetter(c) {
+			u = append(u, byte(c))
+			continue
+		}
+
+		break
+	}
+
+	return AdditelUnit(u)
 }

@@ -9,8 +9,8 @@ import (
 	"avp/backend/internal/domain"
 )
 
-func (d Data) SaveSPMKLatest(c *gin.Context) {
-	var req domain.LatestSMPKData
+func (d Data) SaveLatest(c *gin.Context) {
+	var req domain.LatestData
 	if err := c.BindJSON(&req); err != nil {
 		err := errors.WithMessage(err, "handler.Data.SaveSPMKLatest: Bind")
 		d.logger.Error(err)
@@ -21,6 +21,8 @@ func (d Data) SaveSPMKLatest(c *gin.Context) {
 			))
 		return
 	}
+
+	req.Type = domain.ParseType(c.Param("type"))
 
 	if err := d.validator.Struct(req); err != nil {
 		err := errors.WithMessage(err, "handler.Data.SaveSPMKLatest: Validate")
@@ -33,7 +35,7 @@ func (d Data) SaveSPMKLatest(c *gin.Context) {
 		return
 	}
 
-	if err := d.data.SaveSPMKLatest(c, req); err != nil {
+	if err := d.data.SaveLatest(c, req); err != nil {
 		err := errors.WithMessage(err, "handler.Data.SaveSPMKLatest: SaveSPMKLatest")
 		d.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
@@ -47,8 +49,8 @@ func (d Data) SaveSPMKLatest(c *gin.Context) {
 	c.Status(http.StatusOK)
 }
 
-func (d Data) GetSPMKLatest(c *gin.Context) {
-	latest, err := d.data.GetSPMKLatest(c)
+func (d Data) GetLatest(c *gin.Context) {
+	latest, err := d.data.GetLatest(c, domain.ParseType(c.Param("type")))
 	if err != nil {
 		err := errors.WithMessage(err, "handler.SPMK.GetSPMKLatest: GetSPMKLatest")
 		d.logger.Error(err)

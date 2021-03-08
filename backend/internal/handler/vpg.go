@@ -99,7 +99,7 @@ func (s VPG) GetParameters(c *gin.Context) {
 
 	parameters, err := s.VPGRepo.GetParameters()
 	if err != nil {
-		err := errors.WithMessage(err, "handler.VPG.GetPressure: GetPressure")
+		err := errors.WithMessage(err, "handler.VPG.GetMeasures: GetMeasures")
 		s.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
 			domain.NewDeliveryError("Нет соединения с ВПЖ-117", err))

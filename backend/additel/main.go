@@ -13,7 +13,7 @@ const (
 	CheckVersion = "system:version?" // 1999.0
 	CheckError   = "system:error?"   // 0,"No error"; -110,"Command header error;sense
 
-	Clear = "*cls" // EOF
+	Clear = "*rst" // EOF
 
 	GetUpperLimit = "calculate:limit:upper?" // 1,KGF
 	SetUpperLimit = "calculate:limit:upper " // EOF; value [1...n]
@@ -37,8 +37,8 @@ const (
 
 	GetOutputStable = "output:stable?" // pressure is stable or not; [0, 1]
 
-	GetPressurePoint = "pressure?" // current pressure point
-	SetPressurePoint = "pressure " // EOF; value [1...n]
+	GetPressurePoint = "pressure?"  // current pressure point
+	SetPressurePoint = "pressure 0" // EOF; value [1...n]
 
 	GetPressureSpeed = "pressure:slew?" // 10.19716,KGF
 	SetPressureSpeed = "pressure:slew " // EOF; value 0.120 KGF - 10.19716 KGF
@@ -55,7 +55,7 @@ const (
 
 func main() {
 	cfg := &serial.Config{
-		Name:        "/dev/cu.usbserial-14330",
+		Name:        "/dev/cu.usbserial-14430",
 		Baud:        9600,
 		ReadTimeout: 500 * time.Millisecond,
 	}
@@ -66,7 +66,7 @@ func main() {
 	}
 	defer port.Close()
 
-	payload := []byte(CheckProduct + "\n")
+	payload := []byte("sense:pressure:zero" + "\n")
 
 	if _, err := port.Write(payload); err != nil {
 		log.Fatal(err)

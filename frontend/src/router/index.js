@@ -1,6 +1,7 @@
 import Vue from "vue"
 import VueRouter from "vue-router"
 import SPMK from "@/views/SPMK"
+import Sapphires from "@/views/Sapphires"
 import Settings from "@/views/Settings"
 import Protocols from "@/views/Protocols"
 import Home from "../views/Home.vue"
@@ -24,7 +25,7 @@ const routes = [
   {
     path: "/sapphires",
     name: "Sapphires",
-    component: SPMK,
+    component: Sapphires,
   },
 
   {

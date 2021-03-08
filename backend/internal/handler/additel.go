@@ -71,6 +71,49 @@ func (a Additel) CheckConnection(c *gin.Context) {
 	c.Status(http.StatusOK)
 }
 
+func (a Additel) SetZero(c *gin.Context) {
+	if err := a.safe(); err != nil {
+		c.JSON(http.StatusInternalServerError, err)
+		return
+	}
+
+	if err := a.additel.SetZero(); err != nil {
+		err := errors.WithMessage(err, "handler.SPMK.SetZero: SetZero")
+		a.logger.Error(err)
+		c.JSON(http.StatusInternalServerError,
+			domain.NewDeliveryError(
+				"Не удалось подключиться к прибору",
+				err,
+			))
+		return
+	}
+
+	a.logger.Info("setZero on Additel ADT780")
+	c.Status(http.StatusOK)
+}
+
+func (a Additel) GetPressure(c *gin.Context) {
+	if err := a.safe(); err != nil {
+		c.JSON(http.StatusInternalServerError, err)
+		return
+	}
+
+	pressure, err := a.additel.GetCurrentPressure()
+	if err != nil {
+		err := errors.WithMessage(err, "handler.SPMK.SetZero: SetZero")
+		a.logger.Error(err)
+		c.JSON(http.StatusInternalServerError,
+			domain.NewDeliveryError(
+				"Не удалось подключиться к прибору",
+				err,
+			))
+		return
+	}
+
+	a.logger.Infof("getting pressure on Additel ADT780: %v, %s", pressure.Value, pressure.Unit)
+	c.JSON(http.StatusOK, pressure)
+}
+
 func (a Additel) Disconnect(c *gin.Context) {
 	if !a.additel.Connected() {
 		c.Status(http.StatusOK)

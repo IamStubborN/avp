@@ -389,6 +389,17 @@ func (a *Additel) SetPressurePoint(value float64) error {
 	return nil
 }
 
+func (a *Additel) SetZero() error {
+	a.mutex.Lock()
+	defer a.mutex.Unlock()
+
+	if _, err := a.conn.Write(a.commander.SetZeroRequest()); err != nil {
+		return errors.WithMessage(err, "failed write to serial conn")
+	}
+
+	return nil
+}
+
 func (a *Additel) SetUpperLimit(value float64) error {
 	a.mutex.Lock()
 	defer a.mutex.Unlock()

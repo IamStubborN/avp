@@ -39,6 +39,8 @@ func (a *API) routes(router *gin.Engine) {
 	gAdditel := v1.Group("additel")
 	{
 		gAdditel.POST("check", a.additel.CheckConnection)
+		gAdditel.GET("pressure", a.additel.GetPressure)
+		gAdditel.GET("zero", a.additel.SetZero)
 		gAdditel.POST("disconnect", a.additel.Disconnect)
 	}
 
@@ -66,9 +68,9 @@ func (a *API) routes(router *gin.Engine) {
 	gProtocols := v1.Group("protocols")
 	{
 		gProtocols.POST("", a.protocols.GetAll)
+		gProtocols.POST("save", a.protocols.Save)
 		gProtocols.GET("autocompletes", a.protocols.Autocompletes)
 		gProtocols.GET("counts", a.protocols.Counts)
-		gProtocols.POST("spmk", a.protocols.Save)
 		gProtocols.GET("excel/full/:id", a.protocols.ExcelFull)
 		gProtocols.GET("find/:number", a.protocols.Find)
 	}
@@ -76,8 +78,8 @@ func (a *API) routes(router *gin.Engine) {
 	{
 		gData.GET("", a.data.GetAll)
 
-		gData.POST("latest/spmk", a.data.SaveSPMKLatest)
-		gData.GET("latest/spmk", a.data.GetSPMKLatest)
+		gData.POST("latest/:type", a.data.SaveLatest)
+		gData.GET("latest/:type", a.data.GetLatest)
 
 		gData.POST("devices", a.data.InsertDevices)
 		gData.POST("sapphires", a.data.InsertSapphires)

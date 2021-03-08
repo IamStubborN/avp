@@ -20,15 +20,15 @@ export default {
         })
     },
 
-    SET_ZERO({ commit, getters }) {
-      if (!getters.IS_DEVICE_CONNECTED("spmk")) {
+    SET_ZERO({ commit, getters }, type) {
+      if (!getters.IS_DEVICE_CONNECTED(type)) {
         commit("addAlert", {
           type: "error",
           message: "Невозможно обнулить: нет соединения",
         })
       } else {
         axios
-          .get(`${BASE_URL}/spmk/zero`)
+          .get(`${BASE_URL}/${type}/zero`)
           .then(r => {
             if (r.status === 200) {
               commit("addAlert", {
@@ -380,6 +380,8 @@ export default {
 
     IS_DEVICE_CONNECTED: state => type => state.connection[type].isConnected,
     IS_SPMK_CONNECTED: state => state.connection.spmk.isConnected,
+    IS_ADDITEL_CONNECTED: state => state.connection.additel.isConnected,
+    IS_EK_CONNECTED: state => state.connection.ek.isConnected,
 
     IS_DEVICE_SETUP: ({ settings }) => type => {
       const addressExist = settings[type].hasOwnProperty("address")

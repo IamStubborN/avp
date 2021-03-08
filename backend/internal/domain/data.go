@@ -43,10 +43,11 @@ type (
 		Accuracy string `json:"accuracy"`
 	}
 
-	LatestSMPKData struct {
+	LatestData struct {
 		ReferenceNumber string `json:"reference_number" validate:"required"`
 		ReferenceLimit  string `json:"reference_limit" validate:"required"`
 		ReferenceUnit   string `json:"reference_unit" validate:"required"`
+		Type            string `json:"type" validate:"required"`
 		Operator        string `json:"operator" validate:"required"`
 		Temperature     string `json:"temperature" validate:"required"`
 		Pressure        string `json:"pressure" validate:"required"`

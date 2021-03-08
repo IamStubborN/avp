@@ -94,7 +94,7 @@ export default {
       }
 
       return axios
-        .post(`${BASE_URL}/protocols/spmk`, payload)
+        .post(`${BASE_URL}/protocols/save`, payload)
         .then(r => {
           if (r.status === 200) {
             commit("SAVE_LAST_IDS", r.data.ids)

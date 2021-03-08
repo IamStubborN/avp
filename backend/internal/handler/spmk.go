@@ -121,7 +121,7 @@ func (s SPMK) GetPressure(c *gin.Context) {
 
 	pressure, err := s.spmk.GetPressure()
 	if err != nil {
-		err := errors.WithMessage(err, "handler.SPMK.GetPressure: GetPressure")
+		err := errors.WithMessage(err, "handler.SPMK.GetMeasures: GetMeasures")
 		s.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
 			domain.NewDeliveryError("Нет соединения с SPMK-700", err))
