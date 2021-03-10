@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"database/sql"
 
 	"avp/backend/internal/domain"
 )
@@ -45,6 +46,10 @@ func (d Data) GetLatest(ctx context.Context, typ string) (*domain.LatestData, er
 		&data.Humidity,
 		&data.Type,
 	); err != nil {
+		if err == sql.ErrNoRows {
+			return nil, nil
+		}
+
 		return nil, err
 	}
 

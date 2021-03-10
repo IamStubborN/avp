@@ -64,11 +64,6 @@ func (h Protocols) Autocompletes(c *gin.Context) {
 		return
 	}
 
-	if len(manometers) == 0 && len(sapphires) == 0 {
-		c.Status(http.StatusNoContent)
-		return
-	}
-
 	c.JSON(http.StatusOK, gin.H{
 		domain.DeviceTypeSapphire:  sapphires,
 		domain.DeviceTypeManometer: manometers,
@@ -218,6 +213,17 @@ func (h Protocols) ExcelFull(c *gin.Context) {
 		c.JSON(http.StatusBadRequest,
 			domain.NewDeliveryError(
 				"Не правильный формат запроса на формирование протокола в Excel",
+				err,
+			))
+		return
+	}
+
+	if protocol == nil {
+		err := errors.New("handler.Protocols.ExcelFull: protocol not found")
+		h.logger.Error(err)
+		c.JSON(http.StatusBadRequest,
+			domain.NewDeliveryError(
+				"Не удалось сформировать протокол",
 				err,
 			))
 		return

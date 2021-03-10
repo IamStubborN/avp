@@ -1,29 +1,52 @@
 <template>
   <fixed-header class="col-12 pl-10 pr-10">
-    <div :class="GET_DEVICE_COUNT > 2 ? 'fix-header' : null">
+    <div :class="GET_SAPPHIRES_DEVICE_COUNT > 2 ? 'fix-header' : null">
       <v-card elevation="7" class="pt-6" dense>
-        <v-row dense class="justify-center align-content-center">
+        <v-row dense justify="center">
+          <v-text-field
+            class="measurement col-2 pa-2"
+            v-model="GET_ADDITEL_SYSTEM_PRESSURE_VALUE"
+            readonly
+            :label="'Давление в системе ' + GET_ADDITEL_PRESSURE_UNIT"
+            :value="0"
+            outlined
+          ></v-text-field>
+          <v-divider vertical class="mb-5 ml-3 mr-3"></v-divider>
           <v-text-field
             class="measurement col-2 pa-2"
             v-model="GET_ADDITEL_PRESSURE_VALUE"
             readonly
             append-icon="mdi-sync"
-            @click:append="SET_ZERO('additel')"
+            @click:append="
+              GET_SAPPHIRES_CONTROL.locked ? null : SET_ZERO('additel')
+            "
             @click="this.revertPolling"
             :loading="this.pollingAdditel !== null"
-            label="Измерение"
-            :value="0.0025"
+            :label="'Текущее давление ' + GET_ADDITEL_PRESSURE_UNIT"
+            :value="0"
             outlined
           ></v-text-field>
-          <v-select
-            style="font-size: 1rem"
-            class="col-2 pa-2"
-            label="Единицы"
-            :disabled="true"
-            :value="GET_ADDITEL_PRESSURE_UNIT"
-            :items="['kg/cm²']"
-            outlined
-          ></v-select>
+          <v-btn
+            :disabled="GET_SAPPHIRES_CONTROL.locked || !IS_ADDITEL_CONNECTED"
+            @click="START_SAPPHIRES_CALIBRATION(GET_SAPPHIRES_DEVICE_LIST)"
+            large
+            color="green"
+            class="mt-3 ml-3"
+            >Старт</v-btn
+          >
+          <v-btn
+            :disabled="!IS_ADDITEL_CONNECTED"
+            @click="
+              () => {
+                SET_SAPPHIRES_ZERO()
+                SET_STOPPED_SAPPHIRES_CALIBRATION(true)
+              }
+            "
+            large
+            color="error"
+            class="mt-3 ml-3"
+            >Сброс</v-btn
+          >
         </v-row>
       </v-card>
     </div>
@@ -54,11 +77,15 @@ export default {
 
   methods: {
     ...mapActions([
+      "SET_SAPPHIRES_ZERO",
       "UPDATE_ADDITEL_CURRENT_PRESSURE",
+      "UPDATE_ADDITEL_SYSTEM_VALUES",
       "UPDATE_EK_CURRENT_PRESSURE",
       "SET_ZERO",
+      "SET_STOPPED_SAPPHIRES_CALIBRATION",
       "SET_DEVICE_IS_CONNECTED",
       "CHANGE_PRESSURE_UNIT",
+      "START_SAPPHIRES_CALIBRATION",
     ]),
     revertPolling() {
       if (this.pollingAdditel === null) {
@@ -88,11 +115,21 @@ export default {
               clearInterval(this.pollingAdditel)
               this.pollingAdditel = null
             }
+
+            if (!(await this.UPDATE_ADDITEL_SYSTEM_VALUES())) {
+              await this.SET_DEVICE_IS_CONNECTED({
+                type: "additel",
+                isConnected: false,
+              })
+
+              clearInterval(this.pollingAdditel)
+              this.pollingAdditel = null
+            }
           } else {
-            await clearInterval(this.pollingAdditel)
+            clearInterval(this.pollingAdditel)
             this.pollingAdditel = null
           }
-        }, 500)
+        }, 2000)
       }
     },
     async pollDataEK() {
@@ -109,10 +146,10 @@ export default {
               this.pollingEK = null
             }
           } else {
-            await clearInterval(this.pollingEK)
+            clearInterval(this.pollingEK)
             this.pollingEK = null
           }
-        }, 1500)
+        }, 2000)
       }
     },
   },
@@ -133,13 +170,18 @@ export default {
 
   computed: {
     ...mapGetters([
+      "GET_SAPPHIRES_CONTROL",
       "GET_CURRENT_PRESSURE",
       "IS_DEVICE_CONNECTED",
-      "GET_DEVICE_COUNT",
+      "GET_SAPPHIRES_DEVICE_COUNT",
+      "GET_SAPPHIRES_DEVICE_LIST",
       "GET_CURRENT_UNIT",
       "IS_ADDITEL_CONNECTED",
       "IS_EK_CONNECTED",
       "GET_ADDITEL_PRESSURE_VALUE",
+      "GET_ADDITEL_SYSTEM_PRESSURE_VALUE",
+      "GET_ADDITEL_REFERENCE_LOWER_VALUE",
+      "GET_ADDITEL_REFERENCE_UPPER_VALUE",
       "GET_ADDITEL_PRESSURE_UNIT",
     ]),
   },

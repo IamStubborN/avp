@@ -78,7 +78,7 @@ type (
 	}
 
 	AdditelStable struct {
-		IsStable bool
+		IsStable bool `json:"stable"`
 	}
 
 	AdditelError struct {
@@ -97,8 +97,12 @@ type (
 	}
 )
 
+func (a AdditelError) Error() string {
+	return fmt.Sprintf("code: %v, message: %v", a.Code, a.Message)
+}
+
 func NewAdditelCommander(logger *logrus.Logger) *AdditelCommander {
-	return &AdditelCommander{logger: logger.WithFields(logrus.Fields{"component": "spmk_additel"})}
+	return &AdditelCommander{logger: logger.WithFields(logrus.Fields{"component": "additel"})}
 }
 
 func (ac AdditelCommander) CheckProductRequest() []byte {
@@ -299,12 +303,16 @@ func (ac AdditelCommander) GetPressureStableRequest() []byte {
 }
 
 func (ac AdditelCommander) GetPressureStableResponse(response []byte) (*AdditelStable, error) {
-	isStable, err := strconv.ParseBool(string(response))
+	if len(response) == 0 {
+		return nil, errors.New("empty response")
+	}
+
+	isStable, err := strconv.ParseInt(string(response[0]), 10, 64)
 	if err != nil {
 		return nil, errors.WithMessage(err, "invalid response for GetPressureStableResponse")
 	}
 
-	return &AdditelStable{IsStable: isStable}, err
+	return &AdditelStable{IsStable: isStable != 0}, err
 }
 
 func (ac AdditelCommander) GetPressurePointRequest() []byte {
@@ -342,6 +350,10 @@ func (ac AdditelCommander) GetPressurePointResponse(response []byte) (*AdditelPr
 
 func (ac AdditelCommander) SetPressurePoint(value float64) []byte {
 	return []byte(SetPressurePoint + strconv.FormatFloat(value, 'f', 5, 64) + "\n")
+}
+
+func (ac AdditelCommander) Clear() []byte {
+	return []byte(Clear + "\n")
 }
 
 func (ac AdditelCommander) SetUnit(value int) []byte {

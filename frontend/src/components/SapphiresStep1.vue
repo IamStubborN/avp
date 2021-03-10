@@ -80,6 +80,7 @@ export default {
               key !== "comment" &&
               key !== "next_calibration" &&
               key !== "currentPressure" &&
+              key !== "currentOutput" &&
               key !== "lowLimit" &&
               key !== "highLimit" &&
               key !== "lowOutput" &&

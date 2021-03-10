@@ -15,7 +15,7 @@ import (
 
 type (
 	Additel struct {
-		mutex     sync.Mutex
+		mutex     *sync.Mutex
 		timeout   time.Duration
 		commander *domain.AdditelCommander
 		conn      io.ReadWriteCloser
@@ -25,7 +25,7 @@ type (
 
 func NewAdditelRepository(cfg config.SPMKConfig, commander *domain.AdditelCommander, logger *logrus.Logger) *Additel {
 	return &Additel{
-		mutex:     sync.Mutex{},
+		mutex:     &sync.Mutex{},
 		timeout:   cfg.Timeout,
 		commander: commander,
 		logger:    logger.WithFields(logrus.Fields{"component": "repository.Additel"}),
@@ -91,14 +91,14 @@ func (a *Additel) CheckConnection(port string, baud int) error {
 	return nil
 }
 
-func (a *Additel) GetCurrentPressure() (*domain.AdditelPressure, error) {
+func (a *Additel) GetCurrentPressure(typ int64) (*domain.AdditelPressure, error) {
 	a.mutex.Lock()
 	defer a.mutex.Unlock()
 
 	var err error
 	var result *domain.AdditelPressure
 	for count := 0; count < 3; count++ {
-		_, err = a.conn.Write(a.commander.GetPressureRequest(domain.GetCurrentPressure))
+		_, err = a.conn.Write(a.commander.GetPressureRequest(typ))
 		if err != nil {
 			err = errors.WithMessage(err, "failed write to serial conn")
 			continue
@@ -378,6 +378,45 @@ func (a *Additel) GetUnit() (domain.AdditelUnit, error) {
 	return result, err
 }
 
+func (a *Additel) SetZero() error {
+	a.mutex.Lock()
+	defer a.mutex.Unlock()
+
+	if _, err := a.conn.Write(a.commander.SetZeroRequest()); err != nil {
+		return errors.WithMessage(err, "failed write to serial conn")
+	}
+
+	time.Sleep(time.Millisecond * 100)
+
+	if _, err := a.conn.Write(a.commander.CheckErrorRequest()); err != nil {
+		return errors.WithMessage(err, "failed write to serial conn")
+	}
+
+	time.Sleep(time.Millisecond * 100)
+
+	b := make([]byte, 50)
+	_, err := a.conn.Read(b)
+	if err != nil {
+		if err == io.EOF {
+			return nil
+		}
+
+		return errors.WithMessage(err, "failed read from serial conn")
+	}
+
+	result, err := a.commander.CheckErrorResponse(b)
+	if err != nil {
+		err = errors.WithMessage(err, "failed validation pressure response from serial conn")
+		return err
+	}
+
+	if result.Code == "0" {
+		return nil
+	}
+
+	return result
+}
+
 func (a *Additel) SetPressurePoint(value float64) error {
 	a.mutex.Lock()
 	defer a.mutex.Unlock()
@@ -386,14 +425,42 @@ func (a *Additel) SetPressurePoint(value float64) error {
 		return errors.WithMessage(err, "failed write to serial conn")
 	}
 
-	return nil
+	time.Sleep(time.Millisecond * 100)
+
+	if _, err := a.conn.Write(a.commander.CheckErrorRequest()); err != nil {
+		return errors.WithMessage(err, "failed write to serial conn")
+	}
+
+	time.Sleep(time.Millisecond * 100)
+
+	b := make([]byte, 50)
+	_, err := a.conn.Read(b)
+	if err != nil {
+		if err == io.EOF {
+			return nil
+		}
+
+		return errors.WithMessage(err, "failed read from serial conn")
+	}
+
+	result, err := a.commander.CheckErrorResponse(b)
+	if err != nil {
+		err = errors.WithMessage(err, "failed validation pressure response from serial conn")
+		return err
+	}
+
+	if result.Code == "0" {
+		return nil
+	}
+
+	return result
 }
 
-func (a *Additel) SetZero() error {
+func (a *Additel) Clear() error {
 	a.mutex.Lock()
 	defer a.mutex.Unlock()
 
-	if _, err := a.conn.Write(a.commander.SetZeroRequest()); err != nil {
+	if _, err := a.conn.Write(a.commander.Clear()); err != nil {
 		return errors.WithMessage(err, "failed write to serial conn")
 	}
 

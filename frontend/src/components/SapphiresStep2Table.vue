@@ -1,8 +1,14 @@
 <template>
   <v-card class="pa-2 ma-2" elevation="5">
-    <v-card-title class="headline justify-center">{{
-      device.name + ": " + device.number + " ---- " + device.currentPressure
-    }}</v-card-title>
+    <v-card-title>
+      <v-col class="pa-0 ma-0 text-lg-center">
+        {{ "Наименование: " + device.name + " | Зав. №: " + device.number }}
+      </v-col>
+    </v-card-title>
+    <v-row class="justify-space-around mb-3">
+      <div class="mt-1">Давление: {{ device.currentPressure }}</div>
+      <div class="mt-1">Выходной сигнал: {{ device.currentOutput }}</div>
+    </v-row>
     <v-divider></v-divider>
     <v-data-table
       hide-default-footer
@@ -20,15 +26,15 @@
         },
 
         {
-          text: 'Прямой ход',
+          text: 'mA',
           sortable: false,
-          value: 'upper',
+          value: 'output',
         },
 
         {
-          text: 'Установить',
+          text: 'Прямой ход',
           sortable: false,
-          value: 'btn',
+          value: 'upper',
         },
 
         {
@@ -69,29 +75,21 @@
         </v-icon>
       </template>
 
-      <template v-slot:item.btn="props">
-        <v-btn
-          @click="
-            fill(props.item, device.currentPressure, device.unit, 'upper')
+      <template v-slot:item.pressure="props">
+        <div
+          :class="
+            !GET_SAPPHIRES_CONTROL.locked && IS_ADDITEL_CONNECTED
+              ? 'black--text style-pointer'
+              : 'grey--text style-default'
           "
-          icon
-          class="mt-1"
-          color="primary"
+          @click="
+            !GET_SAPPHIRES_CONTROL.locked && IS_ADDITEL_CONNECTED
+              ? SET_SAPPHIRES_POINT(props.item.pressure)
+              : null
+          "
         >
-          <v-icon>
-            mdi-arrow-left
-          </v-icon>
-        </v-btn>
-        <v-btn
-          @click="fill(props.item, device.currentPressure, device.unit, 'down')"
-          icon
-          class="mt-1"
-          color="primary"
-        >
-          <v-icon>
-            mdi-arrow-right
-          </v-icon>
-        </v-btn>
+          {{ props.item.pressure }}
+        </div>
       </template>
 
       <template v-slot:item.upper="props">
@@ -141,7 +139,7 @@
 </template>
 
 <script>
-import { mapGetters } from "vuex"
+import { mapGetters, mapActions } from "vuex"
 
 export default {
   data() {
@@ -154,8 +152,6 @@ export default {
   },
   methods: {
     fill(item, value, unit, direction) {
-      console.log(item)
-      console.log(value)
       const fixed = this.GET_FIXED(unit)
 
       const val = value === "" ? 0 : value
@@ -177,9 +173,14 @@ export default {
         item.result = item.allowable_error >= item.result_error
       }
     },
+    ...mapActions(["SET_SAPPHIRES_POINT"]),
   },
   computed: {
-    ...mapGetters(["GET_FIXED"]),
+    ...mapGetters([
+      "GET_FIXED",
+      "IS_ADDITEL_CONNECTED",
+      "GET_SAPPHIRES_CONTROL",
+    ]),
   },
 }
 </script>
@@ -188,5 +189,13 @@ export default {
 .v-data-table > .v-data-table__wrapper > table > tbody > tr > td {
   align-content: center;
   font-size: 1rem !important;
+}
+
+.style-default {
+  cursor: text;
+}
+
+.style-pointer {
+  cursor: pointer;
 }
 </style>

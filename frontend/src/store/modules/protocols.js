@@ -123,14 +123,18 @@ export default {
 
             const date = `${da}.${mo}.${y} - ${ho}:${min}`
 
-            d = new Date(p.devices[0].next_calibration)
-            y = new Intl.DateTimeFormat("ru", { year: "numeric" }).format(d)
-            mo = new Intl.DateTimeFormat("ru", {
-              month: "2-digit",
-            }).format(d)
-            da = new Intl.DateTimeFormat("ru", { day: "2-digit" }).format(d)
+            let nextDate = "-"
 
-            const nextDate = `${da}.${mo}.${y}`
+            if (p.devices[0].hasOwnProperty("next_calibration")) {
+              d = new Date(p.devices[0].next_calibration)
+              y = new Intl.DateTimeFormat("ru", { year: "numeric" }).format(d)
+              mo = new Intl.DateTimeFormat("ru", {
+                month: "2-digit",
+              }).format(d)
+              da = new Intl.DateTimeFormat("ru", { day: "2-digit" }).format(d)
+
+              nextDate = `${da}.${mo}.${y}`
+            }
 
             tableProtocols.push({
               id: p.id,
@@ -181,8 +185,16 @@ export default {
     },
     SET_EXPIRATION_FILTER(state) {
       const date = new Date()
-      const firstDay = new Date(date.getFullYear(), date.getMonth(), 1)
-      const lastDay = new Date(date.getFullYear(), date.getMonth() + 1, 0)
+      const firstDay = new Date(
+        date.getFullYear(),
+        date.getMonth(),
+        1,
+      ).toISOString()
+      const lastDay = new Date(
+        date.getFullYear(),
+        date.getMonth() + 1,
+        0,
+      ).toISOString()
       state.filter.next_cal_dates = [firstDay, lastDay]
     },
     SET_DEVICE_NUMBERS_FILTER(state, numbers) {

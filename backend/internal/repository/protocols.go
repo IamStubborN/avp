@@ -29,8 +29,8 @@ func (p Protocols) Save(ctx context.Context, protocol domain.Protocol) ([]int64,
 	}
 	defer tx.Rollback()
 	queryProtocols := `insert into protocols (name, number, position, owner, accuracy, "limit", unit, points, date, next_calibration, result, 
-                  		     result_id, humidity, pressure, temperature, comment, operator, reference, mark, type) 
-                       		 values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
+                  		     result_id, humidity, pressure, temperature, comment, operator, reference, mark, type, output) 
+                       		 values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
 
 	queryPoints := `insert into results (pressures, uppers, downs, variations, errors, allowables, results) 
 						values (?,?,?,?,?,?,?)`
@@ -80,6 +80,7 @@ func (p Protocols) Save(ctx context.Context, protocol domain.Protocol) ([]int64,
 			protocol.Reference,
 			protocol.Mark,
 			protocol.Type,
+			toNullString(device.Output),
 		); err != nil {
 			return nil, err
 		}
@@ -118,7 +119,8 @@ func (p Protocols) Autocompletes(ctx context.Context, typ string) (map[string][]
 	}
 	defer rows.Close()
 
-	var numbers, positions []string
+	numbers := make([]string, 0)
+	positions := make([]string, 0)
 
 	for rows.Next() {
 		var number, position string
@@ -136,9 +138,9 @@ func (p Protocols) Autocompletes(ctx context.Context, typ string) (map[string][]
 	}, nil
 }
 
-func (p Protocols) ByID(ctx context.Context, id int64) (domain.Protocol, error) {
+func (p Protocols) ByID(ctx context.Context, id int64) (*domain.Protocol, error) {
 	query := `select protocols.id, name, number, position, owner, accuracy, "limit", unit, points, date, next_calibration, result, humidity, pressure, 
-						temperature, comment, operator, reference, mark, type, pressures, uppers, downs, variations, errors, 
+						temperature, comment, operator, reference, mark, type, output, pressures, uppers, downs, variations, errors, 
 						allowables, results from protocols
 			inner join results r on protocols.result_id = r.id where protocols.id = ?`
 
@@ -146,8 +148,8 @@ func (p Protocols) ByID(ctx context.Context, id int64) (domain.Protocol, error) 
 	var di domain.DeviceInfo
 
 	var pressures, uppers, downs, variations, errors, allowables, results string
-	var result, date, nextCalibration string
-	var comment sql.NullString
+	var result, date string
+	var comment, output, nextCalibration sql.NullString
 
 	err := p.db.QueryRowContext(ctx, query, id).Scan(
 		&protocol.ID,
@@ -168,8 +170,9 @@ func (p Protocols) ByID(ctx context.Context, id int64) (domain.Protocol, error) 
 		&comment,
 		&protocol.Operator,
 		&protocol.Reference,
-		&protocol.Type,
 		&protocol.Mark,
+		&protocol.Type,
+		&output,
 		&pressures,
 		&uppers,
 		&downs,
@@ -179,41 +182,53 @@ func (p Protocols) ByID(ctx context.Context, id int64) (domain.Protocol, error) 
 		&results,
 	)
 	if err != nil {
-		return domain.Protocol{}, err
+		if err == sql.ErrNoRows {
+			return nil, nil
+		}
+
+		return nil, err
 	}
 
 	protocol.Date, err = time.Parse("2006-01-02 15:04:05-07:00", date)
 	if err != nil {
-		return domain.Protocol{}, err
+		return nil, err
 	}
 
-	di.NextCalibration, err = time.Parse("2006-01-02 15:04:05-07:00", nextCalibration)
-	if err != nil {
-		return domain.Protocol{}, err
+	if nextCalibration.Valid {
+		t, err := time.Parse("2006-01-02 15:04:05-07:00", nextCalibration.String)
+		if err != nil {
+			return nil, err
+		}
+
+		di.NextCalibration = &t
 	}
 
 	di.Result, err = strconv.ParseBool(result)
 	if err != nil {
-		return domain.Protocol{}, err
+		return nil, err
 	}
 
 	if err := di.Fill(pressures, uppers, downs, variations, errors, allowables, results); err != nil {
-		return domain.Protocol{}, err
+		return nil, err
 	}
-
-	protocol.Devices = append(protocol.Devices, di)
 
 	if comment.Valid {
 		di.Comment = comment.String
 	}
 
-	return protocol, nil
+	if output.Valid {
+		di.Output = output.String
+	}
+
+	protocol.Devices = append(protocol.Devices, di)
+
+	return &protocol, nil
 }
 
 func (p Protocols) ByIDs(ctx context.Context, ids ...int64) ([]domain.Protocol, error) {
 	query := `select protocols.id, name, number, position, owner, accuracy, "limit", unit, 
        					points, date, next_calibration, result, humidity, pressure, 
-						temperature, comment, operator, reference, mark, type, pressures, uppers, downs, variations, errors, 
+						temperature, comment, operator, reference, mark, type, output, pressures, uppers, downs, variations, errors, 
 						allowables, results from protocols
 			inner join results r on protocols.result_id = r.id`
 
@@ -242,8 +257,8 @@ func (p Protocols) ByIDs(ctx context.Context, ids ...int64) ([]domain.Protocol, 
 		var di domain.DeviceInfo
 
 		var pressures, uppers, downs, variations, errors, allowables, results string
-		var result, date, nextCalibration string
-		var comment sql.NullString
+		var result, date string
+		var comment, output, nextCalibration sql.NullString
 
 		if err := rows.Scan(
 			&protocol.ID,
@@ -266,6 +281,7 @@ func (p Protocols) ByIDs(ctx context.Context, ids ...int64) ([]domain.Protocol, 
 			&protocol.Reference,
 			&protocol.Mark,
 			&protocol.Type,
+			&output,
 			&pressures,
 			&uppers,
 			&downs,
@@ -282,9 +298,13 @@ func (p Protocols) ByIDs(ctx context.Context, ids ...int64) ([]domain.Protocol, 
 			return nil, err
 		}
 
-		di.NextCalibration, err = time.Parse("2006-01-02 15:04:05-07:00", nextCalibration)
-		if err != nil {
-			return nil, err
+		if nextCalibration.Valid {
+			t, err := time.Parse("2006-01-02 15:04:05-07:00", nextCalibration.String)
+			if err != nil {
+				return nil, err
+			}
+
+			di.NextCalibration = &t
 		}
 
 		di.Result, err = strconv.ParseBool(result)
@@ -296,12 +316,15 @@ func (p Protocols) ByIDs(ctx context.Context, ids ...int64) ([]domain.Protocol, 
 			return nil, err
 		}
 
-		protocol.Devices = append(protocol.Devices, di)
-
 		if comment.Valid {
 			di.Comment = comment.String
 		}
 
+		if output.Valid {
+			di.Output = output.String
+		}
+
+		protocol.Devices = append(protocol.Devices, di)
 		protocols = append(protocols, protocol)
 	}
 
@@ -310,7 +333,7 @@ func (p Protocols) ByIDs(ctx context.Context, ids ...int64) ([]domain.Protocol, 
 
 func (p Protocols) ByNumberAndType(ctx context.Context, number, typ string) (*domain.Protocol, error) {
 	query := `select protocols.id, name, number, position, owner, accuracy, "limit", unit, points, date, next_calibration, result, humidity, pressure, 
-						temperature, comment, operator, reference, mark, type, pressures, uppers, downs, variations, errors, 
+						temperature, comment, operator, reference, mark, type, output, pressures, uppers, downs, variations, errors, 
 						allowables, results from protocols
 			inner join results r on protocols.result_id = r.id where protocols.number = ? and protocols.type = ? order by date desc limit 1`
 
@@ -318,8 +341,8 @@ func (p Protocols) ByNumberAndType(ctx context.Context, number, typ string) (*do
 	var di domain.DeviceInfo
 
 	var pressures, uppers, downs, variations, errors, allowables, results string
-	var result, date, nextCalibration string
-	var comment sql.NullString
+	var result, date string
+	var comment, output, nextCalibration sql.NullString
 
 	err := p.db.QueryRowContext(ctx, query, number, typ).Scan(
 		&protocol.ID,
@@ -342,6 +365,7 @@ func (p Protocols) ByNumberAndType(ctx context.Context, number, typ string) (*do
 		&protocol.Reference,
 		&protocol.Mark,
 		&protocol.Type,
+		&output,
 		&pressures,
 		&uppers,
 		&downs,
@@ -363,9 +387,13 @@ func (p Protocols) ByNumberAndType(ctx context.Context, number, typ string) (*do
 		return nil, err
 	}
 
-	di.NextCalibration, err = time.Parse("2006-01-02 15:04:05-07:00", nextCalibration)
-	if err != nil {
-		return nil, err
+	if nextCalibration.Valid {
+		t, err := time.Parse("2006-01-02 15:04:05-07:00", nextCalibration.String)
+		if err != nil {
+			return nil, err
+		}
+
+		di.NextCalibration = &t
 	}
 
 	di.Result, err = strconv.ParseBool(result)
@@ -377,18 +405,22 @@ func (p Protocols) ByNumberAndType(ctx context.Context, number, typ string) (*do
 		return nil, err
 	}
 
-	protocol.Devices = append(protocol.Devices, di)
-
 	if comment.Valid {
 		di.Comment = comment.String
 	}
+
+	if output.Valid {
+		di.Output = output.String
+	}
+
+	protocol.Devices = append(protocol.Devices, di)
 
 	return &protocol, nil
 }
 
 func (p Protocols) GetAll(ctx context.Context, filter domain.Filter) ([]domain.Protocol, int, error) {
 	query := `select protocols.id, name, number, position, owner, accuracy, "limit", unit, points, date, next_calibration, result, humidity, pressure, 
-						temperature, comment, operator, reference, mark, type, pressures, uppers, downs, variations, errors, 
+						temperature, comment, operator, reference, mark, type, output, pressures, uppers, downs, variations, errors, 
 						allowables, results from protocols
 			inner join results r on protocols.result_id = r.id`
 
@@ -419,8 +451,8 @@ func (p Protocols) GetAll(ctx context.Context, filter domain.Filter) ([]domain.P
 		var di domain.DeviceInfo
 
 		var pressures, uppers, downs, variations, errors, allowables, results string
-		var result, date, nextCalibration string
-		var comment sql.NullString
+		var result, date string
+		var comment, output, nextCalibration sql.NullString
 
 		if err := rows.Scan(
 			&protocol.ID,
@@ -443,6 +475,7 @@ func (p Protocols) GetAll(ctx context.Context, filter domain.Filter) ([]domain.P
 			&protocol.Reference,
 			&protocol.Mark,
 			&protocol.Type,
+			&output,
 			&pressures,
 			&uppers,
 			&downs,
@@ -459,9 +492,13 @@ func (p Protocols) GetAll(ctx context.Context, filter domain.Filter) ([]domain.P
 			return nil, 0, err
 		}
 
-		di.NextCalibration, err = time.Parse("2006-01-02 15:04:05-07:00", nextCalibration)
-		if err != nil {
-			return nil, 0, err
+		if nextCalibration.Valid {
+			t, err := time.Parse("2006-01-02 15:04:05-07:00", nextCalibration.String)
+			if err != nil {
+				return nil, 0, err
+			}
+
+			di.NextCalibration = &t
 		}
 
 		di.Result, err = strconv.ParseBool(result)
@@ -473,11 +510,15 @@ func (p Protocols) GetAll(ctx context.Context, filter domain.Filter) ([]domain.P
 			return nil, 0, err
 		}
 
-		protocol.Devices = append(protocol.Devices, di)
-
 		if comment.Valid {
 			di.Comment = comment.String
 		}
+
+		if output.Valid {
+			di.Output = output.String
+		}
+
+		protocol.Devices = append(protocol.Devices, di)
 
 		protocols = append(protocols, protocol)
 	}

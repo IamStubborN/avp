@@ -40,8 +40,12 @@ func (a *API) routes(router *gin.Engine) {
 	{
 		gAdditel.POST("check", a.additel.CheckConnection)
 		gAdditel.GET("pressure", a.additel.GetPressure)
+		gAdditel.GET("pressure/stable", a.additel.IsPressureStable)
+		gAdditel.GET("pressure/system", a.additel.GetSystemPressure)
+		gAdditel.POST("pressure", a.additel.SetPressure)
 		gAdditel.GET("zero", a.additel.SetZero)
 		gAdditel.POST("disconnect", a.additel.Disconnect)
+		gAdditel.GET("reference/limits", a.additel.GetReferenceLimits)
 	}
 
 	gEK := v1.Group("ek")

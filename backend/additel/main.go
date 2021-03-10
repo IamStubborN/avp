@@ -66,20 +66,24 @@ func main() {
 	}
 	defer port.Close()
 
-	payload := []byte("sense:pressure:zero" + "\n")
+	payload := []byte(CheckProduct + "\n")
 
-	if _, err := port.Write(payload); err != nil {
-		log.Fatal(err)
+	for i := 0; i < 100; i++ {
+
+		if _, err := port.Write(payload); err != nil {
+			log.Fatal(err)
+		}
+
+		b := make([]byte, 100)
+		// Reads up to 100 bytes
+		_, err = port.Read(b)
+		if err != nil {
+			fmt.Println(err)
+		}
+
+		fmt.Println(string(b))
+
 	}
-
-	b := make([]byte, 100)
-	// Reads up to 100 bytes
-	_, err = port.Read(b)
-	if err != nil {
-		fmt.Println(err)
-	}
-
-	fmt.Println(string(b))
 
 	// EK-04-USB
 

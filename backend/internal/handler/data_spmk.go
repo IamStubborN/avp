@@ -62,6 +62,11 @@ func (d Data) GetLatest(c *gin.Context) {
 		return
 	}
 
+	if latest == nil {
+		c.Status(http.StatusNoContent)
+		return
+	}
+
 	d.logger.Infof("latest: %v", latest)
 
 	c.JSON(http.StatusOK, latest)

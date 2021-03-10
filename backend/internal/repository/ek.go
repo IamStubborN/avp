@@ -132,6 +132,10 @@ func (e *EK) GetMeasures() (domain.EKDevices, error) {
 		break
 	}
 
+	if resp.Code != [2]byte{0xFF, 0xFF} {
+		return domain.EKDevices{}, errors.New("failed read from serial conn: not valid response")
+	}
+
 	return resp, nil
 }
 

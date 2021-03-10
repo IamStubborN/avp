@@ -20,7 +20,7 @@ func NewDataRepository(db *sql.DB) *Data {
 }
 
 func (d Data) GetAccuracies(ctx context.Context) ([]domain.Accuracy, error) {
-	query := `select id, name from accuracies`
+	query := `select id, name from accuracies order by name`
 
 	rows, err := d.db.QueryContext(ctx, query)
 	if err != nil {
@@ -43,7 +43,7 @@ func (d Data) GetAccuracies(ctx context.Context) ([]domain.Accuracy, error) {
 }
 
 func (d Data) GetLimits(ctx context.Context) ([]domain.Limit, error) {
-	query := `select id, name from limits`
+	query := `select id, name from limits order by cast(substr(name,1,1) as integer), cast(substr(name,3) as double)`
 
 	rows, err := d.db.QueryContext(ctx, query)
 	if err != nil {
@@ -66,7 +66,7 @@ func (d Data) GetLimits(ctx context.Context) ([]domain.Limit, error) {
 }
 
 func (d Data) GetOwners(ctx context.Context) ([]domain.Owner, error) {
-	query := `select id, name from owners`
+	query := `select id, name from owners order by name`
 
 	rows, err := d.db.QueryContext(ctx, query)
 	if err != nil {
@@ -89,7 +89,7 @@ func (d Data) GetOwners(ctx context.Context) ([]domain.Owner, error) {
 }
 
 func (d Data) GetDevices(ctx context.Context) ([]domain.Device, error) {
-	query := `select id, name, type from devices`
+	query := `select id, name, type from devices order by name`
 
 	rows, err := d.db.QueryContext(ctx, query)
 	if err != nil {
@@ -112,7 +112,7 @@ func (d Data) GetDevices(ctx context.Context) ([]domain.Device, error) {
 }
 
 func (d Data) GetOperators(ctx context.Context) ([]domain.Operator, error) {
-	query := `select id, name, mark from operators`
+	query := `select id, name, mark from operators order by name`
 
 	rows, err := d.db.QueryContext(ctx, query)
 	if err != nil {
@@ -135,7 +135,7 @@ func (d Data) GetOperators(ctx context.Context) ([]domain.Operator, error) {
 }
 
 func (d Data) GetOperatorByMark(ctx context.Context, mark string) (*domain.Operator, error) {
-	query := `select id, name, mark from operators where mark = ?`
+	query := `select id, name, mark from operators where mark = ? order by name`
 
 	var operator domain.Operator
 	if err := d.db.QueryRowContext(ctx, query, mark).Scan(&operator.ID, &operator.Name, &operator.Mark); err != nil {
@@ -150,7 +150,7 @@ func (d Data) GetOperatorByMark(ctx context.Context, mark string) (*domain.Opera
 }
 
 func (d Data) GetOperatorByName(ctx context.Context, name string) (*domain.Operator, error) {
-	query := `select id, name, mark from operators where name = ?`
+	query := `select id, name, mark from operators where name = ? order by name`
 
 	var operator domain.Operator
 	if err := d.db.QueryRowContext(ctx, query, name).Scan(&operator.ID, &operator.Name, &operator.Mark); err != nil {
@@ -165,7 +165,7 @@ func (d Data) GetOperatorByName(ctx context.Context, name string) (*domain.Opera
 }
 
 func (d Data) GetReferences(ctx context.Context) ([]domain.Reference, error) {
-	query := `select id, number, name, "limit", unit, accuracy, type from "references"`
+	query := `select id, number, name, "limit", unit, accuracy, type from "references" order by name`
 
 	rows, err := d.db.QueryContext(ctx, query)
 	if err != nil {

@@ -2,6 +2,8 @@
 
 import axios from "axios"
 
+import helpers from "@/store/modules/helpers"
+
 const BASE_URL = "http://localhost:3000/api/v1"
 
 export default {
@@ -30,6 +32,294 @@ export default {
           // eslint-disable-next-line no-unused-vars
           .catch(console.log)
       )
+    },
+
+    UPDATE_ADDITEL_SYSTEM_VALUES({ commit }) {
+      return axios
+        .get(`${BASE_URL}/additel/reference/limits`)
+        .then(r => {
+          if (r.status === 200) {
+            commit("SET_ADDITEL_REFERENCE_DATA", r.data)
+            return axios
+              .get(`${BASE_URL}/additel/pressure/system`)
+              .then(res => {
+                if (res.status === 200) {
+                  commit("SET_ADDITEL_SYSTEM_DATA", res.data)
+                  return true
+                }
+                return false
+              })
+              .catch(err => {
+                console.log(err)
+                commit("SET_DEVICE_IS_CONNECTED", {
+                  type: "additel",
+                  isConnected: false,
+                })
+                commit("addAlert", {
+                  type: "error",
+                  message: err.response.data.message,
+                })
+                return false
+              })
+          }
+          return false
+        })
+        .catch(err => {
+          console.log(err)
+          commit("SET_DEVICE_IS_CONNECTED", {
+            type: "additel",
+            isConnected: false,
+          })
+          commit("addAlert", {
+            type: "error",
+            message: err.response.data.message,
+          })
+          return false
+        })
+    },
+
+    async START_SAPPHIRES_CALIBRATION({ commit, getters, dispatch }, devices) {
+      const set = new Set()
+
+      for (const device of devices) {
+        for (const cal of device.calibration) {
+          set.add(cal.pressure)
+        }
+      }
+
+      const points = Array.from(set).sort()
+      const maxPoint = Math.max.apply(null, points)
+
+      if (await dispatch("CHECK_CALIBRATION_AVAILABILITY", maxPoint * 1.1)) {
+        commit("CHANGE_CONTROL", {
+          stable: false,
+          locked: true,
+        })
+
+        for (const point of points) {
+          if (getters.GET_STOPPED_SAPPHIRES_CALIBRATION) {
+            commit("CHANGE_CONTROL", {
+              stable: true,
+              locked: false,
+            })
+
+            commit("SET_STOPPED_SAPPHIRES_CALIBRATION", false)
+
+            return
+          }
+
+          if (await dispatch("SET_SAPPHIRES_POINT_SILENT", point)) {
+            await helpers.sl(1000)
+            if (getters.GET_STOPPED_SAPPHIRES_CALIBRATION) {
+              commit("CHANGE_CONTROL", {
+                stable: true,
+                locked: false,
+              })
+
+              commit("SET_STOPPED_SAPPHIRES_CALIBRATION", false)
+
+              return
+            }
+            for (const device of devices) {
+              for (const cal of device.calibration) {
+                if (cal.pressure === point) {
+                  cal.upper = device.currentPressure
+                }
+              }
+            }
+          }
+        }
+
+        if (getters.GET_STOPPED_SAPPHIRES_CALIBRATION) {
+          commit("CHANGE_CONTROL", {
+            stable: true,
+            locked: false,
+          })
+
+          commit("SET_STOPPED_SAPPHIRES_CALIBRATION", false)
+
+          return
+        }
+
+        await dispatch("SET_SAPPHIRES_POINT_SILENT", maxPoint * 1.1)
+        await helpers.sl(1000)
+
+        if (getters.GET_STOPPED_SAPPHIRES_CALIBRATION) {
+          commit("CHANGE_CONTROL", {
+            stable: true,
+            locked: false,
+          })
+
+          commit("SET_STOPPED_SAPPHIRES_CALIBRATION", false)
+
+          return
+        }
+
+        for (const point of points.reverse()) {
+          if (getters.GET_STOPPED_SAPPHIRES_CALIBRATION) {
+            commit("CHANGE_CONTROL", {
+              stable: true,
+              locked: false,
+            })
+
+            commit("SET_STOPPED_SAPPHIRES_CALIBRATION", false)
+
+            return
+          }
+
+          if (await dispatch("SET_SAPPHIRES_POINT_SILENT", point)) {
+            await helpers.sl(1000)
+            if (getters.GET_STOPPED_SAPPHIRES_CALIBRATION) {
+              commit("CHANGE_CONTROL", {
+                stable: true,
+                locked: false,
+              })
+
+              commit("SET_STOPPED_SAPPHIRES_CALIBRATION", false)
+
+              return
+            }
+
+            for (const device of devices) {
+              for (const cal of device.calibration) {
+                if (cal.pressure === point) {
+                  cal.down = device.currentPressure
+
+                  const variation = Math.abs(cal.upper - cal.down)
+                  const resultErrorUpper = Math.abs(cal.pressure - cal.upper)
+                  const resultErrorDown = Math.abs(cal.pressure - cal.down)
+
+                  cal.variation_error = variation.toFixed(4)
+
+                  cal.result_error = Math.max(
+                    variation,
+                    resultErrorUpper,
+                    resultErrorDown,
+                  ).toFixed(4)
+                  cal.result = cal.allowable_error >= cal.result_error
+                }
+              }
+            }
+          }
+        }
+
+        if (!getters.GET_STOPPED_SAPPHIRES_CALIBRATION) {
+          commit("CHANGE_CONTROL", {
+            stable: true,
+            locked: false,
+          })
+
+          commit("addAlert", {
+            type: "success",
+            message: "Калибровка завершена",
+          })
+        }
+      }
+    },
+
+    CHECK_CALIBRATION_AVAILABILITY({ commit, getters }, point) {
+      if (!getters.IS_DEVICE_CONNECTED("additel")) {
+        commit("addAlert", {
+          type: "error",
+          message: "Невозможно установить давление: нет соединения",
+        })
+        return false
+      }
+      if (getters.GET_ADDITEL_SYSTEM_PRESSURE_VALUE <= +point * 1.1) {
+        commit("addAlert", {
+          type: "error",
+          message:
+            "Невозможно установить давление: в системе недостаточно давления",
+        })
+        return false
+      }
+      if (
+        getters.GET_ADDITEL_REFERENCE_LOWER_VALUE >= +point ||
+        getters.GET_ADDITEL_REFERENCE_UPPER_VALUE <= +point * 1.1
+      ) {
+        commit("addAlert", {
+          type: "error",
+          message: "Невозможно установить давление: выше лимита датчика",
+        })
+        return false
+      }
+
+      return true
+    },
+
+    async SET_SAPPHIRES_POINT_SILENT({ commit }, point) {
+      const res = await helpers.setPoint(commit, +point)
+      await helpers.sl(1000)
+      if (res) {
+        if (await helpers.waitStable(commit)) {
+          return true
+        }
+      }
+      return false
+    },
+
+    async SET_SAPPHIRES_ZERO({ commit }) {
+      commit("CHANGE_CONTROL", {
+        stable: false,
+        locked: true,
+      })
+
+      const res = await helpers.setPoint(commit, 0)
+
+      await helpers.sl(1000)
+
+      if (res) {
+        if (await helpers.waitStable(commit)) {
+          commit("CHANGE_CONTROL", {
+            stable: true,
+            locked: false,
+          })
+
+          commit("addAlert", {
+            type: "success",
+            message: "Давление успешно сброшено",
+          })
+
+          return true
+        }
+      }
+
+      return false
+    },
+
+    async SET_SAPPHIRES_POINT({ commit, getters, dispatch }, point) {
+      if (await dispatch("CHECK_CALIBRATION_AVAILABILITY", point * 1.1)) {
+        commit("CHANGE_CONTROL", {
+          stable: false,
+          locked: true,
+        })
+
+        const res = await helpers.setPoint(commit, +point)
+        await helpers.sl(1000)
+
+        if (res) {
+          if (
+            (await helpers.waitStable(commit)) &&
+            !getters.GET_STOPPED_SAPPHIRES_CALIBRATION
+          ) {
+            commit("CHANGE_CONTROL", {
+              stable: true,
+              locked: false,
+            })
+            commit("addAlert", {
+              type: "success",
+              message: "Давление успешно установлено",
+            })
+
+            return true
+          }
+        }
+      }
+      return false
+    },
+
+    SET_STOPPED_SAPPHIRES_CALIBRATION({ commit }, value) {
+      commit("SET_STOPPED_SAPPHIRES_CALIBRATION", value)
     },
 
     LOAD_SAPPHIRES_LATEST_PARAMETERS({ commit }, type) {
@@ -95,12 +385,21 @@ export default {
       const parameters = getters.GET_PARAMETERS
       const devices = getters.GET_SAPPHIRES_DEVICE_LIST
 
-      // eslint-disable-next-line no-restricted-syntax
+      let result = true
+
       for (const d of devices) {
-        const years = parseInt(d.next.split(" ")[0], 10)
-        const date = new Date(parameters.currentDate)
-        date.setFullYear(date.getFullYear() + years)
-        d.next_calibration = date
+        for (const cal of d.calibration) {
+          if (!cal.result) {
+            result = false
+          }
+        }
+
+        if (result) {
+          const years = parseInt(d.next.split(" ")[0], 10)
+          const date = new Date(parameters.currentDate)
+          date.setFullYear(date.getFullYear() + years)
+          d.next_calibration = date
+        }
       }
 
       const payload = {
@@ -110,13 +409,13 @@ export default {
         pressure: parameters.pressure,
         temperature: parameters.temperature,
         date: parameters.currentDate,
-        reference: `Additel: ${calibrationData.additel.number};EK-04-USB: ${calibrationData.ek.number}`,
+        reference: `Additel ADT780: ${calibrationData.additel.number};EK-04-USB: ${calibrationData.ek.number}`,
         type: "sapphire",
         devices,
       }
 
       return axios
-        .post(`${BASE_URL}/protocols`, payload)
+        .post(`${BASE_URL}/protocols/save`, payload)
         .then(r => {
           if (r.status === 200) {
             commit("SAVE_LAST_IDS", r.data.ids)
@@ -144,7 +443,7 @@ export default {
         const highOutput = outputSplits[1]
 
         const limitStep = highLimit / (device.points - 1)
-        const outputStep = highOutput - lowOutput / (device.points - 1)
+        const outputStep = (highOutput - lowOutput) / (device.points - 1)
 
         for (let i = 0; i < device.points; i += 1) {
           let pressure = i === 0 ? lowLimit : limitStep * i
@@ -152,7 +451,7 @@ export default {
             pressure = 0
           }
 
-          const output = i === 0 ? lowLimit : outputStep * i
+          const output = i === 0 ? lowOutput : +lowOutput + outputStep * i
 
           calibration.push({
             point: i + 1,
@@ -163,7 +462,7 @@ export default {
             result_error: null,
             allowable_error: ((highLimit * device.accuracy) / 100).toFixed(4),
             result: false,
-            output,
+            output: Number(output).toFixed(4),
           })
         }
         device.calibration = calibration
@@ -202,6 +501,23 @@ export default {
     },
   },
   mutations: {
+    CHANGE_CONTROL(state, control) {
+      state.control.stable = control.stable
+      state.control.locked = control.locked
+    },
+
+    SET_STOPPED_SAPPHIRES_CALIBRATION(state, value) {
+      state.control.stopped = value
+    },
+
+    SET_ADDITEL_REFERENCE_DATA(state, data) {
+      state.additelReference = data
+    },
+
+    SET_ADDITEL_SYSTEM_DATA(state, data) {
+      state.additelSystemPressure = data
+    },
+
     SET_SAPPHIRES_OBSERVER(state, observer) {
       state.sapphiresObserver = observer
     },
@@ -247,7 +563,7 @@ export default {
       item.owner = "РУД-1"
       item.accuracy = "0.25"
       item.comment = null
-      item.limit = "0:16"
+      item.limit = "0:1"
       item.unit = "kg/cm²"
       item.output = "4-20"
       item.next_calibration = null
@@ -280,18 +596,22 @@ export default {
           device.highOutput !== null &&
           device.lowOutput !== null
         ) {
-          // console.log(device)
-          // console.log("first: ", data[i] / 1000 - device.lowOutput)
-          // console.log("second: ", device.highOutput - device.lowOutput)
-          // console.log("third: ", device.highLimit - device.lowLimit)
-          // console.log("fourth: ", device.lowLimit)
-
-          device.currentPressure = (
-            ((data[i] / 1000 - device.lowOutput) /
-              (device.highOutput - device.lowOutput)) *
-              (device.highLimit - device.lowLimit) +
-            device.lowLimit
-          ).toFixed(4)
+          device.currentOutput = (data[i] / 1000).toFixed(4)
+          if (parseFloat(device.highOutput) > parseFloat(device.lowOutput)) {
+            device.currentPressure = (
+              ((device.currentOutput - device.lowOutput) /
+                (device.highOutput - device.lowOutput)) *
+                (device.highLimit - device.lowLimit) +
+              device.lowLimit
+            ).toFixed(4)
+          } else {
+            device.currentPressure = (
+              ((device.highOutput - device.currentOutput) /
+                (device.highOutput - device.lowOutput)) *
+                (device.highLimit - device.lowLimit) +
+              device.lowLimit
+            ).toFixed(4)
+          }
         }
       }
     },
@@ -309,6 +629,7 @@ export default {
         //   limit: null,
         //   output: null,
         //   currentPressure: null,
+        //   currentOutput: null,
         //   unit: null,
         //   points: 5,
         //   next: "1 год",
@@ -323,9 +644,10 @@ export default {
           owner: "РУД-1",
           accuracy: "0.25",
           comment: null,
-          limit: "0:16",
+          limit: "0:1",
           output: "4-20",
           currentPressure: 0,
+          currentOutput: 0,
           unit: "kg/cm²",
           points: 5,
           next: "1 год",
@@ -348,6 +670,25 @@ export default {
     additelPressure: {
       value: 0,
       unit: "",
+    },
+    additelReference: {
+      upper: {
+        value: 0,
+        unit: "",
+      },
+      lower: {
+        value: 0,
+        unit: "",
+      },
+    },
+    additelSystemPressure: {
+      value: 0,
+      unit: "",
+    },
+    control: {
+      stopped: false,
+      stable: true,
+      locked: false,
     },
     sapphiresStep: 1,
     sapphiresObserver: null,
@@ -377,8 +718,38 @@ export default {
       return state.additelPressure.unit
     },
 
+    GET_ADDITEL_REFERENCE_UPPER_VALUE(state) {
+      return state.additelReference.upper.value.toFixed(4)
+    },
+    GET_ADDITEL_REFERENCE_UPPER_UNIT(state) {
+      return state.additelReference.upper.unit
+    },
+
+    GET_ADDITEL_REFERENCE_LOWER_VALUE(state) {
+      return state.additelReference.lower.value.toFixed(4)
+    },
+    GET_ADDITEL_REFERENCE_LOWER_UNIT(state) {
+      return state.additelReference.lower.unit
+    },
+
+    GET_ADDITEL_SYSTEM_PRESSURE_VALUE(state) {
+      return state.additelSystemPressure.value.toFixed(4)
+    },
+
+    GET_ADDITEL_SYSTEM_PRESSURE_UNIT(state) {
+      return state.additelSystemPressure.unit
+    },
+
+    GET_STOPPED_SAPPHIRES_CALIBRATION(state) {
+      return state.control.stopped
+    },
+
     GET_SAPPHIRES_OBSERVER(state) {
       return state.sapphiresObserver
+    },
+
+    GET_SAPPHIRES_CONTROL(state) {
+      return state.control
     },
 
     GET_SAPPHIRES_CALIBRATION(state) {

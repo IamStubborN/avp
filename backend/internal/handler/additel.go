@@ -78,11 +78,11 @@ func (a Additel) SetZero(c *gin.Context) {
 	}
 
 	if err := a.additel.SetZero(); err != nil {
-		err := errors.WithMessage(err, "handler.SPMK.SetZero: SetZero")
+		err := errors.WithMessage(err, "handler.Additel.SetZero: SetZero")
 		a.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
 			domain.NewDeliveryError(
-				"Не удалось подключиться к прибору",
+				"Невозможно обнулить, необходимо сбросить давление",
 				err,
 			))
 		return
@@ -92,15 +92,155 @@ func (a Additel) SetZero(c *gin.Context) {
 	c.Status(http.StatusOK)
 }
 
+func (a Additel) SetPressure(c *gin.Context) {
+	if err := a.safe(); err != nil {
+		c.JSON(http.StatusInternalServerError, err)
+		return
+	}
+
+	var req AdditelSetPointRequest
+
+	if err := c.Bind(&req); err != nil {
+		err := errors.WithMessage(err, "handler.Additel.SetPressure: Bind")
+		a.logger.Error(err)
+		c.JSON(http.StatusInternalServerError,
+			domain.NewDeliveryError(
+				"Не удалось подключиться к прибору",
+				err,
+			))
+		return
+	}
+
+	if err := a.validator.Struct(req); err != nil {
+		err := errors.WithMessage(err, "handler.Additel.SetPressure: Validate")
+		a.logger.Error(err)
+		c.JSON(http.StatusBadRequest,
+			domain.NewDeliveryError(
+				"Не удалось подключиться к прибору",
+				err,
+			))
+		return
+	}
+
+	if err := a.additel.SetPressurePoint(req.Point); err != nil {
+		switch e := err.(type) {
+		case *domain.AdditelError:
+			switch e.Code {
+			case "-222":
+				c.JSON(http.StatusBadRequest,
+					domain.NewDeliveryError(
+						"Невозможно установить давление: лимит датчика",
+						err,
+					))
+				return
+			}
+		}
+		err := errors.WithMessage(err, "handler.Additel.SetPressure: SetPressurePoint")
+		a.logger.Error(err)
+		c.JSON(http.StatusInternalServerError,
+			domain.NewDeliveryError(
+				"Не удалось подключиться к прибору",
+				err,
+			))
+		return
+	}
+
+	a.logger.Infof("setting pressure on Additel ADT780: %v", req.Point)
+
+	c.Status(http.StatusOK)
+}
+
+func (a Additel) IsPressureStable(c *gin.Context) {
+	if err := a.safe(); err != nil {
+		c.JSON(http.StatusInternalServerError, err)
+		return
+	}
+
+	result, err := a.additel.GetPressureStable()
+	if err != nil {
+		err := errors.WithMessage(err, "handler.Additel.IsPressureStable: GetPressureStable")
+		a.logger.Error(err)
+		c.JSON(http.StatusInternalServerError,
+			domain.NewDeliveryError(
+				"Не удалось подключиться к прибору",
+				err,
+			))
+		return
+	}
+
+	c.JSON(http.StatusOK, result)
+}
+
+func (a Additel) GetReferenceLimits(c *gin.Context) {
+	if err := a.safe(); err != nil {
+		c.JSON(http.StatusInternalServerError, err)
+		return
+	}
+
+	lower, err := a.additel.GetReferenceLowerLimit()
+	if err != nil {
+		err := errors.WithMessage(err, "handler.Additel.GetReferenceDevice: GetReferenceLowerLimit")
+		a.logger.Error(err)
+		c.JSON(http.StatusInternalServerError,
+			domain.NewDeliveryError(
+				"Не удалось подключиться к прибору",
+				err,
+			))
+		return
+	}
+
+	upper, err := a.additel.GetReferenceUpperLimit()
+	if err != nil {
+		err := errors.WithMessage(err, "handler.Additel.GetReferenceDevice: GetReferenceUpperLimit")
+		a.logger.Error(err)
+		c.JSON(http.StatusInternalServerError,
+			domain.NewDeliveryError(
+				"Не удалось подключиться к прибору",
+				err,
+			))
+		return
+	}
+
+	a.logger.Infof("reference limits is: lower - %v,%v; upper:  %v,%v",
+		lower.Value, lower.Unit, upper.Value, upper.Unit)
+
+	c.JSON(http.StatusOK, gin.H{
+		"lower": lower,
+		"upper": upper,
+	})
+}
+func (a Additel) GetSystemPressure(c *gin.Context) {
+	if err := a.safe(); err != nil {
+		c.JSON(http.StatusInternalServerError, err)
+		return
+	}
+
+	pressure, err := a.additel.GetCurrentPressure(domain.GetPlusPressure)
+	if err != nil {
+		err := errors.WithMessage(err, "handler.Additel.GetLimits: GetLowerLimit")
+		a.logger.Error(err)
+		c.JSON(http.StatusInternalServerError,
+			domain.NewDeliveryError(
+				"Не удалось подключиться к прибору",
+				err,
+			))
+		return
+	}
+
+	a.logger.Infof("current system pressure is: %v,%v", pressure.Value, pressure.Unit)
+
+	c.JSON(http.StatusOK, pressure)
+}
+
 func (a Additel) GetPressure(c *gin.Context) {
 	if err := a.safe(); err != nil {
 		c.JSON(http.StatusInternalServerError, err)
 		return
 	}
 
-	pressure, err := a.additel.GetCurrentPressure()
+	pressure, err := a.additel.GetCurrentPressure(domain.GetCurrentPressure)
 	if err != nil {
-		err := errors.WithMessage(err, "handler.SPMK.SetZero: SetZero")
+		err := errors.WithMessage(err, "handler.Additel.SetZero: SetZero")
 		a.logger.Error(err)
 		c.JSON(http.StatusInternalServerError,
 			domain.NewDeliveryError(

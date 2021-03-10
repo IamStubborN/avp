@@ -350,7 +350,6 @@ export default {
       set() {},
       get() {
         const dates = []
-        // eslint-disable-next-line no-restricted-syntax
         for (const date of this.GET_FILTER.next_cal_dates) {
           const d = new Date(date)
           const ye = new Intl.DateTimeFormat("ru", { year: "numeric" }).format(

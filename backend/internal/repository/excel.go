@@ -4,6 +4,7 @@ import (
 	"io"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/360EntSecGroup-Skylar/excelize/v2"
@@ -25,7 +26,7 @@ func NewExcelRepository(opener *Opener, template io.ReadSeeker) *Excel {
 	}
 }
 
-func (e Excel) FullProtocol(protocol domain.Protocol) error {
+func (e Excel) FullProtocol(protocol *domain.Protocol) error {
 	defer e.template.Seek(0, 0)
 	xlsx, err := excelize.OpenReader(e.template)
 	if err != nil {
@@ -84,8 +85,21 @@ func (e Excel) FullProtocol(protocol domain.Protocol) error {
 	if err := xlsx.SetCellStr(sheet, "C18", protocol.Humidity+" %"); err != nil {
 		return err
 	}
-	if err := xlsx.SetCellStr(sheet, "C19", protocol.Reference); err != nil {
-		return err
+
+	splits := strings.Split(protocol.Reference, ";")
+
+	if len(splits) == 1 {
+		if err := xlsx.SetCellStr(sheet, "C19", protocol.Reference); err != nil {
+			return err
+		}
+	} else {
+		if err := xlsx.SetCellStr(sheet, "C19", splits[0]); err != nil {
+			return err
+		}
+
+		if err := xlsx.SetCellStr(sheet, "C20", splits[1]); err != nil {
+			return err
+		}
 	}
 
 	if err := xlsx.SetCellStr(sheet, "F8", "Точки"); err != nil {
@@ -114,6 +128,16 @@ func (e Excel) FullProtocol(protocol domain.Protocol) error {
 
 	if err := xlsx.SetCellValue(sheet, "AB12", allowable); err != nil {
 		return err
+	}
+
+	if protocol.Devices[0].Comment != "" {
+		if err := xlsx.SetCellValue(sheet, "B26", "Комментарий:"); err != nil {
+			return err
+		}
+
+		if err := xlsx.SetCellValue(sheet, "C26", protocol.Devices[0].Comment); err != nil {
+			return err
+		}
 	}
 
 	startIndex := 11

@@ -89,9 +89,9 @@ func main() {
 		}()
 	}
 
-	// if err := opener.Browser(cfg.Web.Address); err != nil {
-	// 	l.Fatalf("failed to open browser: %v", err)
-	// }
+	if err := opener.Browser(cfg.Web.Address); err != nil {
+		l.Fatalf("failed to open browser: %v", err)
+	}
 
 	wg.Wait()
 }
@@ -249,7 +249,7 @@ func web(ctx context.Context, cfg config.WebConfig, dist *rice.HTTPBox, logger *
 		defer cancel()
 
 		if err := s.Shutdown(shutdown); err != nil {
-			l.Info("http server shutdown: %v", err)
+			l.Infof("http server shutdown: %v", err)
 		}
 	}()
 

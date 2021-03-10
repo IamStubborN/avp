@@ -17,6 +17,8 @@
         "vue"
     ],
     "rules": {
+        "no-restricted-syntax": "off",
+        "no-await-in-loop": "off",
         "prettier/prettier": "error",
         "arrow-parens": ["error", "as-needed"],
         "quotes": ["error", "double"],

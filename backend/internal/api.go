@@ -66,8 +66,8 @@ func (a *API) Run(ctx context.Context) {
 	s := &http.Server{
 		Addr:         a.address,
 		Handler:      router,
-		ReadTimeout:  30 * time.Second,
-		WriteTimeout: 40 * time.Second,
+		ReadTimeout:  120 * time.Second,
+		WriteTimeout: 20 * time.Second,
 	}
 
 	go func() {
@@ -85,7 +85,7 @@ func (a *API) Run(ctx context.Context) {
 				a.logger.Fatalf("failed to start server: %v", err)
 			}
 
-			a.logger.Info("gin server shutdown: %v", err)
+			a.logger.Infof("gin server shutdown: %v", err)
 		}
 	}()
 

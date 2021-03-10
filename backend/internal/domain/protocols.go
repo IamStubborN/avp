@@ -41,7 +41,7 @@ type (
 		Output            string             `json:"output,omitempty"`
 		Unit              string             `json:"unit" validation:"required"`
 		Points            int                `json:"points" validation:"required"`
-		NextCalibration   time.Time          `json:"next_calibration" validation:"required"`
+		NextCalibration   *time.Time         `json:"next_calibration,omitempty" validation:"required"`
 		Result            bool               `json:"result"` // only for retrieving
 		CalibrationPoints []CalibrationPoint `json:"calibration" validation:"required"`
 	}

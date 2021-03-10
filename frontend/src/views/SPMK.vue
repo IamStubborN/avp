@@ -7,7 +7,7 @@
         </v-stepper-step>
         <v-divider />
         <v-stepper-step color="green" step="2">
-          Проведение поверки
+          Проведение калибровки
         </v-stepper-step>
       </v-stepper-header>
       <v-stepper-items>
