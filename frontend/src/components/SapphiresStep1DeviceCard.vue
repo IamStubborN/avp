@@ -106,8 +106,8 @@
         <v-divider class="d-lg-none"></v-divider>
       </v-col>
       <v-col class="col-md-4 col-12">
-        <v-row>
-          <v-col class="pt-2 pb-2">
+        <v-row class="ma-0 pa-0 justify-space-between">
+          <v-col class="ma-0 pa-0 pt-2">
             <validation-provider
               name="Предел измерений"
               rules="required"

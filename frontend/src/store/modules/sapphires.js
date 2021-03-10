@@ -547,26 +547,26 @@ export default {
 
     NEW_SAPPHIRES_CALIBRATION(state) {
       const item = state.sapphiresDeviceList[0]
-      // item.number = ""
-      // item.name = null
-      // item.position = ""
-      // item.owner = null
-      // item.accuracy = null
-      // item.comment = null
-      // item.limit = null
-      // item.unit = null
-      // item.output = null
-      // item.next_calibration = null
-      item.number = "123"
-      item.name = "Сапфир-22ДД-2470"
-      item.position = "345"
-      item.owner = "РУД-1"
-      item.accuracy = "0.25"
+      item.number = ""
+      item.name = null
+      item.position = ""
+      item.owner = null
+      item.accuracy = null
       item.comment = null
-      item.limit = "0:1"
-      item.unit = "kg/cm²"
-      item.output = "4-20"
+      item.limit = null
+      item.unit = null
+      item.output = null
       item.next_calibration = null
+      // item.number = "123"
+      // item.name = "Сапфир-22ДД-2470"
+      // item.position = "345"
+      // item.owner = "РУД-1"
+      // item.accuracy = "0.25"
+      // item.comment = null
+      // item.limit = "0:1"
+      // item.unit = "kg/cm²"
+      // item.output = "4-20"
+      // item.next_calibration = null
 
       state.sapphiresDeviceList = [item]
     },
@@ -618,37 +618,19 @@ export default {
 
     SET_SAPPHIRES_DEVICE_COUNT(state, count) {
       while (state.sapphiresDeviceList.length < count) {
-        // state.sapphiresDeviceList.push({
-        //   id: state.sapphiresDeviceList.length,
-        //   number: null,
-        //   name: null,
-        //   position: null,
-        //   owner: null,
-        //   accuracy: null,
-        //   comment: null,
-        //   limit: null,
-        //   output: null,
-        //   currentPressure: null,
-        //   currentOutput: null,
-        //   unit: null,
-        //   points: 5,
-        //   next: "1 год",
-        //   next_calibration: null,
-        //   calibration: [],
-        // })
         state.sapphiresDeviceList.push({
           id: state.sapphiresDeviceList.length,
-          number: "123",
-          name: "Сапфир-22ДД-2470",
-          position: "154",
-          owner: "РУД-1",
-          accuracy: "0.25",
+          number: null,
+          name: null,
+          position: null,
+          owner: null,
+          accuracy: null,
           comment: null,
-          limit: "0:1",
-          output: "4-20",
-          currentPressure: 0,
-          currentOutput: 0,
-          unit: "kg/cm²",
+          limit: null,
+          output: null,
+          currentPressure: null,
+          currentOutput: null,
+          unit: null,
           points: 5,
           next: "1 год",
           next_calibration: null,
