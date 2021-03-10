@@ -107,7 +107,7 @@
       </v-col>
       <v-col class="col-md-4 col-12">
         <v-row class="ma-0 pa-0 justify-space-between">
-          <v-col class="ma-0 pa-0 pt-2">
+          <v-col class="ma-0 pa-0">
             <validation-provider
               name="Предел измерений"
               rules="required"
@@ -117,6 +117,7 @@
                 v-model="item.limit"
                 :error-messages="errors"
                 editable
+                class="pa-2"
                 :items="
                   GET_ALL_DATA.limits.data
                     .filter(val => {
