@@ -4,7 +4,6 @@ spmk:
   timeout: 300ms
 database:
   driver: sqlite3
-#  dsn: file:database.db?_pragma_key=x'aSVzJOpIrxgBhMUAkN39Ksrq2HHEYCAkd3gZaWVjPsywAX4trfa9GlZVDg6Iga%2Faqe0LuavNeUqQV1ha%2Bdvxt13wVnZE%2BDx5NgSCqqe5%2BHALey99iJ%2FD5RHQY%2B2FHD6IFoV%2BBDQT3akG0QAIymu%2FWt8r'&_pragma_cipher_page_size=4096
   dsn: file:database.db
   timeout: 2s
 api:

@@ -179,3 +179,12 @@ create table if not exists settings
 
 create unique index if not exists settings_type_uindex
     on settings (type);
+
+
+create table if not exists machines
+(
+    id   integer not null
+        constraint machine_pk
+            primary key autoincrement,
+    machine text not null
+)

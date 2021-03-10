@@ -45,7 +45,5 @@ func NewConfig(cfg []byte, logger *logrus.Logger) *Config {
 		l.Fatalf("can't unmarshal config: %v", err)
 	}
 
-	l.Infof("config was loaded: %+v", config)
-
 	return &config
 }
