@@ -53,6 +53,13 @@ func (e *EK) CheckConnection(port string, baud int) error {
 	}
 
 	reader := bufio.NewReader(conn)
+	n := reader.Buffered()
+	if n >= 10 {
+		_, err := reader.Discard(n - (n - 10))
+		if err != nil {
+			return errors.WithMessage(err, "failed to discard bytes")
+		}
+	}
 
 	var resp domain.EKDevices
 	var arr []byte
@@ -91,6 +98,14 @@ func (e *EK) CheckConnection(port string, baud int) error {
 func (e *EK) GetMeasures() (*domain.EKDevices, error) {
 	e.mutex.Lock()
 	defer e.mutex.Unlock()
+
+	n := e.reader.Buffered()
+	if n >= 10 {
+		_, err := e.reader.Discard(n - (n - 10))
+		if err != nil {
+			return nil, errors.WithMessage(err, "failed to discard bytes")
+		}
+	}
 
 	var resp domain.EKDevices
 	var arr []byte
