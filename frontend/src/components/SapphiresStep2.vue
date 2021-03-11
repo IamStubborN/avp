@@ -3,17 +3,42 @@
     <v-dialog persistent max-width="450px" v-model="dialog">
       <v-card>
         <v-card-title class="headline grey lighten-2">
-          Поверка завершена
+          Калибровка завершена
         </v-card-title>
-        <v-row>
-          <v-btn color="blue" @click="assignDevices" text
-            >Просмотреть протоколы
-          </v-btn>
-          <v-btn color="blue" @click="newCalibration()" text
-            >Новая калибровка
-          </v-btn>
-          <v-btn color="blue" @click="PRINT_TAGS" text>Печать бирок</v-btn>
-        </v-row>
+        <v-list dense>
+          <v-list-item-group>
+            <v-list-item @click="newCalibration()">
+              <v-list-item-icon>
+                <v-icon>mdi-new-box</v-icon>
+              </v-list-item-icon>
+              <v-list-item-content>
+                <v-list-item-title class="text-button"
+                  >Новая калибровка</v-list-item-title
+                >
+              </v-list-item-content>
+            </v-list-item>
+            <v-list-item @click="assignDevices">
+              <v-list-item-icon>
+                <v-icon>mdi-view-list</v-icon>
+              </v-list-item-icon>
+              <v-list-item-content>
+                <v-list-item-title class="text-button"
+                  >Просмотреть протоколы</v-list-item-title
+                >
+              </v-list-item-content>
+            </v-list-item>
+            <v-list-item @click="PRINT_TAGS">
+              <v-list-item-icon>
+                <v-icon>mdi-printer</v-icon>
+              </v-list-item-icon>
+              <v-list-item-content>
+                <v-list-item-title class="text-button"
+                  >Печать бирок
+                </v-list-item-title>
+              </v-list-item-content>
+            </v-list-item>
+          </v-list-item-group>
+        </v-list>
       </v-card>
     </v-dialog>
     <v-row>

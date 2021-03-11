@@ -56,7 +56,7 @@
             RESET_PAGE()
             LOAD_PROTOCOLS()
           "
-          :items="['РУД-1', 'РУД-2', 'РУД-3', 'РУД-4']"
+          :items="GET_ALL_DATA.owners.data.map(owner => owner.name)"
           hide-details
         ></v-select>
       </v-col>
@@ -210,7 +210,7 @@ export default {
   async mounted() {
     window.addEventListener("scroll", this.updateScroll)
     await this.LOAD_AUTOCOMPLETES()
-    // await this.LOAD_PROTOCOLS()
+    await this.LOAD_ALL_DATA()
   },
   methods: {
     updateScroll() {
@@ -229,6 +229,7 @@ export default {
       "SET_FILTER_DATES",
       "SET_PAGINATION",
       "LOAD_AUTOCOMPLETES",
+      "LOAD_ALL_DATA",
       "LOAD_COUNTS",
       "CLEAR_FILTER",
       "GENERATE_EXCEL",
@@ -327,6 +328,7 @@ export default {
       "GET_FILTER",
       "GET_AUTOCOMPLETES",
       "GET_COUNTS",
+      "GET_ALL_DATA",
     ]),
     dateRangeText: {
       set() {},

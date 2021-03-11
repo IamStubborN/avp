@@ -37,8 +37,8 @@ const (
 
 	GetOutputStable = "output:stable?" // pressure is stable or not; [0, 1]
 
-	GetPressurePoint = "pressure?"  // current pressure point
-	SetPressurePoint = "pressure 0" // EOF; value [1...n]
+	GetPressurePoint = "pressure?"         // current pressure point
+	SetPressurePoint = "pressure 16.00000" // EOF; value [1...n]
 
 	GetPressureSpeed = "pressure:slew?" // 10.19716,KGF
 	SetPressureSpeed = "pressure:slew " // EOF; value 0.120 KGF - 10.19716 KGF
@@ -55,7 +55,7 @@ const (
 
 func main() {
 	cfg := &serial.Config{
-		Name:        "/dev/cu.usbserial-14430",
+		Name:        "/dev/cu.usbserial-142130",
 		Baud:        9600,
 		ReadTimeout: 500 * time.Millisecond,
 	}
@@ -66,24 +66,20 @@ func main() {
 	}
 	defer port.Close()
 
-	payload := []byte(CheckProduct + "\n")
+	payload := []byte(SetPressurePoint + "\n")
 
-	for i := 0; i < 100; i++ {
-
-		if _, err := port.Write(payload); err != nil {
-			log.Fatal(err)
-		}
-
-		b := make([]byte, 100)
-		// Reads up to 100 bytes
-		_, err = port.Read(b)
-		if err != nil {
-			fmt.Println(err)
-		}
-
-		fmt.Println(string(b))
-
+	if _, err := port.Write(payload); err != nil {
+		log.Fatal(err)
 	}
+
+	b := make([]byte, 100)
+	// Reads up to 100 bytes
+	_, err = port.Read(b)
+	if err != nil {
+		fmt.Println(err)
+	}
+
+	fmt.Println(string(b))
 
 	// EK-04-USB
 

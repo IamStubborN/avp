@@ -33,17 +33,19 @@ export default {
     this.SET_SAPPHIRES_STEP(1)
   },
 
-  mounted() {
-    this.setupAvailablePorts()
-    this.LOAD_SAPPHIRES_LATEST_PARAMETERS("ek")
-    this.LOAD_SAPPHIRES_LATEST_PARAMETERS("additel")
+  async mounted() {
+    await this.setupAvailablePorts()
+    await this.LOAD_SAPPHIRES_LATEST_PARAMETERS("ek")
+    await this.LOAD_SAPPHIRES_LATEST_PARAMETERS("additel")
+    await this.LOAD_SAPPHIRES_LATEST_PARAMETERS("vpg")
+    await this.LOAD_SAPPHIRES_LATEST_PARAMETERS("rongta")
     this.pollData()
     this.LOAD_ALL_DATA()
-    this.CHECK_SETTINGS_SILENT("additel")
-    this.CHECK_SETTINGS_SILENT("ek")
-    this.CHECK_SETTINGS_SILENT("vpg")
-    this.CHECK_SETTINGS_SILENT("rongta")
-    this.LOAD_AUTOCOMPLETES()
+    await this.LOAD_AUTOCOMPLETES()
+    await this.CHECK_SETTINGS_SILENT("additel")
+    await this.CHECK_SETTINGS_SILENT("ek")
+    await this.CHECK_SETTINGS_SILENT("vpg")
+    await this.CHECK_SETTINGS_SILENT("rongta")
   },
 
   computed: {

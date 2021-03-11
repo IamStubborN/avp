@@ -109,10 +109,10 @@ export default {
         req.paper = state.settings[type].paper.value
       }
 
-      axios
+      await axios
         .post(`${BASE_URL}/${type}/check`, req)
-        .then(() => {
-          axios
+        .then(async () => {
+          await axios
             .post(`${BASE_URL}/settings/save`, req)
             .then(() => {
               commit("SET_DEVICE_IS_CONNECTED", {
@@ -158,10 +158,10 @@ export default {
         req.paper = state.settings[type].paper.value
       }
 
-      axios
+      await axios
         .post(`${BASE_URL}/${type}/check`, req)
-        .then(() => {
-          axios
+        .then(async () => {
+          await axios
             .post(`${BASE_URL}/settings/save`, req)
             .then(() => {
               commit("SET_DEVICE_IS_CONNECTED", {

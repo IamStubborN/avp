@@ -124,11 +124,19 @@ export default {
 
           const result = {}
 
-          values.devices.data.forEach(item => {
-            if (item.name === protocol.name) {
-              result.name = protocol.name
-            }
-          })
+          if (data.type === "manometer") {
+            values.devices.data.forEach(item => {
+              if (item.name === protocol.name) {
+                result.name = protocol.name
+              }
+            })
+          } else {
+            values.sapphires.data.forEach(item => {
+              if (item.name === protocol.name) {
+                result.name = protocol.name
+              }
+            })
+          }
 
           values.accuracies.data.forEach(item => {
             if (item.name === protocol.accuracy) {
@@ -158,9 +166,15 @@ export default {
           result.position = protocol.position
           result.points = protocol.points
 
-          commit("LOAD_LATEST_PROTOCOL_BY_NUMBER", result)
+          if (data.type === "manometer") {
+            commit("LOAD_LATEST_PROTOCOL_BY_NUMBER", result)
+          } else {
+            result.output = protocol.output
+            commit("LOAD_LATEST_PROTOCOL_SAPPHIRES_BY_NUMBER", result)
+          }
         })
         .catch(err => {
+          console.log(err)
           commit("addAlert", {
             type: "error",
             message: err.response.data.message,

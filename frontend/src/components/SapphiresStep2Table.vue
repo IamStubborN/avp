@@ -1,9 +1,40 @@
 <template>
   <v-card class="pa-2 ma-2" elevation="5">
     <v-card-title>
-      <v-col class="pa-0 ma-0 text-lg-center">
-        {{ "Наименование: " + device.name + " | Зав. №: " + device.number }}
-      </v-col>
+      <v-row class="pa-0 ma-0 justify-center">
+        <div class="mt-1" style="font-size: large">
+          {{ "Наименование: " + device.name + " | Зав. №: " + device.number }}
+        </div>
+        <v-btn
+          large
+          icon
+          :disabled="GET_SAPPHIRES_CONTROL.locked || !IS_ADDITEL_CONNECTED"
+          @click="START_SAPPHIRES_CALIBRATION([device])"
+          color="green darken-3"
+          class="ml-5"
+          ><v-icon>mdi-play-box-outline</v-icon></v-btn
+        >
+        <v-btn
+          large
+          icon
+          @click="
+            () => {
+              device.calibration.map(item => {
+                item.upper = null
+                item.down = null
+                item.variation_error = null
+                item.result_error = null
+                item.result = false
+              })
+            }
+          "
+          color="red darken-3"
+          :disabled="GET_SAPPHIRES_CONTROL.locked"
+          ><v-icon>
+            mdi-autorenew
+          </v-icon></v-btn
+        >
+      </v-row>
     </v-card-title>
     <v-row class="justify-space-around mb-3">
       <div class="mt-1">Давление: {{ device.currentPressure }}</div>
@@ -173,7 +204,7 @@ export default {
         item.result = item.allowable_error >= item.result_error
       }
     },
-    ...mapActions(["SET_SAPPHIRES_POINT"]),
+    ...mapActions(["SET_SAPPHIRES_POINT", "START_SAPPHIRES_CALIBRATION"]),
   },
   computed: {
     ...mapGetters([

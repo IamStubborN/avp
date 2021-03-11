@@ -87,9 +87,12 @@ export default {
         }
       }
 
-      const points = Array.from(set).sort()
+      const points = Array.from(set).sort(
+        (a, b) => parseFloat(a) - parseFloat(b),
+      )
       const maxPoint = Math.max.apply(null, points)
 
+      // eslint-disable-next-line no-unreachable
       if (await dispatch("CHECK_CALIBRATION_AVAILABILITY", maxPoint * 1.1)) {
         commit("CHANGE_CONTROL", {
           stable: false,
@@ -225,7 +228,7 @@ export default {
         })
         return false
       }
-      if (getters.GET_ADDITEL_SYSTEM_PRESSURE_VALUE <= +point * 1.1) {
+      if (getters.GET_ADDITEL_SYSTEM_PRESSURE_VALUE <= +point) {
         commit("addAlert", {
           type: "error",
           message:
@@ -233,17 +236,6 @@ export default {
         })
         return false
       }
-      if (
-        getters.GET_ADDITEL_REFERENCE_LOWER_VALUE >= +point ||
-        getters.GET_ADDITEL_REFERENCE_UPPER_VALUE <= +point * 1.1
-      ) {
-        commit("addAlert", {
-          type: "error",
-          message: "Невозможно установить давление: выше лимита датчика",
-        })
-        return false
-      }
-
       return true
     },
 
@@ -530,6 +522,23 @@ export default {
       state.sapphiresStep = step
     },
 
+    LOAD_LATEST_PROTOCOL_SAPPHIRES_BY_NUMBER(state, data) {
+      state.sapphiresDeviceList = state.sapphiresDeviceList.map(item => {
+        if (item.number === data.number) {
+          item.name = data.name
+          item.position = data.position
+          item.owner = data.owner
+          item.accuracy = data.accuracy
+          item.limit = data.limit
+          item.unit = data.unit
+          item.output = data.output
+          item.points = data.points
+          return item
+        }
+        return item
+      })
+    },
+
     UPDATE_SAPPHIRES_PARAMETERS(state, payload) {
       const objects = {
         "SPMK-700": "spmk",
@@ -606,8 +615,8 @@ export default {
             ).toFixed(4)
           } else {
             device.currentPressure = (
-              ((device.highOutput - device.currentOutput) /
-                (device.highOutput - device.lowOutput)) *
+              ((device.lowOutput - device.currentOutput) /
+                (device.lowOutput - device.highOutput)) *
                 (device.highLimit - device.lowLimit) +
               device.lowLimit
             ).toFixed(4)

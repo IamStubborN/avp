@@ -15,7 +15,7 @@ import (
 
 func main() {
 	cfg := &serial.Config{
-		Name:        "COM4",
+		Name:        "/dev/cu.usbserial-142130",
 		Baud:        19200,
 		Parity:      serial.ParityNone,
 		ReadTimeout: 20 * time.Millisecond,

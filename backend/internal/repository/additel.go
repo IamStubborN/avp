@@ -403,35 +403,7 @@ func (a *Additel) SetPressurePoint(value float64) error {
 		return errors.WithMessage(err, "failed write to serial conn")
 	}
 
-	time.Sleep(time.Millisecond * 200)
-
-	if _, err := a.conn.Write(a.commander.CheckErrorRequest()); err != nil {
-		return errors.WithMessage(err, "failed write to serial conn")
-	}
-
-	time.Sleep(time.Millisecond * 200)
-
-	b := make([]byte, 50)
-	_, err := a.conn.Read(b)
-	if err != nil {
-		if err == io.EOF {
-			return nil
-		}
-
-		return errors.WithMessage(err, "failed read from serial conn")
-	}
-
-	result, err := a.commander.CheckErrorResponse(b)
-	if err != nil {
-		err = errors.WithMessage(err, "failed validation pressure response from serial conn")
-		return err
-	}
-
-	if result.Code == "0" {
-		return nil
-	}
-
-	return result
+	return nil
 }
 
 func (a *Additel) Clear() error {
