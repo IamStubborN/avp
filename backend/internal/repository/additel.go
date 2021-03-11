@@ -49,13 +49,13 @@ func (a *Additel) CheckConnection(port string, baud int) error {
 		return errors.WithMessage(err, "failed to open conn")
 	}
 
-	for count := 0; count < 5; count++ {
+	for count := 0; count < 10; count++ {
 		_, err = conn.Write(a.commander.CheckProductRequest())
 		if err != nil {
 			err = errors.WithMessage(err, "failed write to serial conn")
 			continue
 		}
-		time.Sleep(time.Millisecond * 100)
+		time.Sleep(time.Millisecond * 200)
 
 		b := make([]byte, 30)
 		_, err = conn.Read(b)
@@ -97,14 +97,14 @@ func (a *Additel) GetCurrentPressure(typ int64) (*domain.AdditelPressure, error)
 
 	var err error
 	var result *domain.AdditelPressure
-	for count := 0; count < 3; count++ {
+	for count := 0; count < 10; count++ {
 		_, err = a.conn.Write(a.commander.GetPressureRequest(typ))
 		if err != nil {
 			err = errors.WithMessage(err, "failed write to serial conn")
 			continue
 		}
 
-		time.Sleep(time.Millisecond * 100)
+		time.Sleep(time.Millisecond * 200)
 
 		b := make([]byte, 50)
 		_, err = a.conn.Read(b)
@@ -138,14 +138,14 @@ func (a *Additel) GetPressureStable() (*domain.AdditelStable, error) {
 
 	var result *domain.AdditelStable
 	var err error
-	for count := 0; count < 3; count++ {
+	for count := 0; count < 10; count++ {
 		_, err = a.conn.Write(a.commander.GetPressureStableRequest())
 		if err != nil {
 			err = errors.WithMessage(err, "failed write to serial conn")
 			continue
 		}
 
-		time.Sleep(time.Millisecond * 100)
+		time.Sleep(time.Millisecond * 200)
 
 		b := make([]byte, 50)
 		_, err = a.conn.Read(b)
@@ -179,14 +179,14 @@ func (a *Additel) GetReferenceLowerLimit() (*domain.AdditelPressure, error) {
 
 	var result *domain.AdditelPressure
 	var err error
-	for count := 0; count < 3; count++ {
+	for count := 0; count < 10; count++ {
 		_, err = a.conn.Write(a.commander.GetReferenceLowerLimitRequest())
 		if err != nil {
 			err = errors.WithMessage(err, "failed write to serial conn")
 			continue
 		}
 
-		time.Sleep(time.Millisecond * 100)
+		time.Sleep(time.Millisecond * 200)
 
 		b := make([]byte, 50)
 		_, err = a.conn.Read(b)
@@ -220,14 +220,14 @@ func (a *Additel) GetReferenceUpperLimit() (*domain.AdditelPressure, error) {
 
 	var result *domain.AdditelPressure
 	var err error
-	for count := 0; count < 3; count++ {
+	for count := 0; count < 10; count++ {
 		_, err = a.conn.Write(a.commander.GetReferenceUpperLimitRequest())
 		if err != nil {
 			err = errors.WithMessage(err, "failed write to serial conn")
 			continue
 		}
 
-		time.Sleep(time.Millisecond * 100)
+		time.Sleep(time.Millisecond * 200)
 
 		b := make([]byte, 50)
 		_, err = a.conn.Read(b)
@@ -261,14 +261,14 @@ func (a *Additel) GetUpperLimit() (*domain.AdditelPressure, error) {
 
 	var result *domain.AdditelPressure
 	var err error
-	for count := 0; count < 3; count++ {
+	for count := 0; count < 10; count++ {
 		_, err = a.conn.Write(a.commander.GetUpperLimitRequest())
 		if err != nil {
 			err = errors.WithMessage(err, "failed write to serial conn")
 			continue
 		}
 
-		time.Sleep(time.Millisecond * 100)
+		time.Sleep(time.Millisecond * 200)
 
 		b := make([]byte, 50)
 		_, err = a.conn.Read(b)
@@ -302,14 +302,14 @@ func (a *Additel) GetLowerLimit() (*domain.AdditelPressure, error) {
 
 	var result *domain.AdditelPressure
 	var err error
-	for count := 0; count < 3; count++ {
+	for count := 0; count < 10; count++ {
 		_, err = a.conn.Write(a.commander.GetLowerLimitRequest())
 		if err != nil {
 			err = errors.WithMessage(err, "failed write to serial conn")
 			continue
 		}
 
-		time.Sleep(time.Millisecond * 100)
+		time.Sleep(time.Millisecond * 200)
 
 		b := make([]byte, 50)
 		_, err = a.conn.Read(b)
@@ -343,14 +343,14 @@ func (a *Additel) GetUnit() (domain.AdditelUnit, error) {
 
 	var result domain.AdditelUnit
 	var err error
-	for count := 0; count < 3; count++ {
+	for count := 0; count < 10; count++ {
 		_, err = a.conn.Write(a.commander.GetUnitRequest())
 		if err != nil {
 			err = errors.WithMessage(err, "failed write to serial conn")
 			continue
 		}
 
-		time.Sleep(time.Millisecond * 100)
+		time.Sleep(time.Millisecond * 200)
 
 		b := make([]byte, 50)
 		_, err = a.conn.Read(b)
@@ -386,35 +386,13 @@ func (a *Additel) SetZero() error {
 		return errors.WithMessage(err, "failed write to serial conn")
 	}
 
-	time.Sleep(time.Millisecond * 100)
+	time.Sleep(time.Millisecond * 200)
 
 	if _, err := a.conn.Write(a.commander.CheckErrorRequest()); err != nil {
 		return errors.WithMessage(err, "failed write to serial conn")
 	}
 
-	time.Sleep(time.Millisecond * 100)
-
-	b := make([]byte, 50)
-	_, err := a.conn.Read(b)
-	if err != nil {
-		if err == io.EOF {
-			return nil
-		}
-
-		return errors.WithMessage(err, "failed read from serial conn")
-	}
-
-	result, err := a.commander.CheckErrorResponse(b)
-	if err != nil {
-		err = errors.WithMessage(err, "failed validation pressure response from serial conn")
-		return err
-	}
-
-	if result.Code == "0" {
-		return nil
-	}
-
-	return result
+	return nil
 }
 
 func (a *Additel) SetPressurePoint(value float64) error {
@@ -425,13 +403,13 @@ func (a *Additel) SetPressurePoint(value float64) error {
 		return errors.WithMessage(err, "failed write to serial conn")
 	}
 
-	time.Sleep(time.Millisecond * 100)
+	time.Sleep(time.Millisecond * 200)
 
 	if _, err := a.conn.Write(a.commander.CheckErrorRequest()); err != nil {
 		return errors.WithMessage(err, "failed write to serial conn")
 	}
 
-	time.Sleep(time.Millisecond * 100)
+	time.Sleep(time.Millisecond * 200)
 
 	b := make([]byte, 50)
 	_, err := a.conn.Read(b)

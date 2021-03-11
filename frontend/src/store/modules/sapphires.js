@@ -109,7 +109,7 @@ export default {
           }
 
           if (await dispatch("SET_SAPPHIRES_POINT_SILENT", point)) {
-            await helpers.sl(1000)
+            await helpers.sl(3000)
             if (getters.GET_STOPPED_SAPPHIRES_CALIBRATION) {
               commit("CHANGE_CONTROL", {
                 stable: true,
@@ -142,7 +142,7 @@ export default {
         }
 
         await dispatch("SET_SAPPHIRES_POINT_SILENT", maxPoint * 1.1)
-        await helpers.sl(1000)
+        await helpers.sl(5000)
 
         if (getters.GET_STOPPED_SAPPHIRES_CALIBRATION) {
           commit("CHANGE_CONTROL", {
@@ -168,7 +168,7 @@ export default {
           }
 
           if (await dispatch("SET_SAPPHIRES_POINT_SILENT", point)) {
-            await helpers.sl(1000)
+            await helpers.sl(3000)
             if (getters.GET_STOPPED_SAPPHIRES_CALIBRATION) {
               commit("CHANGE_CONTROL", {
                 stable: true,
@@ -249,7 +249,7 @@ export default {
 
     async SET_SAPPHIRES_POINT_SILENT({ commit }, point) {
       const res = await helpers.setPoint(commit, +point)
-      await helpers.sl(1000)
+      await helpers.sl(3000)
       if (res) {
         if (await helpers.waitStable(commit)) {
           return true
@@ -266,7 +266,7 @@ export default {
 
       const res = await helpers.setPoint(commit, 0)
 
-      await helpers.sl(1000)
+      await helpers.sl(3000)
 
       if (res) {
         if (await helpers.waitStable(commit)) {
@@ -295,7 +295,7 @@ export default {
         })
 
         const res = await helpers.setPoint(commit, +point)
-        await helpers.sl(1000)
+        await helpers.sl(3000)
 
         if (res) {
           if (
@@ -596,7 +596,7 @@ export default {
           device.highOutput !== null &&
           device.lowOutput !== null
         ) {
-          device.currentOutput = (data[i] / 1000).toFixed(4)
+          device.currentOutput = (data[i] / 3000).toFixed(4)
           if (parseFloat(device.highOutput) > parseFloat(device.lowOutput)) {
             device.currentPressure = (
               ((device.currentOutput - device.lowOutput) /
