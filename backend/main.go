@@ -63,6 +63,7 @@ func main() {
 	}
 
 	cfg := config.NewConfig(configData, logger)
+	cfg.Web.Address = "localhost:8888"
 	opener := repository.NewOpener()
 	api := bindDependencies(cfg, id, opener, xlsTemplate, template4025, migrations, logger)
 	ctx := gracefulHandle(logger)
