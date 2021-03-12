@@ -109,25 +109,29 @@ export default {
         req.paper = state.settings[type].paper.value
       }
 
-      await axios
+      return axios
         .post(`${BASE_URL}/${type}/check`, req)
-        .then(async () => {
-          await axios
-            .post(`${BASE_URL}/settings/save`, req)
-            .then(() => {
-              commit("SET_DEVICE_IS_CONNECTED", {
-                type,
-                isConnected: true,
+        .then(async resp => {
+          if (resp.status === 200) {
+            return axios
+              .post(`${BASE_URL}/settings/save`, req)
+              .then(() => {
+                commit("SET_DEVICE_IS_CONNECTED", {
+                  type,
+                  isConnected: true,
+                })
+                return true
               })
-              return true
-            })
-            .catch(() => {
-              commit("SET_DEVICE_IS_CONNECTED", {
-                type,
-                isConnected: false,
+              .catch(() => {
+                commit("SET_DEVICE_IS_CONNECTED", {
+                  type,
+                  isConnected: false,
+                })
+                return false
               })
-              return false
-            })
+          }
+
+          return false
         })
         .catch(() => {
           commit("SET_DEVICE_IS_CONNECTED", {

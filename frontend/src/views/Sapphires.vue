@@ -43,7 +43,13 @@ export default {
     this.LOAD_ALL_DATA()
     await this.LOAD_AUTOCOMPLETES()
     await this.CHECK_SETTINGS_SILENT("additel")
-    await this.CHECK_SETTINGS_SILENT("ek")
+
+    for (let i = 0; i < 10; i++) {
+      if (await this.CHECK_SETTINGS_SILENT("ek")) {
+        break
+      }
+    }
+
     await this.CHECK_SETTINGS_SILENT("vpg")
     await this.CHECK_SETTINGS_SILENT("rongta")
   },
