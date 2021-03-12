@@ -35,15 +35,21 @@ func toPrintProtocols(protocols ...domain.Protocol) []PrintProtocol {
 
 		quarter := getQuarter(int(p.Date.Month()))
 
-		prints = append(prints, PrintProtocol{
-			Year:                fmt.Sprintf("%s %v %s", string(year[0]), quarter, string(year[1])),
-			Mark:                p.Mark,
-			CalibrationDate:     p.Date.Format("02.01.06"),
-			NextCalibrationDate: p.Devices[0].NextCalibration.Format("02.01.06"),
-			Name:                p.Devices[0].Name,
-			Number:              p.Devices[0].Number,
-			Operator:            p.Operator,
-		})
+		printProtocol := PrintProtocol{
+			Year:            fmt.Sprintf("%s %v %s", string(year[0]), quarter, string(year[1])),
+			Mark:            p.Mark,
+			CalibrationDate: p.Date.Format("02.01.06"),
+			Name:            p.Devices[0].Name,
+			Number:          p.Devices[0].Number,
+			Operator:        p.Operator,
+		}
+
+		if p.Devices[0].NextCalibration != nil {
+			printProtocol.NextCalibrationDate = p.Devices[0].NextCalibration.Format("02.01.06")
+		}
+
+		prints = append(prints)
+
 	}
 
 	return prints

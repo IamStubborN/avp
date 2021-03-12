@@ -377,20 +377,19 @@ export default {
       const parameters = getters.GET_PARAMETERS
       const devices = getters.GET_SAPPHIRES_DEVICE_LIST
 
-      let result = true
-
       for (const d of devices) {
+        let result = true
         for (const cal of d.calibration) {
           if (!cal.result) {
             result = false
           }
-        }
 
-        if (result) {
-          const years = parseInt(d.next.split(" ")[0], 10)
-          const date = new Date(parameters.currentDate)
-          date.setFullYear(date.getFullYear() + years)
-          d.next_calibration = date
+          if (result) {
+            const years = parseInt(d.next.split(" ")[0], 10)
+            const date = new Date(parameters.currentDate)
+            date.setFullYear(date.getFullYear() + years)
+            d.next_calibration = date
+          }
         }
       }
 
