@@ -25,10 +25,6 @@ import (
 )
 
 func main() {
-	if time.Now().After(time.Date(2021, 05, 1, 0, 0, 0, 0, time.Local)) {
-		return
-	}
-
 	data := rice.MustFindBox("./data")
 	dist := rice.MustFindBox("../frontend/dist").HTTPBox()
 
