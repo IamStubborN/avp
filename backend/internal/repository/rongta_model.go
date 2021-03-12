@@ -48,7 +48,7 @@ func toPrintProtocols(protocols ...domain.Protocol) []PrintProtocol {
 			printProtocol.NextCalibrationDate = p.Devices[0].NextCalibration.Format("02.01.06")
 		}
 
-		prints = append(prints)
+		prints = append(prints, printProtocol)
 
 	}
 
