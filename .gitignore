@@ -23,3 +23,10 @@ rice-box.go
 avp
 
 .DS_Store
+
+# Local/private runtime artifacts
+database_backup.db
+backend/data/config.enc
+frontend/vue_upgrade_output
+test/test.html
+test/test.js
