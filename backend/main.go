@@ -21,7 +21,6 @@ import (
 	"avp/backend/internal/domain"
 	"avp/backend/internal/handler"
 	"avp/backend/internal/repository"
-	"avp/backend/internal/tools/encrypter"
 )
 
 func main() {
@@ -32,7 +31,7 @@ func main() {
 
 	l := logger.WithFields(logrus.Fields{"component": "main"})
 
-	cfgEnc, err := data.Bytes("config.enc")
+	cfgData, err := data.Bytes("config.yaml")
 	if err != nil {
 		l.Fatalf("failed to find config.yaml: %v", err)
 	}
@@ -52,17 +51,12 @@ func main() {
 		l.Fatalf("failed to find 40x25mm.tpl: %v", err)
 	}
 
-	configData, err := encrypter.Decrypt(cfgEnc, []byte(migrations)[0:32])
-	if err != nil {
-		l.Fatalf("failed to decrypt config: %v", err)
-	}
-
-	id, err := machineid.ProtectedID(string(cfgEnc))
+	id, err := machineid.ProtectedID(string(cfgData))
 	if err != nil {
 		l.Fatalf("failed to identify machine: %v", err)
 	}
 
-	cfg := config.NewConfig(configData, logger)
+	cfg := config.NewConfig(cfgData, logger)
 	cfg.Web.Address = "localhost:8888"
 	opener := repository.NewOpener()
 	api := bindDependencies(cfg, id, opener, xlsTemplate, template4025, migrations, logger)

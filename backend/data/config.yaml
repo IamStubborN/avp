@@ -1,6 +1,6 @@
 spmk:
   baud: 9600
-  port: /dev/cu.usbserial-FT3PJJ8Y0
+  port: COM1
   timeout: 300ms
 database:
   driver: sqlite3
